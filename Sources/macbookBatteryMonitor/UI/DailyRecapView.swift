@@ -1,45 +1,109 @@
 import SwiftUI
 
-/// 「今日」分頁：今天用掉、補回多少電量，接電幾次，用電池多久、最長一次多久
+/// 「回顧」分頁：今天、昨天或最近 7 天用掉、補回多少電量，接電幾次，用電池多久，整機用了多少電
 struct DailyRecapView: View {
-    let recap: DailyBatteryRecap
+    let samples: [HistorySample]
+    let now: Date
+    let ui: PanelState
 
     var body: some View {
-        Card(expand: true) {
+        // 每次畫面更新只算一次：7 天模式的合計直接用這 7 天的結果，不再重算
+        let days = ui.recapRange == .week ? DailyBatteryRecap.days(samples: samples, endingOn: now) : []
+        let recap = recap(days)
+        return Card(expand: true) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        CardTitle("今日電量回顧", systemImage: "sun.max")
-                        Text(headline).font(.caption).foregroundStyle(.secondary)
+                        CardTitle("電量回顧", systemImage: "sun.max")
+                        Text(headline(recap)).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text(recap.netChange.map { $0 > 0 ? "+\($0)%" : "\($0)%" } ?? "—")
-                            .font(.title3.weight(.semibold))
-                            .monospacedDigit()
-                        Text("淨變化").font(.caption2).foregroundStyle(.tertiary)
+                    Picker("回顧範圍", selection: ui.binding(\.recapRange)) {
+                        ForEach(RecapRange.allCases) { Text($0.rawValue).tag($0) }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .controlSize(.small)
+                    .fixedSize()
                 }
                 HStack(spacing: 8) {
                     metric("用掉", "\(recap.usedPercent)%", "battery.25percent", .orange)
                     metric("補回", "\(recap.chargedPercent)%", "bolt.fill", .green)
                     metric("接電", "\(recap.plugInCount) 次", "powerplug.fill", .cyan)
                 }
-                HStack(spacing: 8) {
-                    wide("使用電池", duration(recap.unpluggedMinutes), "clock")
-                    wide("最長一次", duration(recap.longestUnpluggedMinutes), "figure.walk")
+                if ui.recapRange == .week {
+                    weekBars(days, total: recap.energyWh)
+                } else {
+                    HStack(spacing: 8) {
+                        wide("使用電池", duration(recap.unpluggedMinutes))
+                        wide("最長一次", duration(recap.longestUnpluggedMinutes))
+                        wide("整機用電", recap.energyWh.map(Self.wattHours) ?? "—")
+                    }
                 }
                 Spacer(minLength: 0)
-                Text("依電量歷史計算（App 沒在執行的時段不列入）")
+                Text("依電量歷史計算（App 沒在執行的時段不列入，紀錄保留 7 天）")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
-    private var headline: String {
-        recap.startPercent == nil ? "今天還沒有紀錄" : "今天用掉 \(recap.usedPercent)%，補回 \(recap.chargedPercent)%"
+    private func recap(_ days: [(day: Date, recap: DailyBatteryRecap)]) -> DailyBatteryRecap {
+        switch ui.recapRange {
+        case .today: return DailyBatteryRecap.make(samples: samples, day: now)
+        case .yesterday:
+            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now
+            return DailyBatteryRecap.make(samples: samples, day: yesterday)
+        case .week: return DailyBatteryRecap.total(days.map(\.recap))
+        }
+    }
+
+    private func headline(_ r: DailyBatteryRecap) -> String {
+        let label = ui.recapRange == .week ? "7 天" : ui.recapRange.rawValue
+        guard let net = r.netChange else { return "\(label)沒有紀錄" }
+        return "\(label)用掉 \(r.usedPercent)%，補回 \(r.chargedPercent)%，淨變化 \(net > 0 ? "+" : "")\(net)%"
+    }
+
+    /// 最近 7 天每天的整機用電，最後一根是今天
+    private func weekBars(_ list: [(day: Date, recap: DailyBatteryRecap)], total: Double?) -> some View {
+        let peak = max(1, list.compactMap(\.recap.energyWh).max() ?? 1)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(total.map { "每日整機用電 · 合計 \(Self.wattHours($0))（\(Self.degrees($0))）" } ?? "每日整機用電 · 沒有功率紀錄")
+                .font(.caption2).foregroundStyle(.secondary)
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(list, id: \.day) { item in
+                    VStack(spacing: 2) {
+                        Text(item.recap.energyWh.map { String(format: "%.0f", $0) } ?? "—")
+                            .font(.system(size: 9)).monospacedDigit().foregroundStyle(.secondary)
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .fill(Color.accentColor.opacity(item.recap.energyWh == nil ? 0.15 : 0.7))
+                            .frame(height: max(2, 28 * (item.recap.energyWh ?? 0) / peak))
+                        Text(Self.dayLabel(item.day))
+                            .font(.caption2).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(Self.dayLabel(item.day)) \(item.recap.energyWh.map(Self.wattHours) ?? "沒有紀錄")")
+                }
+            }
+            .frame(height: 50, alignment: .bottom)
+        }
+    }
+
+    private static func wattHours(_ wh: Double) -> String {
+        wh < 10 ? String(format: "%.1f Wh", wh) : String(format: "%.0f Wh", wh)
+    }
+
+    /// 1 度 = 1 kWh
+    private static func degrees(_ wh: Double) -> String {
+        String(format: "%.2f 度", wh / 1000)
+    }
+
+    /// 月/日，例如 12/2
+    private static func dayLabel(_ day: Date) -> String {
+        let parts = Calendar.current.dateComponents([.month, .day], from: day)
+        return "\(parts.month ?? 0)/\(parts.day ?? 0)"
     }
 
     private func metric(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
@@ -51,19 +115,19 @@ struct DailyRecapView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
         .background(color.opacity(0.09), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
-    private func wide(_ title: String, _ value: String, _ symbol: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.caption2).foregroundStyle(.secondary)
-                Text(value).font(.callout.weight(.semibold)).monospacedDigit()
-            }
+    /// 一排三格，寬度只夠文字：不放圖示，數值太長時稍微縮小而不是截斷
+    private func wide(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            Text(value).font(.callout.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func duration(_ minutes: Int) -> String {

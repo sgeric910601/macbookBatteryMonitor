@@ -31,6 +31,9 @@ enum SnapshotCommand {
             ("processes", { ui.page = .main; ui.tab = .processes }),
             // 周邊設備用示範數據，才看得到有設備時的版面
             ("peripherals", { ui.page = .main; ui.tab = .peripherals; store.peripherals.loadPreview() }),
+            ("recap-today", { ui.page = .main; ui.tab = .today; ui.recapRange = .today }),
+            ("recap-yesterday", { ui.page = .main; ui.tab = .today; ui.recapRange = .yesterday }),
+            ("recap-week", { ui.page = .main; ui.tab = .today; ui.recapRange = .week }),
         ]
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             let suffix = appearance == .aqua ? "light" : "dark"

@@ -14,14 +14,14 @@ enum BottomTab: String, CaseIterable {
     case history = "電量歷史"
     case processes = "耗電排行"
     case peripherals = "周邊設備"
-    case today = "今日"
+    case today = "回顧"
 
     /// 桌上型 Mac 沒有電量，歷史分頁改叫「耗電歷史」
     func title(desktop: Bool) -> String {
         desktop && self == .history ? "耗電歷史" : rawValue
     }
 
-    /// 桌上型 Mac 沒有電量，沒有「今日」回顧
+    /// 桌上型 Mac 沒有電量，沒有「回顧」
     static func tabs(desktop: Bool) -> [BottomTab] {
         desktop ? allCases.filter { $0 != .today } : allCases
     }
@@ -43,6 +43,15 @@ enum HistoryRange: String, CaseIterable, Identifiable {
     }
 }
 
+/// 「回顧」分頁看哪一段
+enum RecapRange: String, CaseIterable, Identifiable {
+    case today = "今天"
+    case yesterday = "昨天"
+    case week = "7 天"
+
+    var id: String { rawValue }
+}
+
 /// 面板的介面狀態。
 /// 只裝 Command Line Tools 時沒有 SwiftUI 的 macro 外掛，不能用 @State，所以集中放在這裡。
 @MainActor
@@ -54,6 +63,7 @@ final class PanelState {
     var page: PanelPage = .main
     var tab: BottomTab = .details
     var historyRange: HistoryRange = .day
+    var recapRange: RecapRange = .today
     /// 智慧充電頁等可捲動頁面量到的內容高度，下次打開直接用，面板不必先撐到最高再縮回來
     var pageHeights: [PanelPage: CGFloat] = [:]
     /// macOS 關閉了這個 App 的通知（設定視窗打開時檢查）

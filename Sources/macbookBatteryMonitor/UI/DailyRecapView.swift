@@ -41,7 +41,7 @@ struct DailyRecapView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text("依電量歷史計算（App 沒在執行的時段不列入，紀錄保留 7 天）")
+                Text("依電量歷史計算（App 沒在執行與 7 天前的時段不列入）")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

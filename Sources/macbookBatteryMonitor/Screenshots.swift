@@ -59,7 +59,7 @@ enum ScreenshotCommand {
         SnapshotCommand.render(peripherals, appearance: .darkAqua, settle: 0.6, to: dir.appendingPathComponent("peripherals.png"))
         ui.tab = .details
 
-        // 智慧充電：接著電源維持保養上限 80%、明天 7:30 前充到 100%，旁邊是今日回顧與智慧充電頁
+        // 智慧充電：接著電源維持保養上限 80%、明天 7:30 前充到 100%，旁邊是回顧（今天）與智慧充電頁
         let planStore = BatteryStore()
         planStore.loadPluggedPreview(now: now, atLimit: true)
         planStore.loadChargingPlanPreview(now: now)

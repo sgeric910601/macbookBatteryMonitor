@@ -96,7 +96,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - Every power flow item, every details field and the charger specifications can be hidden in Settings → Display items; 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
-![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; today's recap on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
+![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; the recap (today) on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
 
 ### System monitors
 

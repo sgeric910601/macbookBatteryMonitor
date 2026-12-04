@@ -120,8 +120,9 @@ Pick "battery plus system monitors" on the first launch, or turn on the master s
 ### Peripherals
 
 The "周邊設備" (Peripherals) tab at the bottom of the panel lists the battery levels of connected Bluetooth keyboards, mice, trackpads and headphones:
-- AirPods and similar headphones show "左" (left), "右" (right) and "盒" (case) side by side on one line;
-- non-Apple Bluetooth LE mice and keyboards from Logitech, Razer and others show up too (Bluetooth permission required).
+- AirPods and similar headphones show "左" (left), "右" (right) and "盒" (case) side by side on one line, and Apple headphones show their model under the name (for example AirPods Pro (2nd generation));
+- non-Apple Bluetooth LE mice and keyboards from Logitech, Razer and others show up too (Bluetooth permission required);
+- an iPhone signed in to the same Apple ID as this Mac, with Bluetooth on, usually shows up as well, with its model under the name (for example iPhone 13 Pro; models that are too new or not listed just say iPhone) and an icon matching its shape (Home button, notch or Dynamic Island). Its level comes over the Continuity Bluetooth link the system keeps with the phone (the same link that shows the phone's battery for Personal Hotspot in the Wi-Fi menu); without that link the phone does not show up, and a USB cable or Finder's Wi-Fi sync does not bring it in. To hide it, turn off "顯示 iPhone" (show iPhone) in Settings → Peripherals: the phone is no longer listed and sends no low-battery notifications. While it is off, a Bluetooth LE device that just connected is listed only once its model has been read (up to 10 seconds), and a phone whose model can't be read is shown like any other device.
 
 The bell to the right of each device sets its low-battery notification: off, or below 10%, 15%, 20%, 30% or 50% (20% by default). Settings → Peripherals sets them for all connected devices at once. Levels update every 60 seconds; the arrow at the bottom right refreshes them right away.
 
@@ -147,7 +148,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 | | 權限 (Permissions) | The system permissions this app uses, whether each is granted, which features use it, and a button to the matching System Settings pane |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
 | | 充電夥伴 (Charging companion) | Appearance, my photo, the desktop pet's position, size and moving eyes |
-| | 周邊設備 (Peripherals) | Each device's low-battery notification, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
+| | 周邊設備 (Peripherals) | Each device's low-battery notification, the "顯示 iPhone" (show iPhone) switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
 | 擴充功能 (Extensions) | 滑鼠、觸控板與鍵盤 (Mouse, trackpad & keyboard) | Scrolling, mouse side buttons, Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning (shown once one of them is on) |
 | | 視窗切換 (Window switching) | The window switcher that replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions |
 | | 視窗與 Dock (Windows & Dock) | Window snapping, green button maximizes, Finder shortcuts, quit when the last window closes, click a Dock icon to minimize |

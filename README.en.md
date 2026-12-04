@@ -89,7 +89,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - **Details**: battery voltage and current, battery temperature, health, computed health (full charge capacity ÷ design capacity), cycle count, battery condition, remaining, full charge and design capacity (mAh), Low Power Mode, charge limit (shown only on the slider on Macs that have one). Battery power, system power, system estimate, adapter rating and live adapter voltage and current can be shown too, but they already appear in the power flow, the header or the charger specifications, so they are hidden on a fresh install; updating from an older version keeps your previous choice
 - **Charger specifications**: while plugged in, a section below the fields on the Details tab lists what the system reports about the charger: name, maker, connection (MagSafe 3 or USB-C), rating, the negotiated voltage and current, every level the charger supports, and the voltage and current coming in right now. Without a reported name it says "Third-Party Charger" and never guesses the brand from the wattage or levels (macOS gives no vendor ID for third-party chargers, so different brands with the same levels look identical); the rating and negotiated values are not the power going into the battery right now. The connection isn't shown with more than one power source or when the port can't be told
 - **Tabs**:
-  - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`);
+  - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
   - today's recap: charge used and regained today, net change, plug-ins, total and longest time on battery;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
@@ -120,8 +120,9 @@ Pick "battery plus system monitors" on the first launch, or turn on the master s
 ### Peripherals
 
 The "周邊設備" (Peripherals) tab at the bottom of the panel lists the battery levels of connected Bluetooth keyboards, mice, trackpads and headphones:
-- AirPods and similar headphones show "左" (left), "右" (right) and "盒" (case) side by side on one line;
-- non-Apple Bluetooth LE mice and keyboards from Logitech, Razer and others show up too (Bluetooth permission required).
+- AirPods and similar headphones show "左" (left), "右" (right) and "盒" (case) side by side on one line, and Apple headphones show their model under the name (for example AirPods Pro (2nd generation));
+- non-Apple Bluetooth LE mice and keyboards from Logitech, Razer and others show up too (Bluetooth permission required);
+- an iPhone signed in to the same Apple ID as this Mac, with Bluetooth on, usually shows up as well, with its model under the name (for example iPhone 13 Pro; models that are too new or not listed just say iPhone) and an icon matching its shape (Home button, notch or Dynamic Island). Its level comes over the Continuity Bluetooth link the system keeps with the phone (the same link that shows the phone's battery for Personal Hotspot in the Wi-Fi menu); without that link the phone does not show up, and a USB cable or Finder's Wi-Fi sync does not bring it in. To hide it, turn off "顯示 iPhone" (show iPhone) in Settings → Peripherals: the phone is no longer listed and sends no low-battery notifications. While it is off, a Bluetooth LE device that just connected is listed only once its model has been read (up to 10 seconds), and a phone whose model can't be read is shown like any other device.
 
 The bell to the right of each device sets its low-battery notification: off, or below 10%, 15%, 20%, 30% or 50% (20% by default). Settings → Peripherals sets them for all connected devices at once. Levels update every 60 seconds; the arrow at the bottom right refreshes them right away.
 
@@ -147,7 +148,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 | | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
 | | 充電夥伴 (Charging companion) | Appearance, my photo, the desktop pet's position, size and moving eyes |
-| | 周邊設備 (Peripherals) | Each device's low-battery notification, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
+| | 周邊設備 (Peripherals) | Each device's low-battery notification, the "顯示 iPhone" (show iPhone) switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
 | 擴充功能 (Extensions) | 鍵盤 (Keyboard) | Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning |
 | | 滑鼠與觸控板 (Mouse & trackpad) | Scrolling direction, mouse side buttons |
 | | 視窗與 Dock (Windows & Dock) | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, Finder shortcuts |

@@ -70,7 +70,9 @@ final class NetworkStatusMonitor {
             let status = SCNetworkConnectionCopyExtendedStatus(connection) as? [String: Any]
             let interface = (status?["IPv4"] as? [String: Any])?["InterfaceName"] as? String
                 ?? (status?["IPv6"] as? [String: Any])?["InterfaceName"] as? String
-            let connectedAt = ((status?["VPN"] as? [String: Any])?["ConnectTime"] as? NSNumber)?.doubleValue
+            // App 的 VPN 與 IKEv2 放在 "VPN"；L2TP／PPTP、Cisco IPSec 照 API 慣例放在 "PPP"／"IPSec"（這兩類沒有實機確認）
+            let connectedAt = ["VPN", "PPP", "IPSec"].lazy
+                .compactMap { ((status?[$0] as? [String: Any])?["ConnectTime"] as? NSNumber)?.doubleValue }.first
             return NetworkStatus.VPNService(name: SCNetworkServiceGetName(service) as String? ?? "VPN",
                                             interface: interface,
                                             connectedAt: connectedAt.flatMap { $0 > 0 ? $0 : nil })

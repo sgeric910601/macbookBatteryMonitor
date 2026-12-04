@@ -44,7 +44,7 @@ enum NetworkStatus {
     /// 連線多久：不到 1 小時用分鐘，不到 1 天用小時＋分，再長用天＋小時
     static func duration(_ seconds: Double) -> String {
         // 系統回報的時間是外部資料：NaN、無限大或超大值轉 Int 會讓 App 崩潰
-        guard seconds.isFinite, seconds < 1e12 else { return "—" }
+        guard seconds.isFinite, abs(seconds) < 1e12 else { return "—" }
         let minutes = max(0, Int(seconds / 60))
         if minutes < 60 { return "\(minutes) 分鐘" }
         let hours = minutes / 60

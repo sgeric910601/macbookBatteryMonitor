@@ -40,5 +40,7 @@ struct NetworkStatusTests {
         XCTAssertEqual(NetworkStatus.duration(74_710), "20 小時 45 分")
         XCTAssertEqual(NetworkStatus.duration(27 * 3600 + 120), "1 天 3 小時")
         XCTAssertEqual(NetworkStatus.duration(48 * 3600), "2 天")
+        XCTAssertEqual(NetworkStatus.duration(.infinity), "—")
+        XCTAssertEqual(NetworkStatus.duration(.nan), "—")
     }
 }

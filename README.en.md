@@ -90,7 +90,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - **Charger specifications**: while plugged in, a section below the fields on the Details tab lists what the system reports about the charger: name, maker, connection (MagSafe 3 or USB-C), rating, the negotiated voltage and current, every level the charger supports, and the voltage and current coming in right now. Without a reported name it says "Third-Party Charger" and never guesses the brand from the wattage or levels (macOS gives no vendor ID for third-party chargers, so different brands with the same levels look identical); the rating and negotiated values are not the power going into the battery right now. The connection isn't shown with more than one power source or when the port can't be told
 - **Tabs**:
   - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
-  - today's recap: charge used and regained today, net change, plug-ins, total and longest time on battery;
+  - recap (today, yesterday or the last 7 days): charge used and regained, net change, plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power). 7 days also shows one whole-machine energy bar per day; a day without any power data shows "—";
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
 - Every power flow item, every details field and the charger specifications can be hidden in Settings → Display items; 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
@@ -584,7 +584,7 @@ CPU usage measured on an M1 MacBook Air:
 | Smart charging speed | Average current while charging; otherwise the median charging speed over the past seven days of charge history |
 | Smart charging precise wake | The admin service schedules a `wake` event with IOKit `IOPMSchedulePowerEvent` |
 | Writes before sleep | IOKit system power notifications (`IORegisterForSystemPower`), registered only while a smart charging plan is active, delaying sleep by at most 5 seconds |
-| Today's recap | Charge history (one sample a minute) |
+| Recap | Charge history (one sample a minute) |
 | CPU usage, per core | Tick deltas from `host_processor_info`; core types from `hw.perflevel0/1` |
 | Load average | `getloadavg` |
 | GPU usage, GPU memory | `PerformanceStatistics` of IORegistry `IOAccelerator` (`inUseSysMemoryBytes` for Intel integrated graphics) |

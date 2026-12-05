@@ -184,7 +184,7 @@ final class ScrollTap: @unchecked Sendable {
             // stop() 作廢攔截、停掉 run loop 後，這條執行緒就結束
             CFRunLoopRun()
         }
-        thread.name = "捲動方向"
+        thread.name = "捲動方向"  // l10n-ignore: 執行緒名稱，只在除錯工具裡看得到
         thread.qualityOfService = .userInteractive
         thread.start()
         ready.wait()
@@ -428,7 +428,7 @@ extension ScrollDirection {
         let tap = ScrollTap()
         func scroll(continuous: Bool, momentum: Int64 = 0, touchesJustNow: Bool) -> String {
             if touchesJustNow { tap.markTouchesForTest() }
-            guard let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 10, wheel2: 4, wheel3: 0) else { return "無法建立事件" }
+            guard let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 10, wheel2: 4, wheel3: 0) else { return "無法建立事件" }  // l10n-ignore: --selftest-scroll 的輸出
             event.setIntegerValueField(.scrollWheelEventIsContinuous, value: continuous ? 1 : 0)
             event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
             // 觸控板事件另外帶著的捲動量（沒有公開文件的 175～178，小數欄位）也要跟著反向。連續捲動換成新造的事件，四個都會反向；
@@ -445,9 +445,10 @@ extension ScrollDirection {
             if out !== event, out.getIntegerValueField(.scrollWheelEventIsContinuous) != 1
                 || out.getIntegerValueField(.scrollWheelEventMomentumPhase) != momentum
                 || out.getIntegerValueField(.scrollWheelEventScrollPhase) != event.getIntegerValueField(.scrollWheelEventScrollPhase) {
-                return "異常（新事件的階段沒抄對）"
+                return "異常（新事件的階段沒抄對）"  // l10n-ignore: --selftest-scroll 的輸出
             }
-            return values.allSatisfy { $0 < 0 } ? "反向" : values.allSatisfy { $0 > 0 } ? "不變" : "異常（\(values)）"
+            // l10n-ignore: --selftest-scroll 的輸出
+        return values.allSatisfy { $0 < 0 } ? "反向" : values.allSatisfy { $0 > 0 } ? "不變" : "異常（\(values)）"
         }
         for (mouse, trackpad) in [(true, false), (false, true), (true, true)] {
             tap.configure(.init(reverseMouse: mouse, reverseTrackpad: trackpad))

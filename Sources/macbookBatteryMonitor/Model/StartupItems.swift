@@ -10,10 +10,10 @@ struct StartupItem: Identifiable, Equatable {
 
         var title: String {
             switch self {
-            case .loginItem: return "登入項目"
-            case .userAgent: return "使用者代理程式"
-            case .systemAgent: return "系統代理程式"
-            case .systemDaemon: return "系統常駐程式"
+            case .loginItem: return String(localized: "登入項目")
+            case .userAgent: return String(localized: "使用者代理程式")
+            case .systemAgent: return String(localized: "系統代理程式")
+            case .systemDaemon: return String(localized: "系統常駐程式")
             }
         }
     }

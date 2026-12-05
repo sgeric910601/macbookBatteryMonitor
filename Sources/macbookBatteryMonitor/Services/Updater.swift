@@ -81,7 +81,7 @@ final class Updater {
             // 只看有校驗檔與更新簽章的 Release：沒簽過的（例如有人自己上傳的）不提示、也不安裝
             let releases = UpdateLogic.releases(json: data, edition: AppEdition.current.rawValue).filter(\.isSigned)
             guard !releases.isEmpty else {
-                state = userInitiated ? .failed("找不到新版的下載檔") : .idle
+                state = userInitiated ? .failed(String(localized: "找不到新版的下載檔")) : .idle
                 return
             }
             let found = UpdateLogic.choose(releases, current: current)
@@ -105,7 +105,7 @@ final class Updater {
                 if !userInitiated { onNewRelease?(release) }
             }
         } catch {
-            state = userInitiated ? .failed("無法連線到 GitHub，請稍後再試") : .idle
+            state = userInitiated ? .failed(String(localized: "無法連線到 GitHub，請稍後再試")) : .idle
         }
     }
 
@@ -118,7 +118,7 @@ final class Updater {
         let exists = FileManager.default.fileExists(atPath: target.path)
         guard FileManager.default.isWritableFile(atPath: folder.path),
               !exists || (AppLocation.isOurApp(target) && FileManager.default.isWritableFile(atPath: target.path)) else {
-            state = .failed("App 所在位置沒有寫入權限，請到 GitHub 手動下載")
+            state = .failed(String(localized: "App 所在位置沒有寫入權限，請到 GitHub 手動下載"))
             return
         }
         state = .downloading(release)
@@ -133,7 +133,7 @@ final class Updater {
         } catch let error as UpdateError {
             state = .failed(error.message)
         } catch {
-            state = .failed("下載失敗：\(error.localizedDescription)")
+            state = .failed(String(localized: "下載失敗：\(error.localizedDescription)"))
         }
     }
 
@@ -162,29 +162,29 @@ final class Updater {
     /// 先確認 SHA256SUMS.txt 是發布者的金鑰簽的，再用它核對下載檔；缺校驗檔或簽章、簽章不對都不安裝
     nonisolated private static func downloadAndVerify(_ release: ReleaseInfo, into work: URL) async throws -> URL {
         guard let checksumURL = release.checksumURL, let signatureURL = release.signatureURL else {
-            throw UpdateError(message: "這個版本沒有更新簽章，不能一鍵更新")
+            throw UpdateError(message: String(localized: "這個版本沒有更新簽章，不能一鍵更新"))
         }
         let sums = try await fetchSmall(checksumURL)
         let signature = try await fetchSmall(signatureURL)
         guard UpdateLogic.isSignatureValid(String(decoding: signature, as: UTF8.self), for: sums) else {
-            throw UpdateError(message: "更新簽章驗證失敗，已取消更新")
+            throw UpdateError(message: String(localized: "更新簽章驗證失敗，已取消更新"))
         }
         guard let expected = UpdateLogic.checksum(in: String(decoding: sums, as: UTF8.self), for: release.assetName) else {
-            throw UpdateError(message: "校驗檔裡找不到這個下載檔")
+            throw UpdateError(message: String(localized: "校驗檔裡找不到這個下載檔"))
         }
 
         var request = URLRequest(url: release.assetURL, timeoutInterval: 120)
         request.setValue("macbookBatteryMonitor", forHTTPHeaderField: "User-Agent")
         let (temp, response) = try await URLSession.shared.download(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, let final = response.url, UpdateLogic.isTrusted(final) else {
-            throw UpdateError(message: "下載失敗：伺服器回應異常")
+            throw UpdateError(message: String(localized: "下載失敗：伺服器回應異常"))
         }
         let file = work.appendingPathComponent(release.assetName)
         try FileManager.default.moveItem(at: temp, to: file)
         let data = try Data(contentsOf: file)
-        guard data.count > 0, data.count < 100_000_000 else { throw UpdateError(message: "下載的檔案大小異常") }
+        guard data.count > 0, data.count < 100_000_000 else { throw UpdateError(message: String(localized: "下載的檔案大小異常")) }
         let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard actual == expected else { throw UpdateError(message: "下載的檔案校驗不符，已取消更新") }
+        guard actual == expected else { throw UpdateError(message: String(localized: "下載的檔案校驗不符，已取消更新")) }
         return try unpack(file, release: release, into: work)
     }
 
@@ -194,7 +194,7 @@ final class Updater {
         request.setValue("macbookBatteryMonitor", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, let final = response.url, UpdateLogic.isTrusted(final),
-              data.count < 65_536 else { throw UpdateError(message: "下載校驗檔失敗：伺服器回應異常") }
+              data.count < 65_536 else { throw UpdateError(message: String(localized: "下載校驗檔失敗：伺服器回應異常")) }
         return data
     }
 
@@ -204,7 +204,7 @@ final class Updater {
         if release.assetName.hasSuffix(".dmg") {
             try copyApp(fromDMG: file, into: unpacked)
         } else {
-            guard run("/usr/bin/ditto", ["-x", "-k", file.path, unpacked.path]) == 0 else { throw UpdateError(message: "解壓縮失敗") }
+            guard run("/usr/bin/ditto", ["-x", "-k", file.path, unpacked.path]) == 0 else { throw UpdateError(message: String(localized: "解壓縮失敗")) }
         }
         let app = unpacked.appendingPathComponent("macbookBatteryMonitor.app")
         // v1.7.1 起只有一個 App，系統監控是設定裡的開關，不再比對版本別
@@ -213,14 +213,14 @@ final class Updater {
               info["CFBundleIdentifier"] as? String == "com.kuan.batterymonitor",
               (info["CFBundleShortVersionString"] as? String).flatMap(UpdateLogic.version) == release.version,
               AppVersion.current(info: info).beta == release.beta else {
-            throw UpdateError(message: "下載的 App 與這個 App 或版本號不符")
+            throw UpdateError(message: String(localized: "下載的 App 與這個 App 或版本號不符"))
         }
         guard run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app.path]) == 0 else {
-            throw UpdateError(message: "新版 App 的簽章驗證失敗")
+            throw UpdateError(message: String(localized: "新版 App 的簽章驗證失敗"))
         }
         // 簽章完好之外，還要是這個 App 的憑證簽的
         guard run("/usr/bin/codesign", ["--verify", "-R", "=" + UpdateLogic.codeRequirement, app.path]) == 0 else {
-            throw UpdateError(message: "新版 App 不是用這個 App 的憑證簽的，已取消更新")
+            throw UpdateError(message: String(localized: "新版 App 不是用這個 App 的憑證簽的，已取消更新"))
         }
         return app
     }
@@ -230,12 +230,12 @@ final class Updater {
         let mount = dmg.deletingLastPathComponent().appendingPathComponent("mount-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: mount) }
-        guard let detach = attach(dmg, at: mount) else { throw UpdateError(message: "打不開下載的 DMG") }
+        guard let detach = attach(dmg, at: mount) else { throw UpdateError(message: String(localized: "打不開下載的 DMG")) }
         defer { _ = run(detach.tool, detach.arguments) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let source = mount.appendingPathComponent("macbookBatteryMonitor.app")
         guard run("/usr/bin/ditto", [source.path, folder.appendingPathComponent("macbookBatteryMonitor.app").path]) == 0 else {
-            throw UpdateError(message: "DMG 裡找不到 App")
+            throw UpdateError(message: String(localized: "DMG 裡找不到 App"))
         }
     }
 

@@ -8,7 +8,7 @@ import CPUPowerShared
 @MainActor
 @Observable
 final class ChargingWakeScheduler {
-    private(set) var status = "未開啟"
+    private(set) var status = String(localized: "未開啟")
     /// 已經排好的喚醒時間
     private(set) var scheduledAt: Date?
     private(set) var authorizing = false
@@ -46,7 +46,7 @@ final class ChargingWakeScheduler {
         guard enabled else {
             // 開 App 時選項本來就關著：不連線、不動系統裡的任何東西
             if changed && !launching { cancel(removeHelperIfUnused: true) }
-            setStatus("未開啟")
+            setStatus(String(localized: "未開啟"))
             return
         }
         // 服務是否可用不必每秒查檔案：選項改變、授權完成或每分鐘才重新確認
@@ -59,7 +59,7 @@ final class ChargingWakeScheduler {
                 // 開 App 時不跳出授權：服務不在、或是只有 CPU 取樣的舊服務，就關掉選項
                 AppSettings.shared.chargingWakeEnabled = false
                 lastEnabled = false
-                status = "管理員服務已更新或不存在，已改用優先準時完成；需要時請重新選擇精準喚醒並授權"
+                status = String(localized: "管理員服務已更新或不存在，已改用優先準時完成；需要時請重新選擇精準喚醒並授權")
                 onUnavailable?()
             } else if process == nil {
                 install()
@@ -74,7 +74,7 @@ final class ChargingWakeScheduler {
         }
         guard let wakeAt, wakeAt.timeIntervalSinceNow >= ChargingWakePolicy.earliest else {
             if !cancelled { cancel(removeHelperIfUnused: false) }
-            setStatus("已授權，目前不需要喚醒")
+            setStatus(String(localized: "已授權，目前不需要喚醒"))
             return
         }
         guard ChargingWakePolicy.shouldReplace(existing: requested ?? scheduledAt, with: wakeAt) else { return }
@@ -114,12 +114,12 @@ final class ChargingWakeScheduler {
                     guard succeeded, CPUHelperInstaller.supportsChargingWake else {
                         AppSettings.shared.chargingWakeEnabled = false
                         self.lastEnabled = false
-                        self.status = "授權已取消或安裝失敗，已改用優先準時完成"
+                        self.status = String(localized: "授權已取消或安裝失敗，已改用優先準時完成")
                         self.log("精準喚醒：授權取消或安裝失敗")
                         self.onUnavailable?()
                         return
                     }
-                    self.status = "已授權"
+                    self.status = String(localized: "已授權")
                     self.helperReady = true
                     self.helperCheckedAt = Date()
                     self.log("精準喚醒：已授權")
@@ -128,14 +128,14 @@ final class ChargingWakeScheduler {
             }
             process = task
             authorizing = true
-            status = "等待系統管理員授權"
+            status = String(localized: "等待系統管理員授權")
             try task.run()
         } catch {
             process = nil
             authorizing = false
             AppSettings.shared.chargingWakeEnabled = false
             lastEnabled = false
-            status = "無法安裝管理員服務：\(error.localizedDescription)"
+            status = String(localized: "無法安裝管理員服務：\(error.localizedDescription)")
             onUnavailable?()
         }
     }
@@ -162,7 +162,7 @@ final class ChargingWakeScheduler {
                 self.connection = nil
                 self.requested = nil
                 self.scheduledAt = nil
-                self.status = "無法連線到管理員服務，睡眠前會改用優先準時完成"
+                self.status = String(localized: "無法連線到管理員服務，睡眠前會改用優先準時完成")
                 self.log("精準喚醒：無法連線到管理員服務（\(error.localizedDescription)）")
             }
         } as? CPUHelperProtocol
@@ -178,11 +178,11 @@ final class ChargingWakeScheduler {
                 self.requested = nil
                 if let error {
                     self.scheduledAt = nil
-                    self.status = "\(error)，睡眠前會改用優先準時完成"
+                    self.status = String(localized: "\(CPUHelperMessage.localized(error))，睡眠前會改用優先準時完成")
                     self.log("精準喚醒：排定 \(date.formatted(date: .omitted, time: .shortened)) 失敗（\(error)）")
                 } else {
                     self.scheduledAt = date
-                    self.status = "已排定 \(date.formatted(date: .abbreviated, time: .shortened)) 喚醒"
+                    self.status = String(localized: "已排定 \(date.formatted(date: .abbreviated, time: .shortened)) 喚醒")
                     self.log("精準喚醒：已排定 \(date.formatted(date: .abbreviated, time: .standard))")
                 }
             }

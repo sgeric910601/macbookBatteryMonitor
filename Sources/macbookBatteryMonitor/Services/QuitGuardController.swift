@@ -85,7 +85,7 @@ final class QuitGuardController {
     private func began(_ kind: QuitGuard.Kind, app: pid_t) {
         guard let running = NSRunningApplication(processIdentifier: app) else { return }
         focusedWindow = kind == .close ? Self.focusedWindow(of: app) : nil
-        progress.text = kind == .quit ? "繼續按住 ⌘Q 結束「\(running.localizedName ?? "App")」" : "繼續按住 ⌘W 關閉"
+        progress.text = kind == .quit ? String(localized: "繼續按住 ⌘Q 結束「\(running.localizedName ?? "App")」") : String(localized: "繼續按住 ⌘W 關閉")
         progress.value = 0
         showHUD()
         frameTimer?.invalidate()
@@ -275,7 +275,7 @@ final class QuitGuardTap: @unchecked Sendable {
             ready.signal()
             CFRunLoopRun()
         }
-        thread.name = "⌘Q 防誤觸"
+        thread.name = "⌘Q 防誤觸"  // l10n-ignore: 執行緒名稱，只在除錯工具裡看得到
         thread.qualityOfService = .userInteractive
         thread.start()
         ready.wait()

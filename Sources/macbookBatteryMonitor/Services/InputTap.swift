@@ -58,7 +58,7 @@ final class InputTap: @unchecked Sendable {
             // stop() 作廢攔截、停掉 run loop 後，這條執行緒就結束
             CFRunLoopRun()
         }
-        thread.name = "視窗切換"
+        thread.name = "視窗切換"  // l10n-ignore: 執行緒名稱，只在除錯工具裡看得到
         thread.qualityOfService = .userInteractive
         thread.start()
         ready.wait()

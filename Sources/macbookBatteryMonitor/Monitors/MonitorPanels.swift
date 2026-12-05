@@ -133,12 +133,21 @@ private struct PanelHeader: View {
 }
 
 private struct InfoRow: View {
-    let label: String
+    let label: Text
     let value: String
     var tint: Color? = nil
 
-    init(_ label: String, _ value: String, tint: Color? = nil) {
-        self.label = label
+    /// 字面值標籤：SwiftUI 直接翻譯
+    init(_ label: LocalizedStringKey, _ value: String, tint: Color? = nil) {
+        self.label = Text(label)
+        self.value = value
+        self.tint = tint
+    }
+
+    /// 已經是顯示用文字的標籤（例如記憶體分類名稱），照原樣顯示。
+    /// 一定要寫 verbatim: 標籤：沒有標籤的多載在數值是 `x ?? "—"` 這類運算式時會被選中，字面值標籤就不會翻譯
+    init(verbatim label: String, _ value: String, tint: Color? = nil) {
+        self.label = Text(verbatim: label)
         self.value = value
         self.tint = tint
     }
@@ -148,7 +157,7 @@ private struct InfoRow: View {
             if let tint {
                 Circle().fill(tint).frame(width: 7, height: 7)
             }
-            Text(label).foregroundStyle(.secondary)
+            label.foregroundStyle(.secondary)
             Spacer()
             Text(value).monospacedDigit()
         }
@@ -315,19 +324,20 @@ private struct CPUPanel: View {
         VStack(spacing: 10) {
             PanelHeader(symbol: "cpu", title: "CPU",
                         value: cpu.usage.map { ByteFormat.percent($0.total) } ?? "—",
-                        detail: cpu.usage.map { "使用者 \(ByteFormat.percent($0.user))・系統 \(ByteFormat.percent($0.system))" } ?? "計算中…")
+                        detail: cpu.usage.map { String(localized: "使用者 \(ByteFormat.percent($0.user))・系統 \(ByteFormat.percent($0.system))") }
+                            ?? String(localized: "計算中…"))
             Card {
                 MonitorChart(points: cpu.history.points, a: ("CPU", .green), b: showsGPU ? ("GPU", .orange) : nil, percent: true)
             }
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    CardTitle("各核心", systemImage: "square.grid.3x3")
+                    CardTitle(String(localized: "各核心"), systemImage: "square.grid.3x3")
                     let e = cpu.layout.efficiency
                     if cpu.cores.count > e, e > 0 {
-                        CoreBars(title: "效能核心", cores: Array(cpu.cores[e...]), color: .green)
-                        CoreBars(title: "節能核心", cores: Array(cpu.cores[..<e]), color: .mint)
+                        CoreBars(title: String(localized: "效能核心"), cores: Array(cpu.cores[e...]), color: .green)
+                        CoreBars(title: String(localized: "節能核心"), cores: Array(cpu.cores[..<e]), color: .mint)
                     } else {
-                        CoreBars(title: "核心", cores: cpu.cores, color: .green)
+                        CoreBars(title: String(localized: "核心"), cores: cpu.cores, color: .green)
                     }
                 }
             }
@@ -337,13 +347,13 @@ private struct CPUPanel: View {
                         InfoRow("GPU 使用率", cpu.gpu.map(ByteFormat.percent) ?? "—")
                         InfoRow("GPU 記憶體", cpu.gpuMemory.map(ByteFormat.memory) ?? "—")
                     }
-                    InfoRow("平均負載（1／5／15 分）", cpu.load.isEmpty ? "—" : cpu.load.map { String(format: "%.2f", $0) }.joined(separator: "／"))
+                    InfoRow("平均負載（1／5／15 分）", cpu.load.isEmpty ? "—" : cpu.load.map { String(format: "%.2f", $0) }.joined(separator: Separator.slash))
                 }
             }
             if !cpu.fans.isEmpty || !cpu.temperatures.isEmpty {
                 ThermalCard(fans: cpu.fans, temperatures: cpu.temperatures)
             }
-            TopList(title: "CPU 使用率最高的 App", processes: cpu.topProcesses, loaded: cpu.topLoaded) {
+            TopList(title: String(localized: "CPU 使用率最高的 App"), processes: cpu.topProcesses, loaded: cpu.topLoaded) {
                 String(format: "%.1f%%", $0)
             }
         }
@@ -389,10 +399,10 @@ private struct ThermalCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle(fans.isEmpty ? "溫度" : "風扇與溫度", systemImage: "thermometer.medium")
+                CardTitle(fans.isEmpty ? String(localized: "溫度") : String(localized: "風扇與溫度"), systemImage: "thermometer.medium")
                 if !temperatures.isEmpty {
                     if temperatures.coreSensorsAsleep {
-                        InfoRow("CPU／GPU", "核心休眠中，暫無讀值")
+                        InfoRow("CPU／GPU", String(localized: "核心休眠中，暫無讀值"))
                     }
                     temperatureRow("CPU", temperatures.cpu)
                     temperatureRow("GPU", temperatures.gpu)
@@ -416,11 +426,11 @@ private struct ThermalCard: View {
     }
 
     @ViewBuilder
-    private func temperatureRow(_ title: String, _ stat: TemperatureSummary.Stat?) -> some View {
+    private func temperatureRow(_ title: LocalizedStringKey, _ stat: TemperatureSummary.Stat?) -> some View {
         if let stat {
             InfoRow(title, abs(stat.average - stat.maximum) < 0.05
                     ? String(format: "%.1f°C", stat.average)
-                    : String(format: "%.1f°C（最高 %.1f°C）", stat.average, stat.maximum))
+                    : String(format: String(localized: "%.1f°C（最高 %.1f°C）"), stat.average, stat.maximum))
         }
     }
 }
@@ -460,31 +470,31 @@ private struct MemoryPanel: View {
     var body: some View {
         VStack(spacing: 10) {
             if let m = memory.usage {
-                PanelHeader(symbol: "memorychip", title: "記憶體",
+                PanelHeader(symbol: "memorychip", title: String(localized: "記憶體"),
                             value: ByteFormat.percent(m.usedFraction),
-                            detail: "已使用 \(ByteFormat.memory(m.used)) / \(ByteFormat.memory(m.total))",
+                            detail: String(localized: "已使用 \(ByteFormat.memory(m.used)) / \(ByteFormat.memory(m.total))"),
                             tint: tint(m.pressure))
                 Card {
                     VStack(alignment: .leading, spacing: 8) {
                         CompositionBar(segments: segments(m), total: m.total)
                         ForEach(segments(m), id: \.name) { s in
-                            InfoRow(s.name, ByteFormat.memory(s.bytes), tint: s.color)
+                            InfoRow(verbatim: s.name, ByteFormat.memory(s.bytes), tint: s.color)
                         }
                     }
                 }
                 Card {
-                    MonitorChart(points: memory.history.points, a: ("已使用", .blue), b: nil, percent: true)
+                    MonitorChart(points: memory.history.points, a: (String(localized: "已使用"), .blue), b: nil, percent: true)
                 }
                 Card {
                     VStack(alignment: .leading, spacing: 6) {
                         InfoRow("記憶體壓力", m.pressure.title)
-                        InfoRow("Swap 已使用", m.swapTotal > 0 ? "\(ByteFormat.memory(m.swapUsed)) / \(ByteFormat.memory(m.swapTotal))" : "未使用")
+                        InfoRow("Swap 已使用", m.swapTotal > 0 ? "\(ByteFormat.memory(m.swapUsed)) / \(ByteFormat.memory(m.swapTotal))" : String(localized: "未使用"))
                     }
                 }
             } else {
-                PanelHeader(symbol: "memorychip", title: "記憶體", value: "—", detail: "讀取中…")
+                PanelHeader(symbol: "memorychip", title: String(localized: "記憶體"), value: "—", detail: String(localized: "讀取中…"))
             }
-            TopList(title: "使用記憶體最多的 App", processes: memory.topProcesses, loaded: memory.topLoaded) {
+            TopList(title: String(localized: "使用記憶體最多的 App"), processes: memory.topProcesses, loaded: memory.topLoaded) {
                 ByteFormat.memory(UInt64($0))
             }
         }
@@ -498,11 +508,11 @@ private struct MemoryPanel: View {
 
     private func segments(_ m: MemoryUsage) -> [Segment] {
         [
-            Segment(name: "App 記憶體", bytes: m.app, color: .blue),
-            Segment(name: "系統保留", bytes: m.wired, color: .orange),
-            Segment(name: "已壓縮", bytes: m.compressed, color: .purple),
-            Segment(name: "檔案快取", bytes: m.cached, color: .gray),
-            Segment(name: "可用", bytes: m.free, color: Color.primary.opacity(0.12)),
+            Segment(name: String(localized: "App 記憶體"), bytes: m.app, color: .blue),
+            Segment(name: String(localized: "系統保留"), bytes: m.wired, color: .orange),
+            Segment(name: String(localized: "已壓縮"), bytes: m.compressed, color: .purple),
+            Segment(name: String(localized: "檔案快取"), bytes: m.cached, color: .gray),
+            Segment(name: String(localized: "可用"), bytes: m.free, color: Color.primary.opacity(0.12)),
         ]
     }
 
@@ -542,16 +552,16 @@ private struct DiskPanel: View {
     var body: some View {
         VStack(spacing: 10) {
             let v = disk.volume
-            DiskSection(symbol: "internaldrive", name: v?.name ?? "磁碟", total: v?.total, available: v?.available,
+            DiskSection(symbol: "internaldrive", name: v?.name ?? String(localized: "磁碟"), total: v?.total, available: v?.available,
                         fileSystem: v?.fileSystem ?? "", connection: v?.connection ?? "", health: disk.volumeHealth,
                         lifetime: disk.volumeLifetime, readRate: disk.readRate, writeRate: disk.writeRate, history: disk.history,
-                        totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: "開機以來")
+                        totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: String(localized: "開機以來"))
             ForEach(disk.externalVolumes) { volume in
                 let usage = disk.externalStats[volume.id] ?? ExternalDiskStats()
                 DiskSection(symbol: "externaldrive", name: volume.name, total: volume.total, available: volume.available,
                             fileSystem: volume.fileSystem, connection: volume.connection, health: usage.health,
                             lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
-                            totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來")
+                            totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: String(localized: "接上以來"))
             }
         }
     }
@@ -581,7 +591,8 @@ private struct DiskSection: View {
         VStack(spacing: 10) {
             PanelHeader(symbol: symbol, title: name,
                         value: total == nil ? "—" : ByteFormat.percent(fraction),
-                        detail: total.flatMap { total in available.map { "可用 \(ByteFormat.size($0))・共 \(ByteFormat.size(total))" } } ?? "讀取中…")
+                        detail: total.flatMap { total in available.map { String(localized: "可用 \(ByteFormat.size($0))・共 \(ByteFormat.size(total))") } }
+                            ?? String(localized: "讀取中…"))
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     ProgressView(value: fraction)
@@ -611,23 +622,23 @@ private struct DiskSection: View {
     private func lifetimeRows(_ lifetime: DiskLifetime) -> some View {
         let percent = lifetime.healthPercent
         if lifetime.isFailing {
-            InfoRow("健康度", "\(percent)%・硬碟回報異常，建議立即備份", tint: .red)
+            InfoRow("健康度", String(localized: "\(percent)%・硬碟回報異常，建議立即備份"), tint: .red)
         } else {
             InfoRow("健康度", "\(percent)%", tint: percent >= 70 ? .green : percent >= 30 ? .orange : .red)
         }
         if lifetime.mediaErrors > 0 {
-            InfoRow("媒體錯誤", "\(lifetime.mediaErrors) 次", tint: .orange)
+            InfoRow("媒體錯誤", String(localized: "\(Int(clamping: lifetime.mediaErrors)) 次"), tint: .orange)
         }
     }
 
     @ViewBuilder
     private var smartStatusRow: some View {
         switch health {
-        case .verified: InfoRow("健康度（SMART）", "正常", tint: .green)
-        case .failing: InfoRow("健康度（SMART）", "異常，建議立即備份", tint: .red)
-        case .unsupported: InfoRow("健康度（SMART）", "此裝置不支援")
-        case .unknown: InfoRow("健康度（SMART）", "無法讀取")
-        case nil: InfoRow("健康度（SMART）", "讀取中…")
+        case .verified: InfoRow("健康度（SMART）", String(localized: "正常"), tint: .green)
+        case .failing: InfoRow("健康度（SMART）", String(localized: "異常，建議立即備份"), tint: .red)
+        case .unsupported: InfoRow("健康度（SMART）", String(localized: "此裝置不支援"))
+        case .unknown: InfoRow("健康度（SMART）", String(localized: "無法讀取"))
+        case nil: InfoRow("健康度（SMART）", String(localized: "讀取中…"))
         }
     }
 
@@ -637,13 +648,13 @@ private struct DiskSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     InfoRow("讀取", ByteFormat.rate(readRate), tint: .green)
                     InfoRow("寫入", ByteFormat.rate(writeRate), tint: .orange)
-                    MonitorChart(points: history.points, a: ("讀取", .green), b: ("寫入", .orange), showsLegend: false)
+                    MonitorChart(points: history.points, a: (String(localized: "讀取"), .green), b: (String(localized: "寫入"), .orange), showsLegend: false)
                 }
             }
             Card {
                 VStack(alignment: .leading, spacing: 6) {
                     if let lifetime {
-                        CardTitle("出廠以來", systemImage: "clock.arrow.circlepath")
+                        CardTitle(String(localized: "出廠以來"), systemImage: "clock.arrow.circlepath")
                         InfoRow("累計讀取", ByteFormat.size(lifetime.bytesRead))
                         InfoRow("累計寫入", ByteFormat.size(lifetime.bytesWritten))
                         InfoRow("通電時間", DiskSection.hours(lifetime.powerOnHours))
@@ -659,10 +670,11 @@ private struct DiskSection: View {
 }
 
 extension DiskSection {
-    /// 通電時間："2,306 小時（約 96 天）"
+    /// 通電時間："2,306 小時（約 96 天）"（整句翻譯，不拼接）
     static func hours(_ hours: UInt64) -> String {
-        let text = "\(hours.formatted()) 小時"
-        return hours >= 48 ? text + "（約 \((hours / 24).formatted()) 天）" : text
+        let total = hours.formatted()
+        guard hours >= 48 else { return String(localized: "\(Int(hours)) 小時") }
+        return String(localized: "\(total) 小時（約 \((hours / 24).formatted()) 天）")
     }
 }
 
@@ -674,21 +686,22 @@ private struct NetworkPanel: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            PanelHeader(symbol: "network", title: network.kind.map { "\($0)（\(network.interface ?? "")）" } ?? "網路",
+            PanelHeader(symbol: "network",
+                        title: network.kind.map { String(localized: "\($0)（\(network.interface ?? "")）") } ?? String(localized: "網路"),
                         value: "↓ " + ByteFormat.rate(network.downloadRate),
-                        detail: network.interface == nil ? "未連線" : "IP \(network.address ?? "—")")
+                        detail: network.interface == nil ? String(localized: "未連線") : "IP \(network.address ?? "—")")
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     InfoRow("下載", ByteFormat.rate(network.downloadRate), tint: .green)
                     InfoRow("上傳", ByteFormat.rate(network.uploadRate), tint: .orange)
-                    MonitorChart(points: network.history.points, a: ("下載", .green), b: ("上傳", .orange), showsLegend: false)
+                    MonitorChart(points: network.history.points, a: (String(localized: "下載"), .green), b: (String(localized: "上傳"), .orange), showsLegend: false)
                 }
             }
             ConnectionStatusCard(status: NetworkStatusMonitor.shared)
             if AppSettings.shared.isInstalled(.portManager) { PortsCard(manager: PortManager.shared) }
             Card {
                 VStack(alignment: .leading, spacing: 6) {
-                    CardTitle("開機以來（目前的網路介面）", systemImage: "clock.arrow.circlepath")
+                    CardTitle(String(localized: "開機以來（目前的網路介面）"), systemImage: "clock.arrow.circlepath")
                     InfoRow("累計下載", ByteFormat.size(network.totalReceived))
                     InfoRow("累計上傳", ByteFormat.size(network.totalSent))
                 }
@@ -708,7 +721,7 @@ private struct PortsCard: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    CardTitle("監聽中的連接埠", systemImage: "point.3.connected.trianglepath.dotted")
+                    CardTitle(String(localized: "監聽中的連接埠"), systemImage: "point.3.connected.trianglepath.dotted")
                     Spacer()
                     Button { manager.refresh() } label: { Image(systemName: "arrow.clockwise") }
                         .buttonStyle(.borderless)
@@ -746,8 +759,10 @@ private struct ConnectionStatusCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
-                CardTitle("連線狀態", systemImage: "lock.shield")
-                InfoRow("VPN", status.vpnInterfaces.isEmpty ? "沒有連線" : "已連線（\(status.vpnInterfaces.joined(separator: "、"))）",
+                CardTitle(String(localized: "連線狀態"), systemImage: "lock.shield")
+                InfoRow("VPN", status.vpnInterfaces.isEmpty
+                        ? String(localized: "沒有連線")
+                        : String(localized: "已連線（\(status.vpnInterfaces.joined(separator: Separator.list))）"),
                         tint: status.vpnInterfaces.isEmpty ? nil : .green)
                 ForEach(status.notes, id: \.self) { note in
                     Label(note, systemImage: "exclamationmark.triangle.fill")
@@ -768,7 +783,7 @@ private struct SpeedTestCard: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    CardTitle("網路測速", systemImage: "speedometer")
+                    CardTitle(String(localized: "網路測速"), systemImage: "speedometer")
                     Spacer()
                     if test.isRunning {
                         ProgressView().controlSize(.small)
@@ -790,12 +805,14 @@ private struct SpeedTestCard: View {
                         .help("網路忙碌時每分鐘能完成的往返次數，越高越不容易卡頓")
                     InfoRow("閒置延遲", result.idleLatency.map { String(format: "%.0f ms", $0) } ?? "—")
                     if let missing = result.missingPart {
-                        note("這次沒有測到\(missing)速度（通常是測速伺服器的連線逾時），可以再測一次", color: .orange)
+                        note(missing == .download
+                             ? "這次沒有測到下載速度（通常是測速伺服器的連線逾時），可以再測一次"
+                             : "這次沒有測到上傳速度（通常是測速伺服器的連線逾時），可以再測一次", color: .orange)
                     }
                     note("\(result.date.formatted(date: .omitted, time: .shortened)) 測試・Apple 測速伺服器")
                 }
                 if case .failed(let message) = test.phase {
-                    note(message, color: .red)
+                    note(verbatim: message, color: .red)
                 } else if !test.isRunning, test.result == nil {
                     note("約需 20～30 秒，會用掉數百 MB 流量，使用行動網路時請留意")
                 }
@@ -803,8 +820,18 @@ private struct SpeedTestCard: View {
         }
     }
 
-    private func note(_ text: String, color: Color = .secondary) -> some View {
-        Text(text)
+    /// 字面值說明：SwiftUI 直接翻譯
+    private func note(_ text: LocalizedStringKey, color: Color = .secondary) -> some View {
+        noteText(Text(text), color: color)
+    }
+
+    /// 已經是顯示用文字的說明（例如錯誤訊息），照原樣顯示；和 InfoRow 一樣要寫 verbatim: 標籤
+    private func note(verbatim text: String, color: Color = .secondary) -> some View {
+        noteText(Text(verbatim: text), color: color)
+    }
+
+    private func noteText(_ text: Text, color: Color) -> some View {
+        text
             .font(.caption)
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)

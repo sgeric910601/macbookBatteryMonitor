@@ -58,24 +58,27 @@ enum AppLocation {
         let target = preferredURL(for: problem)
         let installed = installedVersion(at: target)
         let install = needsInstall(problem, at: target)
-        let place = target.deletingLastPathComponent().path == "/Applications" ? "「應用程式」" : "原本的位置"
+        let inApplications = target.deletingLastPathComponent().path == "/Applications"
+        let reopen = inApplications ? String(localized: "改從「應用程式」打開") : String(localized: "改從原本的位置打開")
 
         let alert = NSAlert()
         switch problem {
         case .translocated:
-            alert.messageText = "「\(AppEdition.appName)」正在從 macOS 的暫存位置執行"
-            alert.informativeText = "這份 App 帶著從網路下載的隔離標記，又沒有用 Finder 搬過，macOS 就把它放在暫存位置執行，"
-                + "一鍵更新與開機自啟動都無法使用。按「改從\(place)打開」會清掉它的隔離標記並重新打開，只需要做一次；"
-                + "macOS 可能會再請你到「系統設定 → 隱私權與安全性」按一次「強制打開」。"
-            alert.addButton(withTitle: "改從\(place)打開")
+            alert.messageText = String(localized: "「\(AppEdition.appName)」正在從 macOS 的暫存位置執行")
+            alert.informativeText = String(localized: "這份 App 帶著從網路下載的隔離標記，又沒有用 Finder 搬過，macOS 就把它放在暫存位置執行，一鍵更新與開機自啟動都無法使用。按「\(reopen)」會清掉它的隔離標記並重新打開，只需要做一次；macOS 可能會再請你到「系統設定 → 隱私權與安全性」按一次「強制打開」。")
+            alert.addButton(withTitle: reopen)
         case .diskImage:
-            alert.messageText = "你打開的是 DMG 裡的「\(AppEdition.appName)」"
-            alert.informativeText = install
-                ? "從 DMG 執行時一鍵更新與開機自啟動都無法使用，退出 DMG 後 App 也會結束。按「安裝到應用程式並打開」會把這一版拷貝到「應用程式」\(installed == nil ? "" : "（取代原本較舊的版本）")，再從那裡打開。"
-                : "從 DMG 執行時一鍵更新與開機自啟動都無法使用，退出 DMG 後 App 也會結束。「應用程式」裡已經有這個 App，改從那裡打開即可。"
-            alert.addButton(withTitle: install ? "安裝到應用程式並打開" : "改從應用程式打開")
+            alert.messageText = String(localized: "你打開的是 DMG 裡的「\(AppEdition.appName)」")
+            if !install {
+                alert.informativeText = String(localized: "從 DMG 執行時一鍵更新與開機自啟動都無法使用，退出 DMG 後 App 也會結束。「應用程式」裡已經有這個 App，改從那裡打開即可。")
+            } else if installed == nil {
+                alert.informativeText = String(localized: "從 DMG 執行時一鍵更新與開機自啟動都無法使用，退出 DMG 後 App 也會結束。按「安裝到應用程式並打開」會把這一版拷貝到「應用程式」，再從那裡打開。")
+            } else {
+                alert.informativeText = String(localized: "從 DMG 執行時一鍵更新與開機自啟動都無法使用，退出 DMG 後 App 也會結束。按「安裝到應用程式並打開」會把這一版拷貝到「應用程式」（取代原本較舊的版本），再從那裡打開。")
+            }
+            alert.addButton(withTitle: install ? String(localized: "安裝到應用程式並打開") : String(localized: "改從應用程式打開"))
         }
-        alert.addButton(withTitle: "以後再說")
+        alert.addButton(withTitle: String(localized: "以後再說"))
         NSApp.activate()
         guard alert.runModal() == .alertFirstButtonReturn else { return false }
         do {
@@ -83,7 +86,7 @@ enum AppLocation {
             return true
         } catch let error as LocationError {
             let failure = NSAlert()
-            failure.messageText = "沒辦法改從\(place)打開"
+            failure.messageText = inApplications ? String(localized: "沒辦法改從「應用程式」打開") : String(localized: "沒辦法改從原本的位置打開")
             failure.informativeText = error.message
             failure.runModal()
             return false
@@ -101,22 +104,22 @@ enum AppLocation {
             let staged = target.deletingLastPathComponent().appendingPathComponent(".\(target.lastPathComponent).new")
             try? FileManager.default.removeItem(at: staged)
             guard run("/usr/bin/ditto", [Bundle.main.bundleURL.path, staged.path]) == 0 else {
-                throw LocationError(message: "沒有權限寫入「應用程式」。請在 Finder 把 App 拖到「應用程式」，退出 DMG 後從那裡打開。")
+                throw LocationError(message: String(localized: "沒有權限寫入「應用程式」。請在 Finder 把 App 拖到「應用程式」，退出 DMG 後從那裡打開。"))
             }
             if FileManager.default.fileExists(atPath: target.path) {
                 guard isOurApp(target), (try? FileManager.default.trashItem(at: target, resultingItemURL: nil)) != nil else {
                     try? FileManager.default.removeItem(at: staged)
-                    throw LocationError(message: "無法取代「應用程式」裡原本的 App。請在 Finder 把 App 拖到「應用程式」並選擇取代。")
+                    throw LocationError(message: String(localized: "無法取代「應用程式」裡原本的 App。請在 Finder 把 App 拖到「應用程式」並選擇取代。"))
                 }
             }
             try FileManager.default.moveItem(at: staged, to: target)
         }
         // 不加 --strict：換過圖示顏色的 App 最上層有自訂圖示檔
         guard isOurApp(target), run("/usr/bin/codesign", ["--verify", "--deep", "-R", "=" + UpdateLogic.codeRequirement, target.path]) == 0 else {
-            throw LocationError(message: "\(target.path) 不是這個 App 的正式版本，沒有改從那裡打開。")
+            throw LocationError(message: String(localized: "\(target.path) 不是這個 App 的正式版本，沒有改從那裡打開。"))
         }
         guard run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", target.path]) == 0 else {
-            throw LocationError(message: "沒有權限清掉 \(target.path) 的隔離標記。請在終端機執行：xattr -dr com.apple.quarantine \"\(target.path)\"")
+            throw LocationError(message: String(localized: "沒有權限清掉 \(target.path) 的隔離標記。請在終端機執行：xattr -dr com.apple.quarantine \"\(target.path)\""))
         }
         try reopenAfterExit(target)
     }

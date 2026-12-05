@@ -34,6 +34,12 @@ jobs:
           persist-credentials: false
       - name: 測試
         run: Scripts/test-power.sh
+      # 介面上的中文要放在會翻譯的位置、英文翻譯表要有對應（規則見 docs/localization.md）
+      - name: 介面文字檢查
+        run: python3 Scripts/check-localization.py
+      # 用編譯器列出所有會被翻譯的字串，比對英文翻譯表（格式符號的型別、多載選到不翻譯的版本）
+      - name: 介面文字檢查（編譯器）
+        run: Scripts/check-localization-compiled.sh
       # 不匯入簽章憑證，build.sh 用 ad-hoc 簽；固定憑證只在 publish job 用
       - name: 編譯通用版並驗證簽章與架構
         run: |
@@ -44,6 +50,21 @@ jobs:
           lipo -archs build/macbookBatteryMonitor.app/Contents/MacOS/macbookBatteryMonitor | grep -q arm64
       - name: 打包 DMG
         run: Scripts/make-dmg.sh build/macbookBatteryMonitor.app build/macbookBatteryMonitor.dmg
+      # 依系統語言選對翻譯（其他語言英文、中文系統繁中），並畫英文與繁中的面板截圖
+      - name: 介面語言
+        run: Scripts/test-localization.sh build/macbookBatteryMonitor.app build/l10n
+      # PR 附上截圖與 DMG，方便在真的 Mac 上確認。PR 的編譯一律是 ad-hoc 簽章（同一個儲存庫的分支也一樣），
+      # 簽章身分和正式版不同：裝了以後「輔助使用」、藍牙等權限要重新允許，換回正式版也要再允許一次
+      - name: 上傳截圖與 DMG
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macbookBatteryMonitor-pr${{ github.event.number }}
+          path: |
+            build/l10n
+            build/macbookBatteryMonitor.dmg
+          if-no-files-found: ignore
+          retention-days: 14
 
   # 只判斷要不要發布，不碰簽章憑證
   decide:

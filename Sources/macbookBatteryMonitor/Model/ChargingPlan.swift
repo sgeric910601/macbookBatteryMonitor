@@ -15,8 +15,8 @@ enum ChargingSleepStrategy: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .readinessFirst: return "優先準時完成"
-        case .preciseWake: return "精準喚醒"
+        case .readinessFirst: return String(localized: "優先準時完成")
+        case .preciseWake: return String(localized: "精準喚醒")
         }
     }
 }
@@ -131,14 +131,14 @@ enum ChargingPlanPhase: String, Codable, Equatable {
 
     var title: String {
         switch self {
-        case .unsupported: return "不支援"
-        case .unplugged: return "等待電源"
-        case .waiting: return "等待開始"
-        case .starting: return "準備充電"
-        case .charging: return "充電中"
-        case .systemPaused: return "系統暫停"
-        case .ready: return "已準備好"
-        case .late: return "可能延遲"
+        case .unsupported: return String(localized: "不支援")
+        case .unplugged: return String(localized: "等待電源")
+        case .waiting: return String(localized: "等待開始")
+        case .starting: return String(localized: "準備充電")
+        case .charging: return String(localized: "充電中")
+        case .systemPaused: return String(localized: "系統暫停")
+        case .ready: return String(localized: "已準備好")
+        case .late: return String(localized: "可能延遲")
         }
     }
 }

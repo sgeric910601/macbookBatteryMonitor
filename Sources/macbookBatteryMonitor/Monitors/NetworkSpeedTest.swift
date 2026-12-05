@@ -54,7 +54,7 @@ final class NetworkSpeedTest {
         do {
             try process.run()
         } catch {
-            phase = .failed("無法啟動系統的測速工具")
+            phase = .failed(String(localized: "無法啟動系統的測速工具"))
             return
         }
         self.process = process
@@ -95,7 +95,7 @@ final class NetworkSpeedTest {
         } else {
             // 不留上一次的結果，免得和失敗訊息擺在一起被誤認為這次的數字
             result = nil
-            phase = .failed("測速失敗，請確認網路連線後再試一次")
+            phase = .failed(String(localized: "測速失敗，請確認網路連線後再試一次"))
         }
     }
 

@@ -9,7 +9,7 @@ struct DailyRecapView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        CardTitle("今日電量回顧", systemImage: "sun.max")
+                        CardTitle(String(localized: "今日電量回顧"), systemImage: "sun.max")
                         Text(headline).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -23,7 +23,7 @@ struct DailyRecapView: View {
                 HStack(spacing: 8) {
                     metric("用掉", "\(recap.usedPercent)%", "battery.25percent", .orange)
                     metric("補回", "\(recap.chargedPercent)%", "bolt.fill", .green)
-                    metric("接電", "\(recap.plugInCount) 次", "powerplug.fill", .cyan)
+                    metric("接電", String(localized: "\(recap.plugInCount) 次"), "powerplug.fill", .cyan)
                 }
                 HStack(spacing: 8) {
                     wide("使用電池", duration(recap.unpluggedMinutes), "clock")
@@ -39,10 +39,13 @@ struct DailyRecapView: View {
     }
 
     private var headline: String {
-        recap.startPercent == nil ? "今天還沒有紀錄" : "今天用掉 \(recap.usedPercent)%，補回 \(recap.chargedPercent)%"
+        recap.startPercent == nil
+            ? String(localized: "今天還沒有紀錄")
+            : String(localized: "今天用掉 \(recap.usedPercent)%，補回 \(recap.chargedPercent)%")
     }
 
-    private func metric(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
+    /// 標題都是字面值，用 LocalizedStringKey 讓 SwiftUI 直接翻譯
+    private func metric(_ title: LocalizedStringKey, _ value: String, _ symbol: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Image(systemName: symbol).foregroundStyle(color)
             Text(value).font(.headline).monospacedDigit()
@@ -53,7 +56,7 @@ struct DailyRecapView: View {
         .background(color.opacity(0.09), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
-    private func wide(_ title: String, _ value: String, _ symbol: String) -> some View {
+    private func wide(_ title: LocalizedStringKey, _ value: String, _ symbol: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
@@ -67,8 +70,8 @@ struct DailyRecapView: View {
     }
 
     private func duration(_ minutes: Int) -> String {
-        guard minutes >= 60 else { return "\(minutes) 分鐘" }
+        guard minutes >= 60 else { return String(localized: "\(minutes) 分鐘") }
         let hours = minutes / 60, rest = minutes % 60
-        return rest == 0 ? "\(hours) 小時" : "\(hours) 小時 \(rest) 分"
+        return rest == 0 ? String(localized: "\(hours) 小時") : String(localized: "\(hours) 小時 \(rest) 分")
     }
 }

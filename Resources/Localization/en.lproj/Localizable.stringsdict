@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 英文要分單複數的字串（鍵是繁中原文）。中文資料夾放空表，查不到時顯示原文。規則見 docs/localization.md -->
+<plist version="1.0">
+<dict>
+    <key>%lld 次</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>%lld time</string>
+            <key>other</key>
+            <string>%lld times</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

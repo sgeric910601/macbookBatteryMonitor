@@ -144,7 +144,10 @@ final class SystemChargeLimit {
         case .rejected(let code, let after):
             if let after { apply(after) }
             draft = nil
-            status = .failed("macOS 沒有套用新的充電上限\(code.map { "（錯誤 \($0)）" } ?? "")，請改在系統設定中調整。")
+            // 整句翻譯，不把錯誤代碼拼接進去
+            let message = code.map { String(localized: "macOS 沒有套用新的充電上限（錯誤 \($0)），請改在系統設定中調整。") }
+                ?? String(localized: "macOS 沒有套用新的充電上限，請改在系統設定中調整。")
+            status = .failed(message)
         }
         // 寫入期間又拖到別的位置
         if draft != nil { commit() }

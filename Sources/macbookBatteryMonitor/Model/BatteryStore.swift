@@ -397,9 +397,9 @@ final class BatteryStore {
         history.loadPreview(samples)
         topProcesses = [
             EnergyProcess(id: "safari", name: "Safari", power: 12.4, appPath: "/Applications/Safari.app"),
-            EnergyProcess(id: "music", name: "音樂", power: 6.8, appPath: "/System/Applications/Music.app"),
-            EnergyProcess(id: "mail", name: "郵件", power: 3.2, appPath: "/System/Applications/Mail.app"),
-            EnergyProcess(id: "photos", name: "照片", power: 2.1, appPath: "/System/Applications/Photos.app"),
+            EnergyProcess(id: "music", name: String(localized: "音樂"), power: 6.8, appPath: "/System/Applications/Music.app"),
+            EnergyProcess(id: "mail", name: String(localized: "郵件"), power: 3.2, appPath: "/System/Applications/Mail.app"),
+            EnergyProcess(id: "photos", name: String(localized: "照片"), power: 2.1, appPath: "/System/Applications/Photos.app"),
             EnergyProcess(id: "finder", name: "Finder", power: 0.9, appPath: "/System/Library/CoreServices/Finder.app"),
         ]
         processesLoaded = true
@@ -429,8 +429,8 @@ final class BatteryStore {
         history.loadPreview(samples)
         topProcesses = [
             EnergyProcess(id: "safari", name: "Safari", power: 12.4, appPath: "/Applications/Safari.app"),
-            EnergyProcess(id: "music", name: "音樂", power: 6.8, appPath: "/System/Applications/Music.app"),
-            EnergyProcess(id: "photos", name: "照片", power: 2.1, appPath: "/System/Applications/Photos.app"),
+            EnergyProcess(id: "music", name: String(localized: "音樂"), power: 6.8, appPath: "/System/Applications/Music.app"),
+            EnergyProcess(id: "photos", name: String(localized: "照片"), power: 2.1, appPath: "/System/Applications/Photos.app"),
         ]
         processesLoaded = true
     }

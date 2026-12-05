@@ -28,7 +28,7 @@ enum ConnectedDevices {
     static func usbItems(_ raw: [USB]) -> [Item] {
         var items: [Item] = []
         for device in raw where device.deviceClass != 9 && !device.builtIn {
-            let name = device.name.isEmpty ? "\(device.vendor) 的裝置" : device.name
+            let name = device.name.isEmpty ? String(localized: "\(device.vendor) 的裝置") : device.name
             let item = Item(kind: .usb, name: name, detail: device.vendor.isEmpty ? nil : device.vendor)
             if !items.contains(item) { items.append(item) }
         }

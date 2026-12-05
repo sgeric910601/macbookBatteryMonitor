@@ -12,6 +12,16 @@ if CommandLine.arguments.contains(where: { $0.hasPrefix("--selftest") }) {
     setvbuf(stdout, nil, _IOLBF, 0)
 }
 
+/// 開發用：印出 App 選到的介面語言與幾個代表字串（Scripts/test-localization.sh 用 -AppleLanguages 檢查）
+if CommandLine.arguments.contains("--selftest-l10n") {
+    MainActor.assumeIsolated {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.accessory)
+        LocalizationSelfTest.run()
+    }
+    exit(0)
+}
+
 if CommandLine.arguments.contains("--dump-monitors") {
     MainActor.assumeIsolated { MonitorDebug.dump() }
     exit(0)
@@ -79,9 +89,10 @@ if let index = CommandLine.arguments.firstIndex(of: "--dump-sensors") {
 if CommandLine.arguments.contains("--notification-status") {
     let done = DispatchSemaphore(value: 0)
     UNUserNotificationCenter.current().getNotificationSettings { settings in
+        // l10n-ignore: --notification-status 的開發用輸出
         let status = ["尚未詢問", "已拒絕", "已允許", "暫時允許", "短暫允許"]
-        let style = ["無", "橫幅", "提示"]
-        let toggle = ["不支援", "關閉", "開啟"]
+        let style = ["無", "橫幅", "提示"]  // l10n-ignore: 開發用輸出
+        let toggle = ["不支援", "關閉", "開啟"]  // l10n-ignore: 開發用輸出
         print("通知權限：\(status[safe: settings.authorizationStatus.rawValue])")
         print("提示樣式：\(style[safe: settings.alertStyle.rawValue])・橫幅／提示：\(toggle[safe: settings.alertSetting.rawValue])・通知中心：\(toggle[safe: settings.notificationCenterSetting.rawValue])・聲音：\(toggle[safe: settings.soundSetting.rawValue])")
         done.signal()
@@ -186,5 +197,5 @@ MainActor.assumeIsolated {
 }
 
 private extension Array where Element == String {
-    subscript(safe index: Int) -> String { indices.contains(index) ? self[index] : "未知（\(index)）" }
+    subscript(safe index: Int) -> String { indices.contains(index) ? self[index] : "未知（\(index)）" }  // l10n-ignore: 開發用輸出
 }

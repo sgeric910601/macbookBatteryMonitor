@@ -11,10 +11,10 @@ enum MonitorKind: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .cpu: return "CPU／GPU"
-        case .memory: return "記憶體"
-        case .disk: return "磁碟"
-        case .network: return "網路"
+        case .cpu: return String(localized: "CPU／GPU")
+        case .memory: return String(localized: "記憶體")
+        case .disk: return String(localized: "磁碟")
+        case .network: return String(localized: "網路")
         }
     }
 
@@ -93,9 +93,9 @@ enum MemoryPressure: Int, Codable {
 
     var title: String {
         switch self {
-        case .normal: return "正常"
-        case .warning: return "警告"
-        case .critical: return "嚴重"
+        case .normal: return String(localized: "正常")
+        case .warning: return String(localized: "警告")
+        case .critical: return String(localized: "嚴重")
         }
     }
 }
@@ -396,7 +396,7 @@ extension ExternalDisk {
             $0.properties.generalCategory != .control && $0.properties.generalCategory != .format
         }))
         let trimmed = cleaned.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? "外接磁碟" : String(trimmed.prefix(64))
+        return trimmed.isEmpty ? String(localized: "外接磁碟") : String(trimmed.prefix(64))
     }
 }
 
@@ -556,11 +556,13 @@ struct SpeedTestResult: Equatable {
     var idleLatency: Double?
     var date: Date
 
-    /// 下載或上傳沒測到時是哪一個（「下載」「上傳」）；都有就是 nil
-    var missingPart: String? {
+    enum Part { case download, upload }
+
+    /// 下載或上傳沒測到時是哪一個；都有就是 nil
+    var missingPart: Part? {
         switch (download, upload) {
-        case (nil, .some): return "下載"
-        case (.some, nil): return "上傳"
+        case (nil, .some): return .download
+        case (.some, nil): return .upload
         default: return nil
         }
     }

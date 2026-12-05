@@ -46,8 +46,8 @@ enum CompanionPhoto {
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "選一張照片，會從中間裁成圓形"
-        panel.prompt = "使用這張照片"
+        panel.message = String(localized: "選一張照片，會從中間裁成圓形")
+        panel.prompt = String(localized: "使用這張照片")
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return completion(false) }
             completion(save(from: url))

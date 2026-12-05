@@ -20,10 +20,10 @@ enum NetworkStatus {
     }
 
     static func notes(available: Bool, constrained: Bool, expensive: Bool) -> [String] {
-        guard available else { return ["系統判斷目前沒有可用的網路"] }
+        guard available else { return [String(localized: "系統判斷目前沒有可用的網路")] }
         var notes: [String] = []
-        if constrained { notes.append("低數據模式") }
-        if expensive { notes.append("按流量計費（例如手機熱點）") }
+        if constrained { notes.append(String(localized: "低數據模式")) }
+        if expensive { notes.append(String(localized: "按流量計費（例如手機熱點）")) }
         return notes
     }
 }

@@ -57,11 +57,11 @@ struct PowerBreakdown: Equatable {
 
     var message: String {
         switch status {
-        case .available: return "其他為差值估算・感測器取樣窗可能不同"
-        case .sampling: return "取樣中・正在建立晶片能量基準"
-        case .incomplete: return otherIncludesMissing ? "未分類包含未取得的晶片功耗・差值估算" : "資料不完整・未取得的項目顯示 —"
-        case .inconsistent: return "取樣不同步・暫不計算其他功耗"
-        case .stale: return "等待新的功耗樣本"
+        case .available: return String(localized: "其他為差值估算・感測器取樣窗可能不同")
+        case .sampling: return String(localized: "取樣中・正在建立晶片能量基準")
+        case .incomplete: return otherIncludesMissing ? String(localized: "未分類包含未取得的晶片功耗・差值估算") : String(localized: "資料不完整・未取得的項目顯示 —")
+        case .inconsistent: return String(localized: "取樣不同步・暫不計算其他功耗")
+        case .stale: return String(localized: "等待新的功耗樣本")
         }
     }
 }

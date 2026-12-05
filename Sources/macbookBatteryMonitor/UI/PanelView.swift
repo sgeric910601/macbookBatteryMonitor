@@ -60,7 +60,7 @@ struct PanelView: View {
                          openPlan: { ui.page = .chargingPlan })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
-                    ForEach(BottomTab.tabs(desktop: false), id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(BottomTab.tabs(desktop: false), id: \.self) { Text($0.localizedTitle()).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -224,24 +224,26 @@ private struct HeaderView: View {
     private var headline: (caption: String, value: String) {
         switch e.state {
         case .discharging:
-            return ("剩餘時間", e.headlineToEmpty.map { Format.duration($0) } ?? "計算中…")
+            return (String(localized: "剩餘時間"), e.headlineToEmpty.map { Format.duration($0) } ?? calculating)
         case .charging:
             if let limit = s.chargeLimit?.limit, s.percent < limit {
-                return ("充到 \(limit)% 還要", e.toLimit.map { Format.duration($0) } ?? "計算中…")
+                return (String(localized: "充到 \(limit)% 還要"), e.toLimit.map { Format.duration($0) } ?? calculating)
             }
-            return ("充滿還要", e.toFull.map { Format.duration($0) } ?? "計算中…")
+            return (String(localized: "充滿還要"), e.toFull.map { Format.duration($0) } ?? calculating)
         case .pluggedIdle:
             if e.drainingOnAC {
-                return ("剩餘時間", e.headlineToEmpty.map { Format.duration($0) } ?? "計算中…")
+                return (String(localized: "剩餘時間"), e.headlineToEmpty.map { Format.duration($0) } ?? calculating)
             }
-            return ("電源供電", "暫停充電")
+            return (String(localized: "電源供電"), String(localized: "暫停充電"))
         case .full:
-            return ("電源供電", "已充飽")
+            return (String(localized: "電源供電"), String(localized: "已充飽"))
         case .limitReached:
             // 上限數值已在狀態文字與滑桿上，這裡改顯示供電狀況
-            return ("電源供電", s.drainingAboveLimit ? "放電到上限" : "暫停充電")
+            return (String(localized: "電源供電"), s.drainingAboveLimit ? String(localized: "放電到上限") : String(localized: "暫停充電"))
         }
     }
+
+    private var calculating: String { String(localized: "計算中…") }
 }
 
 private struct TimeCard: View {
@@ -289,7 +291,7 @@ private struct TimeCard: View {
 
     private var discharging: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CardTitle("預估可用時間", systemImage: "clock")
+            CardTitle(String(localized: "預估可用時間"), systemImage: "clock")
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
                 GridRow {
                     Text("")
@@ -298,8 +300,8 @@ private struct TimeCard: View {
                 }
                 GridRow {
                     Text("系統預估").foregroundStyle(.secondary)
-                    Text(e.systemToEmpty == nil ? "計算中…" : Format.duration(e.systemToEmpty))
-                    Text(e.systemTo10 == nil && s.percent > Estimator.reservePercent ? "計算中…" : to10(e.systemTo10)).fontWeight(.semibold)
+                    Text(e.systemToEmpty == nil ? calculating : Format.duration(e.systemToEmpty))
+                    Text(e.systemTo10 == nil && s.percent > Estimator.reservePercent ? calculating : to10(e.systemTo10)).fontWeight(.semibold)
                 }
                 GridRow {
                     Text("依目前耗電").foregroundStyle(.secondary)
@@ -326,14 +328,14 @@ private struct TimeCard: View {
 
     private var charging: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CardTitle("充電預估", systemImage: "bolt")
+            CardTitle(String(localized: "充電預估"), systemImage: "bolt")
             // 頂部是還要多久，這裡是幾點充好（同一個目標）；充入功率在電力流向
-            row("預計充好", finishTime ?? "計算中…")
+            row("預計充好", finishTime ?? calculating)
             if fullThreshold < 100, s.percent < fullThreshold {
                 row("充到 \(fullThreshold)%", Format.duration(Estimator.minutesToCharge(to: fullThreshold, snapshot: s, estimates: e)))
             }
             // 剛開始充電的頭一分鐘還沒有平均電流
-            row("近 3 分鐘平均充電電流", e.avgCharge_mA.map { Format.milliamps($0) } ?? "計算中…")
+            row("近 3 分鐘平均充電電流", e.avgCharge_mA.map { Format.milliamps($0) } ?? calculating)
         }
     }
 
@@ -346,13 +348,13 @@ private struct TimeCard: View {
 
     private var plugged: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CardTitle("電源狀態", systemImage: "powerplug")
+            CardTitle(String(localized: "電源狀態"), systemImage: "powerplug")
             Text(pluggedMessage)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             if let limit = s.chargeLimit?.limit {
                 if !limitShownAbove {
-                    row("充電上限", "\(limit)%（系統設定）")
+                    row("充電上限", String(localized: "\(limit)%（系統設定）"))
                 }
                 if let minutes = minutesToDrain(to: limit) {
                     row("降到上限約需", Format.duration(minutes))
@@ -378,25 +380,26 @@ private struct TimeCard: View {
         case .limitReached:
             let limit = s.chargeLimit?.limit ?? 100
             if s.drainingAboveLimit {
-                return "電量高於上限，macOS 正在讓電池慢慢降到 \(limit)%。"
+                return String(localized: "電量高於上限，macOS 正在讓電池慢慢降到 \(limit)%。")
             }
             if s.percent > limit {
-                return "已超過充電上限，暫停充電；降到 \(limit)% 以下才會再充。"
+                return String(localized: "已超過充電上限，暫停充電；降到 \(limit)% 以下才會再充。")
             }
-            return "已充到上限，暫停充電，由變壓器供電。"
+            return String(localized: "已充到上限，暫停充電，由變壓器供電。")
         case .full:
-            return "已充飽，由變壓器供電。"
+            return String(localized: "已充飽，由變壓器供電。")
         case .pluggedIdle where justPlugged:
             // Intel 的充電器要十幾秒才開始充電，這段期間電池可能還在放電
-            return "剛接上電源，幾秒後就會開始充電。"
+            return String(localized: "剛接上電源，幾秒後就會開始充電。")
         case .pluggedIdle where e.drainingOnAC:
-            return "供電不足，電池仍在放電，預估剩餘 \(Format.duration(e.headlineToEmpty))。"
+            return String(localized: "供電不足，電池仍在放電，預估剩餘 \(Format.duration(e.headlineToEmpty))。")
         default:
-            return "接著電源但沒有在充電，可能是最佳化電池充電或溫度保護。"
+            return String(localized: "接著電源但沒有在充電，可能是最佳化電池充電或溫度保護。")
         }
     }
 
-    private func row(_ label: String, _ value: String) -> some View {
+    /// 標籤都是字面值，用 LocalizedStringKey 讓 SwiftUI 直接翻譯
+    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
             Text(label).foregroundStyle(.secondary)
             Spacer()
@@ -406,8 +409,10 @@ private struct TimeCard: View {
     }
 
     private func to10(_ minutes: Int?) -> String {
-        s.percent <= Estimator.reservePercent ? "已低於 10%" : Format.duration(minutes)
+        s.percent <= Estimator.reservePercent ? String(localized: "已低於 10%") : Format.duration(minutes)
     }
+
+    private var calculating: String { String(localized: "計算中…") }
 }
 
 /// 內容比螢幕高時（例如智慧充電頁）改成可捲動，面板最高到螢幕可用高度；放得下時維持內容原本的高度。

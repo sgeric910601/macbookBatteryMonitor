@@ -462,9 +462,9 @@ private struct SwitcherRow: View {
             Spacer(minLength: 8)
             if hovered, !window.isWindowless {
                 HStack(spacing: 6) {
-                    button("xmark", .red, .close, "關閉視窗")
-                    button("minus", .yellow, .minimize, window.isMinimized ? "從 Dock 還原" : "縮到 Dock")
-                    button("arrow.up.left.and.arrow.down.right", .green, .fullscreen, "全螢幕")
+                    button("xmark", .red, .close, String(localized: "關閉視窗"))
+                    button("minus", .yellow, .minimize, window.isMinimized ? String(localized: "從 Dock 還原") : String(localized: "縮到 Dock"))
+                    button("arrow.up.left.and.arrow.down.right", .green, .fullscreen, String(localized: "全螢幕"))
                 }
             } else if let status = statusLabel(for: window) {
                 Label(status.text, systemImage: status.symbol).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
@@ -561,9 +561,9 @@ private struct SwitcherTile: View {
     /// 指標停在縮圖上時的三顆按鈕：關閉、縮到 Dock（再按一次還原）、全螢幕
     private var controls: some View {
         HStack(spacing: 8) {
-            control("xmark", .red, .close, "關閉視窗")
-            control("minus", .yellow, .minimize, window.isMinimized ? "從 Dock 還原" : "縮到 Dock")
-            control("arrow.up.left.and.arrow.down.right", .green, .fullscreen, "全螢幕")
+            control("xmark", .red, .close, String(localized: "關閉視窗"))
+            control("minus", .yellow, .minimize, window.isMinimized ? String(localized: "從 Dock 還原") : String(localized: "縮到 Dock"))
+            control("arrow.up.left.and.arrow.down.right", .green, .fullscreen, String(localized: "全螢幕"))
         }
         .padding(8)
     }

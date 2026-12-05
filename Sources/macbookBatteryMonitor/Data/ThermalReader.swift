@@ -58,7 +58,7 @@ final class ThermalReader: @unchecked Sendable {
         let count = fanCount ?? 0
         return (0..<count).compactMap { index in
             guard let rpm = smc.read("F\(index)Ac") else { return nil }
-            let name = count == 2 ? (index == 0 ? "左側風扇" : "右側風扇") : "風扇 \(index + 1)"
+            let name = count == 2 ? (index == 0 ? String(localized: "左側風扇") : String(localized: "右側風扇")) : String(localized: "風扇 \(index + 1)")
             return FanReading(id: index, name: name, rpm: max(0, rpm),
                               minRPM: smc.read("F\(index)Mn") ?? 0, maxRPM: smc.read("F\(index)Mx") ?? 0)
         }

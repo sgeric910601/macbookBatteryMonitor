@@ -654,6 +654,14 @@ M1 MacBook Air 實測 CPU 使用率：
 | [v1.2.2](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.2.2) | 所有資訊每秒更新、可展開的硬體細項 |
 | [v1.1.0](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.1.0)、[v1.0.0](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.0.0) | 動畫／靜態的電力流向 |
 
+## 介面語言
+
+介面跟著 macOS 的系統語言：中文系統（繁體、簡體、香港、台灣、粵語）一律顯示繁體中文，其他語言一律顯示英文。補充：
+- macOS 用語言清單裡第一個 App 支援的語言，所以「日文、繁體中文」的清單會得到繁體中文
+- 簡體中文系統的介面是繁體中文，但日期與時間由 macOS 依簡體格式顯示
+- 設定視窗與少數選單、提示框、標籤、功能名稱目前還只有中文，之後的版本再翻譯
+- 想試別的語言又不想改整台 Mac：到「系統設定 → 一般 → 語言與地區 → 應用程式」只改這個 App
+
 ## 從原始碼編譯
 
 建議使用完整 Xcode 編譯目前的 main。部分 Command Line Tools／SDK 組合缺少 SwiftUI 巨集外掛，可能無法編譯新增的設定或視窗介面；遇到 `SwiftUIMacros` 外掛錯誤時，請使用下方的 Xcode 指令。
@@ -677,7 +685,12 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer ./build.sh
 ```bash
 Scripts/test-power.sh    # 所有自我測試：換算、供電狀態、接電穩定顯示、取樣生命週期、動畫、系統監控、外接磁碟、溫度、
                          # 服務協定、周邊設備、一鍵更新（含 Beta 與 DMG）、充電上限滑桿、智慧充電、電量歷史與今日回顧、桌面寵物（Command Line Tools 可執行）
+python3 Scripts/check-localization.py # 介面文字：畫面上的中文要放在會翻譯的位置，而且要有英文翻譯
+Scripts/check-localization-compiled.sh # 在 Mac 上：用編譯器列出的字串逐字比對英文翻譯（格式符號也要一樣）
+Scripts/test-localization.sh # 在 Mac 上、build.sh 之後：各種系統語言下 App 選到的語言，以及英文與中文的截圖
 ```
+
+介面文字在程式裡寫繁體中文，英文翻譯放在 `Resources/Localization/en.lproj`；寫法規則見 [docs/localization.md](localization.md)。
 
 除錯用參數：
 
@@ -703,6 +716,7 @@ $APP --selftest-scroll   # 造出滾輪、觸控板、慣性與 Magic Mouse 的�
 $APP --selftest-update   # 檢查 GitHub 上的新版本，有就直接一鍵更新（測試時把副本的版本號改低）
 $APP --selftest-dmg <DMG> # 用一鍵更新的流程從本機的 DMG 取出 App 並驗證（版本號要相同），不安裝
 $APP --selftest-location [relaunch | <App 路徑>] # 印出 App 是不是從 DMG 或暫存位置執行、該改從哪裡打開；relaunch 照按下按鈕的流程做；給路徑則檢查那個 App
+$APP --selftest-l10n     # 印出 App 選到的介面語言與幾個代表字串（加上 -AppleLanguages "(fr)" 可試別的語言）
 ```
 
 捲動方向的記錄：`/usr/bin/log stream --predicate 'subsystem == "com.kuan.batterymonitor" AND category == "scroll"'`（zsh 裡 `log` 是內建指令，要寫完整路徑）。`defaults write com.kuan.batterymonitor scrollDebug -bool true` 後重新打開 App，會記下每個捲動事件的判斷與改寫前後的值。

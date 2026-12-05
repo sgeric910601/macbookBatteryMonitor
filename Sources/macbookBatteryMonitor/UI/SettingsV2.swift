@@ -299,7 +299,6 @@ struct SettingsV2WindowView: View {
                     StartupItemsGate(settings: settings, manager: startupItems)
                 }
             }
-            }
         }
     }
 }

@@ -99,7 +99,7 @@ final class AppSettings {
         didSet { defaults.set(xdrAutomaticActivation, forKey: Keys.xdrAutomaticActivation); onXDRBrightnessChange?() }
     }
 
-    /// 已加入的擴充功能；沒加入的不啟動，設定裡也看不到
+    /// 已加入的擴充功能；沒加入的不啟動，設定頁裡它的卡片收合
     private(set) var installedFeatures: Set<ExtensionFeature> = []
 
     func isInstalled(_ feature: ExtensionFeature) -> Bool { installedFeatures.contains(feature) }

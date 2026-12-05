@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 設定 → 顯示項目：電力流向細項與詳細資訊欄位要不要顯示（接在選單列卡片下面）
+/// 設定 → 選單列：電力流向細項與詳細資訊欄位要不要顯示（接在選單列卡片下面）
 struct DisplayItemsView: View {
     let settings: AppSettings
     /// 主面板有充電上限滑桿（充電上限不列在詳細資訊）
@@ -63,13 +63,13 @@ struct DisplayItemsView: View {
         HStack(spacing: 16) {
             ForEach(items) { item in
                 Toggle(item.title, isOn: Binding(get: { settings.isVisible(item) }, set: { settings.setVisible(item, $0) }))
-                    .toggleStyle(.checkbox)
+                    .toggleStyle(SettingsCheckboxStyle())
             }
         }
     }
 
     private func checkbox(_ field: DetailField) -> some View {
         Toggle(field.title, isOn: Binding(get: { settings.isVisible(field) }, set: { settings.setVisible(field, $0) }))
-            .toggleStyle(.checkbox)
+            .toggleStyle(SettingsCheckboxStyle())
     }
 }

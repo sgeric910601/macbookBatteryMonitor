@@ -40,7 +40,7 @@ struct FeatureManagerView: View {
                         Toggle("打開\(group.title)", isOn: Binding(get: { enabled }, set: { settings.setGroupEnabled(group, $0) }))
                             .toggleStyle(SettingsSwitchStyle())
                             .labelsHidden()
-                            .accessibilityLabel("打開\(group)")
+                            .accessibilityLabel("打開\(group.title)")
                     }
                     .padding(.bottom, 8)
                     ForEach(features) { feature in

@@ -58,8 +58,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     /// section：要打開的分類；nil 時維持上次的分類
     func show(_ section: SettingsSection? = nil) {
-        // 指名要看登入項目時直接展開那個區塊
-        if section == .startup { v2State.expanded.insert(SettingsV2State.startupItemsID) }
         show(page: section.map(SettingsV2Page.init))
     }
 
@@ -102,6 +100,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         guard let closed = notification.object as? NSWindow, closed === window else { return }
         window = nil
+        // 登入項目區塊每次打開設定都從收合開始，下次只看權限時不會又掃描
+        v2State.expanded.remove(SettingsV2State.startupItemsID)
         // 等這次 delegate 回呼結束再釋放畫面
         DispatchQueue.main.async { closed.contentViewController = nil }
         NSApp.setActivationPolicy(.accessory)

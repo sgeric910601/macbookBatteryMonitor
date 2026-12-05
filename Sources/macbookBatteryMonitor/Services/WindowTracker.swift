@@ -225,6 +225,8 @@ final class WindowTracker {
                                           frame: record.bounds))
         }
         recency.prune(keeping: Set(windows.map(\.id)))
+        let sorted = recency.sorted(windows, stacking: stacking)
+        recency.adopt(sorted.map(\.id))
         let appsWithWindows = Set(windows.map(\.pid))
         // 還在執行但沒有視窗的 App 排在所有視窗之後
         let windowless = apps.values.filter { !appsWithWindows.contains($0.processIdentifier) && $0.processIdentifier != me }
@@ -234,7 +236,7 @@ final class WindowTracker {
                                bundleID: app.bundleIdentifier, title: "", isHidden: app.isHidden, isWindowless: true)
             }
         let context = SwitcherFilter.Context(currentSpaces: currentSpaces, activeDisplay: Self.displayUnderMouse())
-        return Snapshot(windows: recency.sorted(windows, stacking: stacking) + windowless, context: context)
+        return Snapshot(windows: sorted + windowless, context: context)
     }
 
     /// 只有視窗完全不在目前顯示的 Space 才標示它在第幾個 Space

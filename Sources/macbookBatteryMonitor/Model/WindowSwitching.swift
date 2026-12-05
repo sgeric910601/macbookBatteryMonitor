@@ -66,6 +66,12 @@ struct WindowRecency: Equatable {
         order.removeAll { $0 == id }
     }
 
+    /// 把列出來的順序整份記住：之後只有被選到（或真的切過去）的視窗移到最前面，其他視窗維持原本的前後順序。
+    /// 不記住的話，沒有記錄的視窗每次都照畫面前後重新排，選了一個視窗後其他視窗的位置也跟著變
+    mutating func adopt(_ ids: [UInt32]) {
+        order = ids
+    }
+
     /// 只保留還存在的視窗，避免記錄無限增長
     mutating func prune(keeping alive: Set<UInt32>) {
         order.removeAll { !alive.contains($0) }

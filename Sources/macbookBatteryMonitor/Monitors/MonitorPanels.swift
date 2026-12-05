@@ -650,7 +650,7 @@ private struct DiskPanel: View {
                 step(pages, by: -1)
             } label: {
                 Image(systemName: "arrowtriangle.left.fill").symbolEffect(.bounce, value: reduceMotion ? 0 : leftTaps)
-                    .frame(width: 20, height: 20).contentShape(Rectangle())
+                    .frame(width: 20).contentShape(Rectangle())
             }
             .accessibilityLabel("上一顆磁碟")
             ForEach(Array(pages.enumerated()), id: \.element) { i, _ in
@@ -659,8 +659,8 @@ private struct DiskPanel: View {
                         .font(.system(size: 7))
                         .scaleEffect(i == index ? 1.25 : 1)
                         .contentTransition(.symbolEffect(.replace))
-                        // 圓點只有 7 點：可點範圍放大到 16 點
-                        .frame(width: 16, height: 20).contentShape(Rectangle())
+                        // 圓點只有 7 點：可點範圍放大到 16 點寬（不加高，切換列才不會把下面的內容往下推）
+                        .frame(width: 16).contentShape(Rectangle())
                 }
                 .accessibilityLabel(name(of: pages[i]))
                 .accessibilityAddTraits(i == index ? .isSelected : [])
@@ -671,7 +671,7 @@ private struct DiskPanel: View {
                 step(pages, by: 1)
             } label: {
                 Image(systemName: "arrowtriangle.right.fill").symbolEffect(.bounce, value: reduceMotion ? 0 : rightTaps)
-                    .frame(width: 20, height: 20).contentShape(Rectangle())
+                    .frame(width: 20).contentShape(Rectangle())
             }
             .accessibilityLabel("下一顆磁碟")
         }

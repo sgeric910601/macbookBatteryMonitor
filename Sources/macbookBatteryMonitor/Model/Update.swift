@@ -131,6 +131,20 @@ enum UpdateLogic {
         "macbookBatteryMonitor-\(tag)-\(edition)-macOS-arm64.zip"
     }
 
+    /// 本專案在 GitHub 上的路徑
+    static let repoPath = "/sgeric910601/macbookBatteryMonitor"
+
+    /// 「查看更新內容」的連結：不用 API 給的 html_url，從 tag 組出本專案的 Release 頁，
+    /// 回應內容被竄改時也只會連到 GitHub 上這個專案的頁面
+    static func releasePage(tag: String) -> URL? {
+        guard let encoded = tag.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: ".-_"))),
+              !encoded.isEmpty else { return nil }
+        return URL(string: "https://github.com\(repoPath)/releases/tag/\(encoded)")
+    }
+
+    /// 一鍵更新的下載檔上限
+    static let maxDownloadBytes = 100_000_000
+
     /// 只從 GitHub 的網址下載（下載連結會轉址到 githubusercontent.com）
     static func isTrusted(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
@@ -167,7 +181,7 @@ enum UpdateLogic {
         guard let tag = root["tag_name"] as? String, let parsed = AppVersion(tag),
               root["draft"] as? Bool != true,
               (root["prerelease"] as? Bool == true) == parsed.isBeta,
-              let page = (root["html_url"] as? String).flatMap(URL.init(string:)),
+              let page = releasePage(tag: tag),
               let assets = root["assets"] as? [[String: Any]] else { return nil }
         let version = parsed.numbers
         func asset(_ name: String) -> (url: URL, size: Int)? {

@@ -54,7 +54,11 @@ enum CPUHelperInstaller {
         /bin/test -f \(quote(lease.path))
         stage=$(/usr/bin/mktemp -d /Library/PrivilegedHelperTools/.batterymonitor-cpu.XXXXXXXX)
         trap '/bin/rm -rf "$stage"' EXIT
-        /bin/cp \(quote(helper.path)) "$stage/CPUPowerHelper"
+        # 來源要是一般檔案、不是符號連結（分兩行：set -e 不會擋 && 前半段的失敗）。
+        # 以 root 複製時最多讀 50 MB：檢查後來源被換掉（例如指到 /dev/zero）也塞不滿磁碟，內容不對由下面的雜湊擋下
+        /bin/test -f \(quote(helper.path))
+        /bin/test ! -L \(quote(helper.path))
+        /usr/bin/head -c 50000000 \(quote(helper.path)) > "$stage/CPUPowerHelper"
         hash=$(/usr/bin/shasum -a 256 "$stage/CPUPowerHelper")
         [ "${hash%% *}" = \(quote(digest)) ]
         /usr/bin/codesign --verify --strict "$stage/CPUPowerHelper"

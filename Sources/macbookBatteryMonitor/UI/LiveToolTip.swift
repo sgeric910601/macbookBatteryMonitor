@@ -11,6 +11,7 @@ private final class LiveToolTip: NSResponder {
     private var delay: Timer?
 
     override func mouseEntered(with event: NSEvent) {
+        TipPanel.shared.hovered = self
         delay?.invalidate()
         // 和系統提示框差不多的延遲：滑鼠只是經過不會跳出來
         delay = Timer.scheduledTimer(withTimeInterval: 0.8, repeats: false) { [weak self] _ in
@@ -20,6 +21,7 @@ private final class LiveToolTip: NSResponder {
     }
 
     override func mouseExited(with event: NSEvent) {
+        if TipPanel.shared.hovered === self { TipPanel.shared.hovered = nil }
         delay?.invalidate()
         TipPanel.shared.hide(self)
     }
@@ -39,6 +41,12 @@ private final class TipPanel {
     private let label = NSTextField(labelWithString: "")
     private var watch: Timer?
     private var clickMonitor: Any?
+    /// 游標目前停著的圖示
+    weak var hovered: LiveToolTip?
+    /// 開著的面板（電池、系統監控、快捷選單都是 NSPopover）→ 打開它的圖示：那個圖示不再顯示提示框，其他圖示照常。
+    /// 面板是點圖示打開的，打開當下游標停著的就是它（通知裡拿不到面板的錨點：NSPopover 沒有公開 positioningView）
+    private var openPopovers: [ObjectIdentifier: Weak] = [:]
+    struct Weak { weak var tip: LiveToolTip?; weak var popover: NSPopover? }
 
     private init() {
         panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -60,10 +68,22 @@ private final class TipPanel {
         label.preferredMaxLayoutWidth = 420
         background.addSubview(label)
         panel.contentView = background
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSPopover.willShowNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self, let popover = note.object as? NSPopover else { return }
+            let tip = self.hovered?.isHovered == true ? self.hovered : nil
+            self.openPopovers[ObjectIdentifier(popover)] = Weak(tip: tip, popover: popover)
+            if let tip { self.hide(tip) }
+        }
+        center.addObserver(forName: NSPopover.didCloseNotification, object: nil, queue: .main) { [weak self] note in
+            guard let popover = note.object as? NSPopover else { return }
+            self?.openPopovers[ObjectIdentifier(popover)] = nil
+        }
     }
 
     func show(for tip: LiveToolTip) {
-        guard !tip.text.isEmpty, let view = tip.view, let window = view.window, let screen = window.screen else { hide(tip); return }
+        // 也看 isShown：面板沒真的顯示、或沒經過 close 就被釋放時收不到 didClose，不能讓圖示從此不顯示提示框
+        guard !openPopovers.values.contains(where: { $0.tip === tip && $0.popover?.isShown == true }), !tip.text.isEmpty, let view = tip.view, let window = view.window, let screen = window.screen else { hide(tip); return }
         owner = tip
         label.stringValue = tip.text
         let size = label.fittingSize
@@ -121,6 +141,8 @@ extension NSView {
         } else {
             tip = LiveToolTip()
             tip.view = self
+            // 提早建立共用提示框，才收得到之後每一次面板打開的通知
+            _ = TipPanel.shared
             // 追蹤範圍跟著可見範圍走（圖示寬度變了不用重新登記）；owner 不被保留，由 view 保留
             addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: tip))
             objc_setAssociatedObject(self, &liveToolTipKey, tip, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)

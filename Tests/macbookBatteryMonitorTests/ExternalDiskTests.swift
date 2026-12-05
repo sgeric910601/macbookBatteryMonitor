@@ -2,14 +2,19 @@ import Foundation
 
 final class ExternalDiskTests {
     private func traits(_ mount: String, node: String = "/dev/disk4s1", internal isInternal: Bool = false,
-                        proto: String? = "USB") -> ExternalMountTraits {
-        ExternalMountTraits(mountPoint: mount, deviceNode: node, isInternal: isInternal, protocolName: proto)
+                        proto: String? = "USB", removable: Bool = false) -> ExternalMountTraits {
+        ExternalMountTraits(mountPoint: mount, deviceNode: node, isInternal: isInternal, protocolName: proto, isRemovable: removable)
     }
 
     func testExternalDriveIsListed() {
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Backup")))
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SD", proto: "Secure Digital")))
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SSD", proto: nil)))
+        // 內建 SD 讀卡機：裝置是內建，媒體可拔出
+        XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Card", internal: true, proto: "Secure Digital", removable: true)))
+        // 可拔出但是磁碟映像檔或系統磁區，仍要排除
+        XCTAssertTrue(!ExternalDisk.isExternal(traits("/Volumes/Installer", internal: true, proto: "Disk Image", removable: true)))
+        XCTAssertTrue(!ExternalDisk.isExternal(traits("/", node: "/dev/disk3s1s1", internal: true, removable: true)))
     }
 
     func testInternalSystemDiskImageAndNetworkAreExcluded() {

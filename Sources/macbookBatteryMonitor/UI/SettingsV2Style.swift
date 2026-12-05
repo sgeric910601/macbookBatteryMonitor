@@ -107,15 +107,15 @@ struct V2ButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         // 刪除類（role: .destructive）維持紅色，和舊版設定一致
-        let tint = configuration.role == .destructive ? Color.red : tint
+        let color = configuration.role == .destructive ? Color.red : tint
         return configuration.label
             // nil 時沿用原本的文字顏色，只有刪除類改成紅色
             .foregroundColor(configuration.role == .destructive ? .red : nil)
             .font(.callout.weight(.medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 5)
-            .background(Capsule().fill(tint.opacity(configuration.isPressed ? 0.32 : 0.16)))
-            .overlay(Capsule().strokeBorder(tint.opacity(0.35)))
+            .background(Capsule().fill(color.opacity(configuration.isPressed ? 0.32 : 0.16)))
+            .overlay(Capsule().strokeBorder(color.opacity(0.35)))
             .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Capsule())
     }

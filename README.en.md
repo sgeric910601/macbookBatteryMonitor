@@ -429,7 +429,7 @@ The "中文輸入法" (Chinese input) card under Settings → 鍵盤 (Keyboard) 
 
 ## Login items
 
-「登入時自動執行的項目」 (items that run at login) in Settings → 權限與登入項目 (Permissions & login items) (turn on 「登入項目管理」 (login item management) in feature management first; it stays on when updating from an older version; the section is collapsed by default and reads the list only when expanded) lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
+「登入時自動執行的項目」 (items that run at login) in Settings → 權限與登入項目 (Permissions & login items) (turn on 「登入項目管理」 (login item management) in feature management first; it stays on when updating from an older version; the list is collapsed by default and is read only when you expand 「顯示清單」 (show list)) lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
 
 - **Sources**: the "open at login" items, `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons`. Every row has an icon, and items whose program no longer exists say so
 - **What you can do**: add or remove "open at login" apps; disable or enable your own (user-level) agents. Disabling takes effect at the next login and also stops the copy that is running now. Every action asks first. This app's own login item and agent are listed only and can't be disabled or removed here

@@ -283,11 +283,16 @@ struct SettingsV2WindowView: View {
             FeatureManagerView(settings: settings)
         case .system:
             PermissionsView(settings: settings)
-            // 預設收合：展開時才讀取（會用 System Events 掃描），只想看權限時不觸發「自動化」
-            V2Disclosure(title: "登入時自動執行的項目", id: SettingsV2State.startupItemsID, state: state) {
+            Text("登入時自動執行的項目").font(.headline).padding(.top, 8)
+            if settings.isInstalled(.startupItems) {
+                // 預設收合：展開時才讀取（會用 System Events 掃描），只想看權限時不觸發「自動化」
+                V2Disclosure(title: "顯示清單", id: SettingsV2State.startupItemsID, state: state) {
+                    StartupItemsView(manager: startupItems)
+                }
+            } else {
+                // 還沒啟用時不會讀取任何東西，啟用按鈕直接放在頁面上
                 StartupItemsGate(settings: settings, manager: startupItems)
             }
-            .padding(.top, 8)
         }
     }
 }

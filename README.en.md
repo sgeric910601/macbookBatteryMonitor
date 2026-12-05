@@ -5,7 +5,7 @@
 A macOS menu bar app for battery and system information. On a MacBook the menu bar shows the charge level. Click it to see:
 - time remaining, battery health and power flow (expandable down to individual components);
 - a charge limit slider and smart charging;
-- history charts, a daily recap and the apps using the most energy;
+- history charts, a recap of today, yesterday or the last 7 days, and the apps using the most energy;
 - the battery levels of Bluetooth keyboards, mice and headphones.
 
 Desktop Macs (Mac mini, iMac, Mac Studio, Mac Pro) show whole-system power instead. System monitors for CPU/GPU, memory, disks and network can be turned on or off.
@@ -90,13 +90,13 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - **Charger specifications**: while plugged in, a section below the fields on the Details tab lists what the system reports about the charger: name, maker, connection (MagSafe 3 or USB-C), rating, the negotiated voltage and current, every level the charger supports, and the voltage and current coming in right now. Without a reported name it says "Third-Party Charger" and never guesses the brand from the wattage or levels (macOS gives no vendor ID for third-party chargers, so different brands with the same levels look identical); the rating and negotiated values are not the power going into the battery right now. The connection isn't shown with more than one power source or when the port can't be told
 - **Tabs**:
   - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
-  - today's recap: charge used and regained today, net change, plug-ins, total and longest time on battery;
+  - recap (today, yesterday or 近 7 天 — the last 7 days, meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The 「度」 after the total (1 度 = 1 kWh) is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
 - Every power flow item, every details field and the charger specifications can be hidden in Settings → 選單列 (Menu bar); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
-![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; today's recap on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
+![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; the recap (today) on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
 
 ### System monitors
 
@@ -585,7 +585,7 @@ CPU usage measured on an M1 MacBook Air:
 | Smart charging speed | Average current while charging; otherwise the median charging speed over the past seven days of charge history |
 | Smart charging precise wake | The admin service schedules a `wake` event with IOKit `IOPMSchedulePowerEvent` |
 | Writes before sleep | IOKit system power notifications (`IORegisterForSystemPower`), registered only while a smart charging plan is active, delaying sleep by at most 5 seconds |
-| Today's recap | Charge history (one sample a minute) |
+| Recap | Charge history (one sample a minute) |
 | CPU usage, per core | Tick deltas from `host_processor_info`; core types from `hw.perflevel0/1` |
 | Load average | `getloadavg` |
 | GPU usage, GPU memory | `PerformanceStatistics` of IORegistry `IOAccelerator` (`inUseSysMemoryBytes` for Intel integrated graphics) |

@@ -1,0 +1,7 @@
+# 每週檢查 GitHub Actions 的新版本：build.yml 用提交編號固定外掛版本，由這裡開 PR 更新
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

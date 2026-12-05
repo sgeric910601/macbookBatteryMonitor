@@ -1,6 +1,24 @@
 import Foundation
 
 struct ExtensionFeatureTests {
+    /// 每個功能都屬於固定順序清單裡的大項，每個大項至少一個功能；存檔用的代號不能改
+    func testGroups() {
+        for group in FeatureGroup.allCases {
+            XCTAssertTrue(!ExtensionFeature.members(of: group).isEmpty)
+        }
+        XCTAssertEqual(Set(ExtensionFeature.members(of: .network)), [.portManager, .xdrBrightness, .speedTest])
+        // 代號存在設定與備份裡，不能改
+        XCTAssertEqual(FeatureGroup.allCases.map(\.rawValue), ["keyboard", "mouse", "windows", "quickMenu", "network", "system"])
+    }
+
+    /// 打開的大項：從舊版更新（沒存過）用已加入功能的組；已加入功能的組一定打開；不認得的組名丟掉
+    func testEnabledGroups() {
+        XCTAssertEqual(ExtensionFeature.enabledGroups(stored: nil, installed: []), [])
+        XCTAssertEqual(ExtensionFeature.enabledGroups(stored: nil, installed: [.scrollDirection, .speedTest]), [.mouse, .network])
+        XCTAssertEqual(ExtensionFeature.enabledGroups(stored: ["keyboard"], installed: []), [.keyboard])
+        XCTAssertEqual(ExtensionFeature.enabledGroups(stored: ["keyboard", "unknown", "鍵盤"], installed: [.startupItems]), [.keyboard, .system])
+    }
+
     /// 會擋輸入的攔截一定要有輔助使用權限：清單裡的功能都標成需要；沒列進去的功能停用中不會定時試建
     func testBlockingTapFeaturesNeedAccessibility() {
         XCTAssertTrue(ExtensionFeature.blockingTap.allSatisfy(\.needsAccessibility))
@@ -63,7 +81,7 @@ struct ExtensionFeatureTests {
     /// 每個功能都有名稱、圖示、分組、標籤與說明，「功能管理」頁才不會出現空白
     func testEveryFeatureIsDescribed() {
         for feature in ExtensionFeature.allCases {
-            XCTAssertTrue(!feature.title.isEmpty && !feature.symbol.isEmpty && !feature.detail.isEmpty && !feature.group.isEmpty && !feature.badge.isEmpty)
+            XCTAssertTrue(!feature.title.isEmpty && !feature.symbol.isEmpty && !feature.detail.isEmpty && !feature.group.title.isEmpty && !feature.badge.isEmpty)
         }
     }
 }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 新版設定 →「系統監控」：常用的開關＋選單列預覽；合併圖示、測速、管理員取樣收進「進階」。
+/// 新版設定 →「系統監控」：常用的開關＋選單列預覽；合併圖示、管理員取樣收進「進階」（網路測速在「網路與螢幕」）。
 /// 警示的開關在這頁（門檻和模組放一起），「一般」的通知卡片有捷徑
 struct SettingsV2MonitorPage: View {
     let settings: AppSettings

@@ -708,7 +708,7 @@ Scroll direction logs: `/usr/bin/log stream --predicate 'subsystem == "com.kuan.
 
 Releasing:
 1. Bump the version in `Resources/Info.plist` and write `.github/release-notes/v<version>.md`; merge main into `legacy-macos12` with the same version. Push `legacy-macos12` first, then main
-2. GitHub Actions tests, packages and creates a **draft** release (invisible to users and one-click update); it stops if the signing certificate is missing
+2. GitHub Actions tests, packages and creates a **draft** release (invisible to users and one-click update); it stops if the signing certificate is missing. The signing certificate lives only in the "release" deployment environment, which allows the main branch only, so releases can only come from main (a push to main, or a manual run on main with a tag). The publish job waits until you approve the deployment on the workflow run page (Review deployments)
 3. On the publisher's Mac, run `Scripts/sign-release.sh v<version>`: it downloads the draft's assets, checks the checksums and every app's version and signing certificate, signs `SHA256SUMS.txt` with the update signing key in the keychain, uploads `SHA256SUMS.sig` and publishes the release
 
 The update signing key is created once with `Scripts/make-update-key.sh` (the private key stays in the login keychain, plus an encrypted backup); the public key is `updatePublicKeys` in `Model/Update.swift`.

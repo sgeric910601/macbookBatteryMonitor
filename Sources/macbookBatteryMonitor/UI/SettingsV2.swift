@@ -112,23 +112,6 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
             ("系統", [.system]),
         ]
     }
-
-    /// 從 SettingsSection 打開（例如貓咪面板的「更多設定…」、權限提示）
-    init(_ old: SettingsSection) {
-        switch old {
-        case .general, .update: self = .general
-        case .display: self = .menuBar
-        case .monitors: self = .monitor
-        case .charging: self = .charging
-        case .companion: self = .companion
-        case .peripherals: self = .peripherals
-        case .input: self = .keyboard
-        case .windowSwitcher, .windows: self = .windows
-        case .startup, .permissions: self = .system
-        case .features: self = .features
-        case .xdrBrightness: self = .network
-        }
-    }
 }
 
 /// 只裝 Command Line Tools 時 @State 不一定可用：目前的頁面放在控制器持有的物件裡
@@ -140,6 +123,9 @@ final class SettingsV2State {
     var expanded: Set<String> = []
     /// 「權限與登入項目」頁的登入項目區塊
     static let startupItemsID = "system.startupItems"
+    /// 打開後要捲到的卡片（例如 updateCardID）；捲完清掉
+    var scrollTarget: String?
+    static let updateCardID = "general.update"
 }
 
 struct SettingsV2WindowView: View {
@@ -162,6 +148,7 @@ struct SettingsV2WindowView: View {
         HStack(spacing: 0) {
             sidebar
             Divider()
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header
@@ -181,6 +168,15 @@ struct SettingsV2WindowView: View {
                 .padding(.vertical, 22)
                 .frame(maxWidth: 600, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // 從「有新版本」打開時捲到更新卡片：記住的視窗高度可能放不下前兩張卡片
+            .onChange(of: state.scrollTarget, initial: true) { _, target in
+                guard let target else { return }
+                DispatchQueue.main.async {
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    state.scrollTarget = nil
+                }
+            }
             }
             .id(current)
             .environment(\.settingsV2Tint, current.tint)
@@ -276,10 +272,10 @@ struct SettingsV2WindowView: View {
         case .quickMenu:
             SettingsV2QuickMenuPage(settings: settings)
         case .network:
-            V2FeatureCard(feature: .portManager, subtitle: "網路面板列出監聽中的連接埠，可以結束對應的程式", listens: "不需要權限", settings: settings) {
+            V2FeatureCard(feature: .portManager, subtitle: "網路面板列出監聽中的連接埠，可以結束對應的程式", settings: settings) {
                 V2Note("CPU、記憶體清單也可以右鍵結束 App。")
             }
-            V2FeatureCard(feature: .speedTest, subtitle: "網路面板多一個測速卡片，按下才測", listens: "按下才連網", settings: settings) {
+            V2FeatureCard(feature: .speedTest, subtitle: "網路面板多一個測速卡片，按下才測", settings: settings) {
                 V2Note("測一次約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器。要在「系統監控」開著網路模組才會顯示。")
             }
             SettingsV2XDRPage(settings: settings, ui: ui, state: state)

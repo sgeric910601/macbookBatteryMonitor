@@ -13,7 +13,7 @@ struct SettingsV2KeyboardPage: View {
 
     var body: some View {
         V2AccessibilityBanner(trusted: ui.scrollTrusted || !page.features.contains(where: settings.isInstalled))
-        V2FeatureCard(feature: .inputMethod, subtitle: "Caps Lock 與 Shift 切換中英更順手", listens: "監聽鍵盤", settings: settings) {
+        V2FeatureCard(feature: .inputMethod, subtitle: "Caps Lock 與 Shift 切換中英更順手", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 SwitchRow("按住 Shift 打半形英文與符號", isOn: binding(\.shiftHalfWidth))
                 SwitchRow("Caps Lock 切換中英不延遲（外接鍵盤）", isOn: binding(\.capsLockNoDelay))
@@ -25,7 +25,7 @@ struct SettingsV2KeyboardPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .quitGuard, subtitle: "按住一下才結束 App 或關閉視窗", listens: "監聽鍵盤", settings: settings) {
+        V2FeatureCard(feature: .quitGuard, subtitle: "按住一下才結束 App 或關閉視窗", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 SwitchRow("按住 ⌘Q 才結束 App", isOn: binding(\.quitGuardQuit))
                 SwitchRow("按住 ⌘W 才關閉", isOn: binding(\.quitGuardClose))
@@ -39,7 +39,7 @@ struct SettingsV2KeyboardPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .keyboardCleaning, subtitle: "暫停整個鍵盤，方便擦拭", listens: "清潔時攔截鍵盤", settings: settings) {
+        V2FeatureCard(feature: .keyboardCleaning, subtitle: "暫停整個鍵盤，方便擦拭", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text("停手多久後恢復")
@@ -80,7 +80,7 @@ struct SettingsV2MousePage: View {
 
     var body: some View {
         V2AccessibilityBanner(trusted: ui.scrollTrusted || !page.features.contains(where: settings.isInstalled))
-        V2FeatureCard(feature: .scrollDirection, subtitle: "滑鼠和觸控板分開設定捲動方向", listens: "監聽滑鼠捲動", settings: settings) {
+        V2FeatureCard(feature: .scrollDirection, subtitle: "滑鼠和觸控板分開設定捲動方向", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     V2ToggleTile(title: "滑鼠滾輪反向", symbol: "computermouse", isOn: binding(\.scrollReverseMouse))
@@ -108,7 +108,7 @@ struct SettingsV2MousePage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .mouseButtons, subtitle: "多按鍵滑鼠拇指那兩顆", listens: "監聽滑鼠側鍵", settings: settings) {
+        V2FeatureCard(feature: .mouseButtons, subtitle: "多按鍵滑鼠拇指那兩顆", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2MenuRow(title: "第 4 鍵（後退）", options: MouseButtons.Action.allCases.map { ($0, $0.title) },
                           selection: binding(\.mouseBackButton))
@@ -138,14 +138,14 @@ struct SettingsV2WindowsPage: View {
     var body: some View {
         V2AccessibilityBanner(trusted: ui.scrollTrusted || !page.features.contains(where: settings.isInstalled))
         // 舊版有「加入」與「取代 Cmd+Tab」兩個開關；兩者都開才算開，從舊版升級、只加入沒打開的人按一下就會兩個都打開
-        V2FeatureCard(feature: .windowSwitcher, subtitle: "用快捷鍵在所有視窗之間切換，附縮圖", listens: "監聽鍵盤", settings: settings,
+        V2FeatureCard(feature: .windowSwitcher, subtitle: "用快捷鍵在所有視窗之間切換，附縮圖", settings: settings,
                       isOn: Binding(get: { settings.isInstalled(.windowSwitcher) && settings.windowSwitcher },
                                     set: { on in
                                         settings.setInstalled(.windowSwitcher, on)
                                         if on { settings.windowSwitcher = true }
                                     })) {
             VStack(alignment: .leading, spacing: 10) {
-                V2FeatureStatus(running: ui.inputTapRunning, trusted: ui.scrollTrusted)
+                V2FeatureStatus(running: ui.inputTapRunning, trusted: ui.scrollTrusted, showsStarting: true)
                 SwitcherThumbnailPermission()
                 V2Note("按住修飾鍵再按它的按鍵，列出所有視窗，最近用過的在前；放開就切過去，很快按一下直接回到上一個視窗。")
             }
@@ -157,7 +157,7 @@ struct SettingsV2WindowsPage: View {
             }
             .padding(.horizontal, 4)
         }
-        V2FeatureCard(feature: .dockClick, subtitle: "點 Dock 圖示收起，再點一次叫回", listens: "監聽滑鼠點擊", settings: settings) {
+        V2FeatureCard(feature: .dockClick, subtitle: "點 Dock 圖示收起，再點一次叫回", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 SettingsPicker("點目前 App 的 Dock 圖示時",
                                selection: Binding(get: { settings.dockClickMode }, set: { settings.dockClickMode = $0 }),
@@ -169,7 +169,7 @@ struct SettingsV2WindowsPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .greenButton, subtitle: "填滿螢幕而不是進入全螢幕", listens: "監聽滑鼠點擊", settings: settings) {
+        V2FeatureCard(feature: .greenButton, subtitle: "填滿螢幕而不是進入全螢幕", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2FeatureStatus(running: ui.greenButtonRunning, trusted: ui.scrollTrusted)
                 V2Disclosure(title: "說明", id: "windows.green.help", state: state) {
@@ -177,7 +177,7 @@ struct SettingsV2WindowsPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .windowSnap, subtitle: "拖到邊緣排成半邊或四分之一", listens: "監聽滑鼠拖曳", settings: settings) {
+        V2FeatureCard(feature: .windowSnap, subtitle: "拖到邊緣排成半邊或四分之一", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2FeatureStatus(running: ui.windowSnapRunning, trusted: ui.scrollTrusted)
                 V2Disclosure(title: "說明", id: "windows.snap.help", state: state) {
@@ -185,7 +185,7 @@ struct SettingsV2WindowsPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .finderKeys, subtitle: "⌘X 剪下檔案、fn+F2 改名", listens: "監聽鍵盤", settings: settings) {
+        V2FeatureCard(feature: .finderKeys, subtitle: "⌘X 剪下檔案、fn+F2 改名", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2FeatureStatus(running: ui.finderKeysRunning, trusted: ui.scrollTrusted)
                 V2Disclosure(title: "說明", id: "windows.finder.help", state: state) {
@@ -193,7 +193,7 @@ struct SettingsV2WindowsPage: View {
                 }
             }
         }
-        V2FeatureCard(feature: .lastWindowQuit, subtitle: "最後一個視窗關掉時結束 App", listens: "監聽視窗", settings: settings) {
+        V2FeatureCard(feature: .lastWindowQuit, subtitle: "最後一個視窗關掉時結束 App", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("不要結束的 App")
                 AppExceptionList(ids: Binding(get: { settings.lastWindowQuitExcluded }, set: { settings.lastWindowQuitExcluded = $0 }),
@@ -218,7 +218,7 @@ struct SettingsV2QuickMenuPage: View {
     }
 
     var body: some View {
-        V2FeatureCard(feature: .quickMenu, subtitle: "選單列多一個貓咪圖示，點開快速操作", listens: "不需要權限", settings: settings) {
+        V2FeatureCard(feature: .quickMenu, subtitle: "選單列多一個貓咪圖示，點開快速操作", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2Note("面板上一直有「防止休眠」。下面的項目各自開了才會出現在面板上。")
                 SwitchRow("剪貼簿歷史", isOn: installed(.clipboardHistory))
@@ -226,7 +226,7 @@ struct SettingsV2QuickMenuPage: View {
             }
         }
         // 音訊切換的按鈕也在電池面板底部，跟快捷選單無關，所以不放在快捷選單卡片裡
-        V2FeatureCard(feature: .audioSwitch, subtitle: "切換輸出裝置、麥克風靜音", listens: "不需要權限", settings: settings) {
+        V2FeatureCard(feature: .audioSwitch, subtitle: "切換輸出裝置、麥克風靜音", settings: settings) {
             V2Note("電池面板底部多一個喇叭按鈕；快捷選單開著時，面板上也有。")
         }
     }

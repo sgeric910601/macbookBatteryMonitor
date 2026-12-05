@@ -68,7 +68,7 @@ struct PanelView: View {
                     switch ui.tab {
                     case .details:
                         DetailsGridView(s: s, e: e, health: store.systemHealth, limitSlider: store.chargeLimit.supported,
-                                        openDisplayItems: { ui.openSettings(.display) })
+                                        openDisplayItems: { ui.openSettings(.menuBar) })
                     case .history: HistoryChartView(history: store.history, ui: ui)
                     case .processes: TopProcessesView(store: store)
                     case .peripherals: PeripheralsView(store: store.peripherals, settings: settings)
@@ -103,7 +103,7 @@ struct PanelView: View {
             // Beta 是使用者手動找到的，不在面板上提示
             if let release = store.updater.available, !release.isBeta {
                 Button {
-                    ui.openSettings(.update)
+                    ui.openUpdateSettings()
                 } label: {
                     Label("有新版本 v\(release.versionText)", systemImage: "arrow.down.circle.fill")
                         .font(.caption)

@@ -62,7 +62,7 @@ struct ComponentPowerFlowView: View {
                     .accessibilityHidden(true)
                 VStack(spacing: 6) {
                     if rows.isEmpty {
-                        Button { ui.openSettings(.display) } label: {
+                        Button { ui.openSettings(.menuBar) } label: {
                             Text("項目都已隱藏\n點這裡到設定調整")
                                 .font(.system(size: 9)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }

@@ -90,10 +90,10 @@ struct SettingsV2XDRPage: View {
         }
     }
 
-    /// 增亮中：綠色「運作中」；否則顯示控制器回報的原因（例如不支援的螢幕、30 分鐘已到）
+    /// 增亮中：綠色，附控制器回報的目前狀態（例如「增亮設定 115%…」）；否則顯示原因（例如不支援的螢幕、30 分鐘已到）
     @ViewBuilder private var statusRow: some View {
         if control.enabled {
-            Label("增亮中", systemImage: "checkmark.circle.fill")
+            Label(control.status.isEmpty ? "增亮中" : "增亮中・\(control.status)", systemImage: "checkmark.circle.fill")
                 .font(.caption)
                 .foregroundStyle(.green)
         } else if !control.status.isEmpty {

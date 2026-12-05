@@ -67,7 +67,7 @@ struct ComponentPowerFlowView: View {
                                 .font(.system(size: 9)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }
                         .buttonStyle(.plain)
-                        .help("打開設定 → 電池顯示")
+                        .help("打開設定 → 電源顯示")
                     }
                     ForEach(rows, id: \.item) { row in
                         if row.item == .chip {

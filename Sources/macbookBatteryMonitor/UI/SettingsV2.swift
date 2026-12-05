@@ -127,7 +127,7 @@ struct SettingsV2WindowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(current.title).font(.title2.weight(.semibold))
                 // 「系統」大項沒打開時這頁沒有登入項目區塊，副標題不提它
-                Text(current == .system && !settings.isGroupEnabled(.system) ? "用到的系統權限" : current.subtitle)
+                Text(current == .system && !settings.isGroupEnabled(.system) ? "用到的系統權限" : current.subtitle(hasBattery: hasBattery))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -138,7 +138,8 @@ struct SettingsV2WindowView: View {
         switch current {
         case .menuBar:
             SettingsV2MenuBarPage(settings: settings, hasBattery: hasBattery, state: state)
-            DisplayItemsView(settings: settings, limitSlider: store.chargeLimit.supported)
+            // 桌上型的面板沒有詳細資訊欄位，只有電力流向
+            DisplayItemsView(settings: settings, limitSlider: store.chargeLimit.supported, showsDetailFields: hasBattery)
         case .general:
             SettingsV2GeneralPage(settings: settings, ui: ui, updater: store.updater, hasBattery: hasBattery, state: state)
         case .monitor:

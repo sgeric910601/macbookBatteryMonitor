@@ -20,6 +20,22 @@ enum MenuBarDisplay: String, CaseIterable, Identifiable {
         case .iconPercentAndTime: return "圖示內百分比 + 剩餘時間"
         }
     }
+
+    /// 桌上型 Mac 選單列顯示瓦數，只分三種：其他選項的結果和「圖示 + 百分比」一樣
+    static let desktopChoices: [MenuBarDisplay] = [.iconAndPercent, .iconOnly, .percentOnly]
+
+    var desktopTitle: String {
+        switch self {
+        case .iconOnly: return "只有圖示"
+        case .percentOnly: return "只有瓦數"
+        default: return "圖示 + 瓦數"
+        }
+    }
+
+    /// 桌上型 Mac 實際的顯示結果對應到哪一個選項
+    var desktopEquivalent: MenuBarDisplay {
+        Self.desktopChoices.contains(self) ? self : .iconAndPercent
+    }
 }
 
 @MainActor

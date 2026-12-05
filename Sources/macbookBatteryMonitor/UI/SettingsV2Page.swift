@@ -13,7 +13,7 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .general: return "一般"
-        case .menuBar: return "電池顯示"
+        case .menuBar: return "電源顯示"
         case .monitor: return "系統監控"
         case .power: return "省電與睡眠"
         case .charging: return "充電"
@@ -64,6 +64,10 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
         case .features: return .indigo
         case .system: return .teal
         }
+    }
+
+    func subtitle(hasBattery: Bool) -> String {
+        self == .menuBar && !hasBattery ? "選單列的圖示，以及面板裡的電力流向" : subtitle
     }
 
     var subtitle: String {

@@ -106,7 +106,11 @@ struct V2ButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        // 刪除類（role: .destructive）維持紅色，和舊版設定一致
+        let tint = configuration.role == .destructive ? Color.red : tint
+        return configuration.label
+            // nil 時沿用原本的文字顏色，只有刪除類改成紅色
+            .foregroundColor(configuration.role == .destructive ? .red : nil)
             .font(.callout.weight(.medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 5)

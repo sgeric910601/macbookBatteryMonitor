@@ -26,6 +26,9 @@ struct SettingsV2MenuBarPage: View {
                         }
                     }
                 } else {
+                    // 桌上型 Mac 也看這個設定（AppDelegate.updateDesktopStatusItem 依「只有圖示」「只有百分比」決定顯示什麼）
+                    SettingsPicker("顯示方式", selection: Binding(get: { settings.display }, set: { settings.display = $0 }),
+                                   options: MenuBarDisplay.allCases.map { ($0, $0.title) })
                     Text("沒有電池的 Mac 在選單列顯示系統耗電瓦數。")
                         .font(.caption)
                         .foregroundStyle(.secondary)

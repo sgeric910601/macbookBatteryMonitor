@@ -14,7 +14,7 @@ struct FeatureManagerView: View {
                 Text("先打開要用的大項，它的頁面才會出現在左側；再到那一頁逐項啟用需要的功能，用到權限的功能在啟用時才會詢問。關掉大項時，裡面的功能全部停用、不再運作（不攔截按鍵或滑鼠、不監聽視窗），原本的設定都會保留。")
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
-                Text("已打開 \(settings.enabledFeatureGroups.count)／\(ExtensionFeature.groupOrder.count) 個大項・已啟用 \(settings.installedFeatures.count)／\(ExtensionFeature.allCases.count) 個功能")
+                Text("已打開 \(settings.enabledFeatureGroups.count)／\(FeatureGroup.allCases.count) 個大項・已啟用 \(settings.installedFeatures.count)／\(ExtensionFeature.allCases.count) 個功能")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -24,20 +24,20 @@ struct FeatureManagerView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             xdrSupported = XDRBrightnessController.shared.checkSupport()
         }
-        ForEach(ExtensionFeature.groupOrder, id: \.self) { group in
+        ForEach(FeatureGroup.allCases) { group in
             let features = ExtensionFeature.members(of: group)
             let enabled = settings.isGroupEnabled(group)
             Card {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(group).font(.headline)
-                            Text(enabled ? "已啟用 \(features.filter(settings.isInstalled).count)／\(features.count) 個功能，到「\(group == ExtensionFeature.startupItems.group ? "權限與登入項目" : group)」頁逐項啟用" : "打開後到它的頁面逐項啟用")
+                            Text(group.title).font(.headline)
+                            Text(enabled ? "已啟用 \(features.filter(settings.isInstalled).count)／\(features.count) 個功能，到「\(group == .system ? SettingsV2Page.system.title : group.title)」頁逐項啟用" : "打開後到它的頁面逐項啟用")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Toggle("打開\(group)", isOn: Binding(get: { enabled }, set: { settings.setGroupEnabled(group, $0) }))
+                        Toggle("打開\(group.title)", isOn: Binding(get: { enabled }, set: { settings.setGroupEnabled(group, $0) }))
                             .toggleStyle(SettingsSwitchStyle())
                             .labelsHidden()
                             .accessibilityLabel("打開\(group)")

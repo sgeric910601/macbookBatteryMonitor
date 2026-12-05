@@ -99,11 +99,11 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     }
 
     /// 這頁屬於哪個大項（功能管理）；不是擴充功能頁時為 nil
-    var featureGroup: String? { features.first?.group }
+    var featureGroup: FeatureGroup? { features.first?.group }
 
     /// 側邊欄：基本、電池（沒有電池時只剩周邊設備）、擴充功能、最下面的權限與登入項目。
     /// 擴充功能的頁面要先在功能管理打開大項才出現，功能管理一直都在
-    static func sidebar(hasBattery: Bool, enabledGroups: Set<String>) -> [(title: String, pages: [SettingsV2Page])] {
+    static func sidebar(hasBattery: Bool, enabledGroups: Set<FeatureGroup>) -> [(title: String, pages: [SettingsV2Page])] {
         let extensions: [SettingsV2Page] = [.keyboard, .mouse, .windows, .quickMenu, .network]
         return [
             ("基本", [.general, .menuBar, .monitor, .power]),

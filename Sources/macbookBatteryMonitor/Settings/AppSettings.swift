@@ -105,12 +105,12 @@ final class AppSettings {
     func isInstalled(_ feature: ExtensionFeature) -> Bool { installedFeatures.contains(feature) }
 
     /// 打開的大項（功能管理）：打開後側邊欄才有這一頁，功能要在頁面裡逐項啟用
-    private(set) var enabledFeatureGroups: Set<String> = []
+    private(set) var enabledFeatureGroups: Set<FeatureGroup> = []
 
-    func isGroupEnabled(_ group: String) -> Bool { enabledFeatureGroups.contains(group) }
+    func isGroupEnabled(_ group: FeatureGroup) -> Bool { enabledFeatureGroups.contains(group) }
 
     /// 打開大項不啟用任何功能；關掉時組內功能全部停用（各自的設定保留）
-    func setGroupEnabled(_ group: String, _ enabled: Bool) {
+    func setGroupEnabled(_ group: FeatureGroup, _ enabled: Bool) {
         if enabled { enabledFeatureGroups.insert(group) } else {
             enabledFeatureGroups.remove(group)
             let members = ExtensionFeature.members(of: group).filter(isInstalled)
@@ -126,8 +126,8 @@ final class AppSettings {
 
     private func saveFeatureGroups() { Self.saveFeatureGroups(enabledFeatureGroups, to: defaults) }
 
-    private static func saveFeatureGroups(_ groups: Set<String>, to defaults: UserDefaults) {
-        defaults.set(groups.compactMap { ExtensionFeature.groupIDs[$0] }.sorted(), forKey: Keys.enabledFeatureGroups)
+    private static func saveFeatureGroups(_ groups: Set<FeatureGroup>, to defaults: UserDefaults) {
+        defaults.set(groups.map(\.rawValue).sorted(), forKey: Keys.enabledFeatureGroups)
     }
 
     /// 可以匯出、帶到另一台 Mac 的設定。不含要另外安裝系統服務的（管理員 CPU 取樣、精準喚醒）、一次性的轉換標記，

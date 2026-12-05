@@ -73,8 +73,8 @@ struct QuickMenuPanel: View {
         }
     }
 
-    private var featureGroups: [String] {
-        ExtensionFeature.groupOrder.filter { group in panelFeatures.contains { $0.group == group } }
+    private var featureGroups: [FeatureGroup] {
+        FeatureGroup.allCases.filter { group in panelFeatures.contains { $0.group == group } }
     }
 
     private var featuresPage: some View {
@@ -97,10 +97,10 @@ struct QuickMenuPanel: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(featureGroups, id: \.self) { group in
+                    ForEach(featureGroups) { group in
                         Card {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(group)
+                                Text(group.title)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                 ForEach(panelFeatures.filter { $0.group == group }) { feature in

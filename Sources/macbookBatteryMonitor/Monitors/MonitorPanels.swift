@@ -20,7 +20,7 @@ struct MonitorPanel: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            // 內容比螢幕高時（接了多顆外接磁碟）改成可捲動；太高的 popover 會被系統挪到圖示旁邊，不再置中在圖示下方
+            // 內容比螢幕高時改成可捲動；太高的 popover 會被系統挪到圖示旁邊，不再置中在圖示下方
             HeightCap(maxHeight: Self.maxContentHeight) {
                 ScrollView(.vertical) {
                     VStack(spacing: 10) {
@@ -39,9 +39,18 @@ struct MonitorPanel: View {
             }
             footer
         }
-        .padding(14)
-        .frame(width: 340)
+        .padding(Self.padding)
+        // 磁碟切換列放在最上面：上方內距縮小，讓它貼近面板頂端
+        .padding(.top, showsDiskPager ? -8 : 0)
+        .frame(width: Self.width)
     }
+
+    static let width: CGFloat = 340
+    static let padding: CGFloat = 14
+    /// 面板內容的寬度（扣掉左右內距）
+    static let contentWidth = width - padding * 2
+
+    private var showsDiskPager: Bool { kind == .disk && !disk.externalVolumes.isEmpty }
 
     /// 面板內容區的高度上限：可用螢幕高度扣掉箭頭、內距與頁尾
     private static var maxContentHeight: CGFloat {
@@ -538,22 +547,143 @@ private struct MemoryPanel: View {
 
 private struct DiskPanel: View {
     let disk: DiskMonitor
+    /// 目前顯示哪一顆：nil 是本機磁碟，其他是外接磁碟的掛載點；拔掉的磁碟會退回本機
+    @State private var selected: String?
+    /// 三角形被點的次數，用來觸發彈跳動畫
+    @State private var leftTaps = 0
+    @State private var rightTaps = 0
+    /// 每頁的水平位置（key 是掛載點，本機是空字串）：切換時新頁先放到進場那側，再和舊頁一起滑動
+    @State private var offsets: [String: CGFloat] = [:]
+    @State private var swipe = DiskSwipeMonitor()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let pages: [String?] = [nil] + disk.externalVolumes.map(\.id)
+        let index = pages.firstIndex(of: selected) ?? 0
         VStack(spacing: 10) {
+            // 切換列和磁碟標題貼近一點（VStack 間距 10 扣掉 4）
+            if pages.count > 1 { pager(pages, index: index).padding(.bottom, -4) }
+            // 每顆一頁疊在一起、切換只改水平位置：高度取最高的那頁，切換時不插入或移除畫面，面板（popover）不會跟著縮放上下跳；
+            // 位置由方向決定，最後一顆往右會從右邊接回第一顆（1 2 3 1 2 3），不會倒退滑回去
+            let width = MonitorPanel.contentWidth
+            ZStack(alignment: .top) {
+                ForEach(Array(pages.enumerated()), id: \.element) { i, page in
+                    section(page, isCurrent: i == index)
+                        .frame(width: width)
+                        .offset(x: offsets[page ?? ""] ?? (i == index ? 0 : width))
+                        .allowsHitTesting(i == index)
+                        .accessibilityHidden(i != index)
+                }
+            }
+            .frame(width: width)
+            .clipped()
+        }
+        .background(DiskSwipeAnchor(monitor: swipe))
+        .onAppear { swipe.start() }
+        .onDisappear { swipe.stop() }
+        .onChange(of: pages, initial: true) { _, pages in
+            // 目前那顆被拔掉：退回本機磁碟，位置重來（之後再接上不會又跳回去）
+            if !pages.contains(selected) {
+                selected = nil
+                offsets = [:]
+            }
+            swipe.onSwipe = { delta in
+                if delta < 0 { leftTaps += 1 } else { rightTaps += 1 }
+                step(pages, by: delta)
+            }
+        }
+    }
+
+    /// 往前或往後一顆（循環）。目前的頁面在按下時才讀，連點時不會用到舊的位置
+    private func step(_ pages: [String?], by delta: Int) {
+        let index = pages.firstIndex(of: selected) ?? 0
+        select(pages, to: (index + delta + pages.count) % pages.count, forward: delta > 0)
+    }
+
+    @ViewBuilder
+    private func section(_ id: String?, isCurrent: Bool) -> some View {
+        if let id, let volume = disk.externalVolumes.first(where: { $0.id == id }) {
+            let usage = disk.externalStats[volume.id] ?? ExternalDiskStats()
+            DiskSection(symbol: "externaldrive", name: volume.name, total: volume.total, available: volume.available,
+                        fileSystem: volume.fileSystem, connection: volume.connection, health: usage.health,
+                        lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
+                        totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來",
+                        isCurrent: isCurrent)
+        } else {
             let v = disk.volume
             DiskSection(symbol: "internaldrive", name: v?.name ?? "磁碟", total: v?.total, available: v?.available,
                         fileSystem: v?.fileSystem ?? "", connection: v?.connection ?? "", health: disk.volumeHealth,
                         lifetime: disk.volumeLifetime, readRate: disk.readRate, writeRate: disk.writeRate, history: disk.history,
-                        totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: "開機以來")
-            ForEach(disk.externalVolumes) { volume in
-                let usage = disk.externalStats[volume.id] ?? ExternalDiskStats()
-                DiskSection(symbol: "externaldrive", name: volume.name, total: volume.total, available: volume.available,
-                            fileSystem: volume.fileSystem, connection: volume.connection, health: usage.health,
-                            lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
-                            totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來")
+                        totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: "開機以來",
+                        isCurrent: isCurrent)
+        }
+    }
+
+    /// forward：新頁從右邊進來、舊頁往左出去；反之相反
+    private func select(_ pages: [String?], to target: Int, forward: Bool) {
+        let index = pages.firstIndex(of: selected) ?? 0
+        guard target != index, pages.indices.contains(target) else { return }
+        let width = MonitorPanel.contentWidth
+        let old = pages[index] ?? "", new = pages[target] ?? ""
+        // 目前的頁面立刻換掉（連點時下一次從這裡算）；新頁先不帶動畫放到進場那側，下一輪再一起滑動
+        var place = Transaction()
+        place.disablesAnimations = true
+        withTransaction(place) {
+            selected = pages[target]
+            offsets[new] = forward ? width : -width
+        }
+        DispatchQueue.main.async {
+            // 減少動態效果：直接換頁，不滑動
+            withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.85)) {
+                offsets[new] = 0
+                offsets[old] = forward ? -width : width
             }
         }
+    }
+
+    /// 多顆磁碟時一次只顯示一顆：◀ ● ○ ○ ▶，三角形與圓點都能點，三角形循環切換
+    private func pager(_ pages: [String?], index: Int) -> some View {
+        HStack(spacing: 4) {
+            Button {
+                leftTaps += 1
+                // 循環：第一顆再往左是最後一顆
+                step(pages, by: -1)
+            } label: {
+                Image(systemName: "arrowtriangle.left.fill").symbolEffect(.bounce, value: reduceMotion ? 0 : leftTaps)
+                    .frame(width: 20, height: 20).contentShape(Rectangle())
+            }
+            .accessibilityLabel("上一顆磁碟")
+            ForEach(Array(pages.enumerated()), id: \.element) { i, _ in
+                Button { select(pages, to: i, forward: i > (pages.firstIndex(of: selected) ?? 0)) } label: {
+                    Image(systemName: i == index ? "circle.fill" : "circle")
+                        .font(.system(size: 7))
+                        .scaleEffect(i == index ? 1.25 : 1)
+                        .contentTransition(.symbolEffect(.replace))
+                        // 圓點只有 7 點：可點範圍放大到 16 點
+                        .frame(width: 16, height: 20).contentShape(Rectangle())
+                }
+                .accessibilityLabel(name(of: pages[i]))
+                .accessibilityAddTraits(i == index ? .isSelected : [])
+            }
+            Button {
+                rightTaps += 1
+                // 循環：最後一顆再往右回到第一顆
+                step(pages, by: 1)
+            } label: {
+                Image(systemName: "arrowtriangle.right.fill").symbolEffect(.bounce, value: reduceMotion ? 0 : rightTaps)
+                    .frame(width: 20, height: 20).contentShape(Rectangle())
+            }
+            .accessibilityLabel("下一顆磁碟")
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        .font(.caption)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func name(of id: String?) -> String {
+        guard let id else { return disk.volume?.name ?? "本機磁碟" }
+        return disk.externalVolumes.first { $0.id == id }?.name ?? id
     }
 }
 
@@ -574,6 +704,9 @@ private struct DiskSection: View {
     let totalRead: UInt64
     let totalWritten: UInt64
     let totalsTitle: String
+    /// 多顆磁碟時是不是目前顯示的那頁：切過來時容量條從 0 填滿，切走時退回 0
+    var isCurrent = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let used = total.flatMap { total in available.map { total > $0 ? total - $0 : 0 } }
@@ -584,8 +717,8 @@ private struct DiskSection: View {
                         detail: total.flatMap { total in available.map { "可用 \(ByteFormat.size($0))・共 \(ByteFormat.size(total))" } } ?? "讀取中…")
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    ProgressView(value: fraction)
-                        .tint(fraction > 0.9 ? .red : fraction > 0.8 ? .orange : .blue)
+                    UsageBar(fraction: isCurrent ? fraction : 0, tint: fraction > 0.9 ? .red : fraction > 0.8 ? .orange : .blue)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: isCurrent)
                     detailRows(used: used)
                 }
             }
@@ -655,6 +788,24 @@ private struct DiskSection: View {
                 }
             }
         }
+    }
+}
+
+/// 容量條：自己畫，填滿的動畫每次都一樣（系統進度條只在同一條數值改變時才有動畫）
+private struct UsageBar: View {
+    let fraction: Double
+    let tint: Color
+
+    var body: some View {
+        Capsule()
+            .fill(Color.secondary.opacity(0.2))
+            .overlay(alignment: .leading) {
+                Capsule().fill(tint).scaleEffect(x: max(0, min(1, fraction)), anchor: .leading)
+            }
+            .frame(height: 6)
+            .accessibilityElement()
+            .accessibilityLabel("已使用")
+            .accessibilityValue(ByteFormat.percent(fraction))
     }
 }
 
@@ -809,4 +960,59 @@ private struct SpeedTestCard: View {
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// 面板開著、指標在磁碟面板上時，觸控板雙指（或 Magic Mouse 單指）左右滑動切換磁碟。只看本 App 視窗的捲動事件，不攔截（上下捲動照常）
+@MainActor
+private final class DiskSwipeMonitor {
+    weak var view: NSView?
+    var onSwipe: ((Int) -> Void)?
+    private var token: Any?
+    private var swipe = PageSwipe()
+
+    func start() {
+        guard token == nil else { return }
+        token = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            self?.handle(event)
+            return event
+        }
+    }
+
+    func stop() {
+        if let token { NSEvent.removeMonitor(token) }
+        token = nil
+        // closure 抓著 DiskPanel，DiskPanel 又抓著這個物件：關面板時斷開
+        onSwipe = nil
+    }
+
+    private func handle(_ event: NSEvent) {
+        // 只處理手指還在觸控板（或 Magic Mouse 表面）上的階段；慣性捲動與一般滑鼠滾輪（沒有階段）不算
+        guard event.momentumPhase.isEmpty, event.hasPreciseScrollingDeltas else { return }
+        // 手勢結束不管指標在哪都歸零，下一次手勢才會重新算
+        if !event.phase.intersection([.ended, .cancelled]).isEmpty {
+            _ = swipe.handle(.ended, dx: 0, dy: 0)
+            return
+        }
+        // visibleRect：面板內容太高被外層捲動裁掉時，指標在頁尾上不算
+        guard let view, let window = view.window, event.window === window,
+              view.visibleRect.contains(view.convert(event.locationInWindow, from: nil)) else { return }
+        let phase: PageSwipe.Phase
+        if event.phase.contains(.began) { phase = .began }
+        else if event.phase.contains(.changed) { phase = .changed }
+        else { return }
+        if let step = swipe.handle(phase, dx: event.scrollingDeltaX, dy: event.scrollingDeltaY) {
+            onSwipe?(step)
+        }
+    }
+}
+
+/// 把磁碟面板的 NSView 交給 DiskSwipeMonitor，用來判斷指標是不是在面板上
+private struct DiskSwipeAnchor: NSViewRepresentable {
+    let monitor: DiskSwipeMonitor
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        monitor.view = view
+        return view
+    }
+    func updateNSView(_ nsView: NSView, context: Context) { monitor.view = nsView }
 }

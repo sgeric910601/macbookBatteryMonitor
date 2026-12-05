@@ -11,7 +11,7 @@
   - 介面上的中文字面值要放在會翻譯的位置（Text(、Button(、String(localized: …），
     而且 en.lproj 的翻譯表要有對應的鍵。
   - 開發者看的文字（print、Logger、記錄檔、除錯工具）不翻。
-  - Scripts/localization-pending.txt 列的檔案還沒翻（等設定視窗改版合併），先跳過。
+  - Scripts/localization-pending.txt 列的檔案還沒翻（設定視窗，下一個 PR 翻譯），先跳過。
   - 刻意不翻的單行加上註解 `// l10n-ignore: 原因`。
 """
 from __future__ import annotations

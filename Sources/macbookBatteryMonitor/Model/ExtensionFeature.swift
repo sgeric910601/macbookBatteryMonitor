@@ -2,7 +2,7 @@ import Foundation
 
 /// 擴充功能：設定側邊欄「擴充功能」組裡可以加入或移除的功能。
 /// 電池、充電、系統監控、充電夥伴、周邊設備是基本功能，不在這裡、不能移除。
-/// 沒加入的功能不會啟動，設定裡也看不到；移除只改加入狀態，重新加入時原本的設定都還在。
+/// 沒加入的功能不會啟動，設定頁裡它的卡片收合；移除只改加入狀態，重新加入時原本的設定都還在。
 /// 原始值是存在設定裡的鍵，只能新增、不能改名
 enum ExtensionFeature: String, CaseIterable, Identifiable {
     case scrollDirection
@@ -74,28 +74,25 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 「功能管理」頁的分組
-    var group: String {
+    /// 大項：功能管理頁的分組，和側邊欄的頁面一致
+    var group: FeatureGroup {
         switch self {
-        case .scrollDirection: return "滑鼠與鍵盤"
-        case .windowSwitcher: return "視窗與 Dock"
-        case .inputMethod: return "滑鼠與鍵盤"
-        case .quitGuard: return "滑鼠與鍵盤"
-        case .lastWindowQuit: return "視窗與 Dock"
-        case .dockClick: return "視窗與 Dock"
-        case .keyboardCleaning: return "滑鼠與鍵盤"
-        case .mouseButtons: return "滑鼠與鍵盤"
-        case .audioSwitch: return "聲音"
-        case .greenButton: return "視窗與 Dock"
-        case .windowSnap: return "視窗與 Dock"
-        case .finderKeys: return "視窗與 Dock"
-        case .quickMenu: return "選單列"
-        case .portManager: return "系統監控"
-        case .clipboardHistory: return "選單列"
-        case .xdrBrightness: return "系統監控"
-        case .speedTest: return "系統監控"
-        case .startupItems: return "系統"
+        case .inputMethod, .quitGuard, .keyboardCleaning: return .keyboard
+        case .scrollDirection, .mouseButtons: return .mouse
+        case .windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys: return .windows
+        case .quickMenu, .audioSwitch, .clipboardHistory: return .quickMenu
+        case .portManager, .speedTest, .xdrBrightness: return .network
+        case .startupItems: return .system
         }
+    }
+
+    static func members(of group: FeatureGroup) -> [ExtensionFeature] { allCases.filter { $0.group == group } }
+
+    /// 打開的大項：沒存過時（從舊版更新）用已加入功能的組；已加入的功能所屬的大項一定是開的，
+    /// 例如匯入的備份加入了某個功能，它的大項跟著打開
+    /// stored 是 FeatureGroup 的代號，不認得的丟掉
+    static func enabledGroups(stored: [String]?, installed: Set<ExtensionFeature>) -> Set<FeatureGroup> {
+        Set((stored ?? []).compactMap(FeatureGroup.init(rawValue:))).union(installed.map(\.group))
     }
 
     /// 加入後在背景做什麼，標在名稱旁邊，讓人知道它會監聽哪種輸入
@@ -169,5 +166,24 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
     /// 全新安裝第一次啟動時寫入：擴充功能一開始都不加入，免得一裝好就看到權限要求或多出按鈕
     static var freshInstallChoices: [String: Bool] {
         Dictionary(uniqueKeysWithValues: allCases.map { ($0.installedKey, false) })
+    }
+}
+
+/// 擴充功能的大項。原始值是存進設定與備份的代號（固定英文），畫面上的名稱放在 title，翻譯後已存的狀態仍讀得到；
+/// 宣告順序就是功能管理頁與側邊欄的順序
+enum FeatureGroup: String, CaseIterable, Identifiable {
+    case keyboard, mouse, windows, quickMenu, network, system
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .keyboard: return "鍵盤"
+        case .mouse: return "滑鼠與觸控板"
+        case .windows: return "視窗與 Dock"
+        case .quickMenu: return "貓咪快捷選單"
+        case .network: return "網路與螢幕"
+        case .system: return "系統"
+        }
     }
 }

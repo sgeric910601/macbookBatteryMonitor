@@ -84,7 +84,7 @@
 
 /* 詳細資訊 */
 "所有表格欄位都已隱藏。" = "All table fields are hidden.";
-"在設定 → 顯示項目調整…" = "Change in Settings → Display Items…";
+"在設定 → 選單列調整…" = "Change in Settings → Menu Bar…";
 "到 %lld%% %@" = "%lld%% in %@";
 "充滿 %@" = "Full in %@";
 "接電中" = "Plugged in";
@@ -570,7 +570,7 @@
 "晶片合計" = "Chip total";
 "已取得合計" = "Measured total";
 "項目都已隱藏\n點這裡到設定調整" = "All items are hidden\nClick to change in Settings";
-"打開設定 → 顯示項目" = "Open Settings → Display Items";
+"打開設定 → 選單列" = "Open Settings → Menu Bar";
 "展開 %@ 功耗" = "Show %@ power";
 "晶片運算，%@，展開細項" = "Chip, %@, show details";
 "%@，%@" = "%@, %@";

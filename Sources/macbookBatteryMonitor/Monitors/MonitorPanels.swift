@@ -144,9 +144,9 @@ private struct InfoRow: View {
         self.tint = tint
     }
 
-    /// 已經是顯示用文字的標籤（例如記憶體分類名稱），照原樣顯示
-    @_disfavoredOverload
-    init(_ label: String, _ value: String, tint: Color? = nil) {
+    /// 已經是顯示用文字的標籤（例如記憶體分類名稱），照原樣顯示。
+    /// 一定要寫 verbatim: 標籤：沒有標籤的多載在數值是 `x ?? "—"` 這類運算式時會被選中，字面值標籤就不會翻譯
+    init(verbatim label: String, _ value: String, tint: Color? = nil) {
         self.label = Text(verbatim: label)
         self.value = value
         self.tint = tint
@@ -478,7 +478,7 @@ private struct MemoryPanel: View {
                     VStack(alignment: .leading, spacing: 8) {
                         CompositionBar(segments: segments(m), total: m.total)
                         ForEach(segments(m), id: \.name) { s in
-                            InfoRow(s.name, ByteFormat.memory(s.bytes), tint: s.color)
+                            InfoRow(verbatim: s.name, ByteFormat.memory(s.bytes), tint: s.color)
                         }
                     }
                 }
@@ -812,7 +812,7 @@ private struct SpeedTestCard: View {
                     note("\(result.date.formatted(date: .omitted, time: .shortened)) 測試・Apple 測速伺服器")
                 }
                 if case .failed(let message) = test.phase {
-                    note(message, color: .red)
+                    note(verbatim: message, color: .red)
                 } else if !test.isRunning, test.result == nil {
                     note("約需 20～30 秒，會用掉數百 MB 流量，使用行動網路時請留意")
                 }
@@ -825,9 +825,8 @@ private struct SpeedTestCard: View {
         noteText(Text(text), color: color)
     }
 
-    /// 已經是顯示用文字的說明（例如錯誤訊息），照原樣顯示
-    @_disfavoredOverload
-    private func note(_ text: String, color: Color = .secondary) -> some View {
+    /// 已經是顯示用文字的說明（例如錯誤訊息），照原樣顯示；和 InfoRow 一樣要寫 verbatim: 標籤
+    private func note(verbatim text: String, color: Color = .secondary) -> some View {
         noteText(Text(verbatim: text), color: color)
     }
 

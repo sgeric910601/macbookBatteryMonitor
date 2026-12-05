@@ -652,6 +652,14 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 | [v1.2.2](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.2.2) | Everything updates every second, expandable component details |
 | [v1.1.0](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.1.0), [v1.0.0](https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.0.0) | Animated / static power flow |
 
+## Language
+
+The interface follows the macOS system language: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
+- macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
+- On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
+- The Settings window and a few menus, prompts and feature names are still Chinese only; they will be translated after the new Settings window is finished
+- To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications
+
 ## Build from source
 
 Only the Command Line Tools (`xcode-select --install`) are needed, not Xcode.
@@ -675,7 +683,11 @@ cd macbookBatteryMonitor
 Scripts/test-power.sh    # all self-tests: conversions, power source states, plugged-in stability, sampling lifecycle, animations, system monitors,
                          # external disks, temperatures, service protocol, peripherals, one-click update (betas and DMGs), charge limit slider,
                          # smart charging, charge history and daily recap, desktop pet (runs with the Command Line Tools)
+python3 Scripts/check-localization.py # interface text: Chinese in the UI must be translatable and have an English translation
+Scripts/test-localization.sh # on a Mac, after build.sh: the language the app picks for each system language, plus English and Chinese snapshots
 ```
+
+Interface text is written in Traditional Chinese in the code and translated in `Resources/Localization/en.lproj`; the rules (in Chinese) are in [docs/localization.md](docs/localization.md).
 
 Debug flags:
 
@@ -701,6 +713,7 @@ $APP --selftest-scroll   # create wheel, trackpad, momentum and Magic Mouse scro
 $APP --selftest-update   # check GitHub for a new version and one-click update right away (lower a copy's version to test)
 $APP --selftest-dmg <DMG> # take the app out of a local DMG and verify it the way one-click update does (versions must match), without installing
 $APP --selftest-location [relaunch | <app path>] # print whether the app runs from a DMG or the temporary location and where it should open from; relaunch does what the button does; a path checks that app instead
+$APP --selftest-l10n     # print the interface language the app picked and a few sample strings (add -AppleLanguages "(fr)" to try another language)
 ```
 
 Scroll direction logs: `/usr/bin/log stream --predicate 'subsystem == "com.kuan.batterymonitor" AND category == "scroll"'` (in zsh `log` is a builtin, so use the full path). After `defaults write com.kuan.batterymonitor scrollDebug -bool true` and relaunching the app, every scroll event's classification and its values before and after rewriting are logged too.

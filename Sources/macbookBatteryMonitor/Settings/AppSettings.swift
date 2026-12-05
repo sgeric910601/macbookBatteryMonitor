@@ -20,6 +20,22 @@ enum MenuBarDisplay: String, CaseIterable, Identifiable {
         case .iconPercentAndTime: return "圖示內百分比 + 剩餘時間"
         }
     }
+
+    /// 桌上型 Mac 選單列顯示瓦數，只分三種：其他選項的結果和「圖示 + 百分比」一樣
+    static let desktopChoices: [MenuBarDisplay] = [.iconAndPercent, .iconOnly, .percentOnly]
+
+    var desktopTitle: String {
+        switch self {
+        case .iconOnly: return "只有圖示"
+        case .percentOnly: return "只有瓦數"
+        default: return "圖示 + 瓦數"
+        }
+    }
+
+    /// 桌上型 Mac 實際的顯示結果對應到哪一個選項
+    var desktopEquivalent: MenuBarDisplay {
+        Self.desktopChoices.contains(self) ? self : .iconAndPercent
+    }
 }
 
 @MainActor
@@ -730,8 +746,8 @@ final class AppSettings {
             let stored = defaults.object(forKey: feature.installedKey) as? Bool
             let isInstalled = feature.isInstalled(stored: stored, switchedOn: switchedOn[feature] ?? false)
             if isInstalled { installed.insert(feature) }
-            // 第一次推算完就存起來：之後關掉功能自己的開關（例如視窗切換）再重開 App，頁面不會因為重新推算而消失
-            if stored == nil { defaults.set(isInstalled, forKey: feature.installedKey) }
+            // 推算結果和存的不同就存起來（第一次推算、視窗切換只加入沒打開的轉換），之後不會再變
+            if stored != isInstalled { defaults.set(isInstalled, forKey: feature.installedKey) }
         }
         installedFeatures = installed
         let groups = ExtensionFeature.enabledGroups(stored: defaults.stringArray(forKey: Keys.enabledFeatureGroups), installed: installed)

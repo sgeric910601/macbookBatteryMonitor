@@ -50,10 +50,26 @@ struct ExtensionFeatureTests {
         XCTAssertTrue(ExtensionFeature.speedTest.isInstalled(stored: nil, switchedOn: true))
         XCTAssertTrue(!ExtensionFeature.windowSwitcher.isInstalled(stored: nil, switchedOn: false))
         XCTAssertTrue(!ExtensionFeature.inputMethod.isInstalled(stored: nil, switchedOn: false))
-        for feature in ExtensionFeature.allCases {
+        for feature in ExtensionFeature.allCases where feature != .windowSwitcher {
             XCTAssertTrue(feature.isInstalled(stored: true, switchedOn: false))
             XCTAssertTrue(!feature.isInstalled(stored: false, switchedOn: true))
         }
+    }
+
+    /// 視窗切換只加入沒打開（舊版升級）算沒加入，卡片和功能管理一致；加入又打開的照舊
+    func testWindowSwitcherNeedsSwitchOn() {
+        XCTAssertTrue(!ExtensionFeature.windowSwitcher.isInstalled(stored: true, switchedOn: false))
+        XCTAssertTrue(ExtensionFeature.windowSwitcher.isInstalled(stored: true, switchedOn: true))
+        XCTAssertTrue(!ExtensionFeature.windowSwitcher.isInstalled(stored: false, switchedOn: true))
+    }
+
+    /// 頁面靠第一個功能找大項：每個擴充功能頁的功能都要屬於同一個大項
+    func testPagesBelongToOneGroup() {
+        for page in SettingsV2Page.allCases where !page.features.isEmpty {
+            XCTAssertTrue(Set(page.features.map(\.group)).count == 1)
+        }
+        let groups = SettingsV2Page.allCases.compactMap(\.featureGroup)
+        XCTAssertTrue(Set(groups).count == groups.count)
     }
 
     /// 已經發布過、使用者也打開了的功能（例如舊版就開著視窗切換），更新後不會消失

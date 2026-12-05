@@ -1,35 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// 從面板、選單等地方打開設定時指定的分類；設定視窗用 SettingsV2Page(section) 換成對應的頁面
-enum SettingsSection: String, CaseIterable {
-    case general
-    case xdrBrightness
-    /// 選單列顯示方式、電力流向細項與詳細資訊欄位
-    case display
-    /// 更新頻率、省電模式、系統監控與 CPU 功耗
-    case monitors
-    /// 充電上限與智慧充電（只有 MacBook 有；面板也有一份智慧充電頁）
-    case charging
-    /// 外觀與桌面寵物（只有 MacBook 有）
-    case companion
-    /// 每個藍牙設備的低電量通知
-    case peripherals
-    /// 滑鼠與觸控板分開的捲動方向
-    case input
-    /// 視窗切換（取代 Cmd+Tab）：快捷鍵、外觀、要列出的視窗、例外清單
-    case windowSwitcher
-    /// 視窗與 Dock 的其他擴充功能（關閉最後視窗時結束 App 等）
-    case windows
-    /// 登入時自動啟動的項目（擴充功能「登入項目管理」，啟用了才出現）
-    case startup
-    /// 用到的系統權限與狀態
-    case permissions
-    case update
-    /// 擴充功能組最後一項：加入或移除擴充功能
-    case features
-}
-
 /// 獨立的設定視窗。開著時 App 暫時出現在 Dock 與 Command-Tab，切到系統設定再回來也找得到；關掉後恢復成只在選單列
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate {
@@ -56,12 +27,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window?.performClose(nil)
     }
 
-    /// section：要打開的分類；nil 時維持上次的分類
-    func show(_ section: SettingsSection? = nil) {
-        show(page: section.map(SettingsV2Page.init))
+    /// 打開「一般」並捲到更新卡片（面板的「有新版本」、新版本通知）
+    func showUpdate() {
+        v2State.scrollTarget = SettingsV2State.updateCardID
+        show(page: .general)
     }
 
-    func show(page: SettingsV2Page?) {
+    /// page：要打開的頁面；nil 時維持上次的頁面
+    func show(page: SettingsV2Page? = nil) {
         if let page { v2State.page = page }
         let window = self.window ?? makeWindow()
         self.window = window

@@ -115,6 +115,14 @@ enum SnapshotCommand {
                 .environment(\.colorScheme, .dark)
             render(view, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("panel-desktop-\(name)-dark.png"))
         }
+        // 設定的電源顯示頁：沒有電池時改成一般的顯示方式選單
+        let state = SettingsV2State()
+        state.page = .menuBar
+        let settingsView = SettingsV2WindowView(store: store, settings: .shared, ui: ui, state: state, startupItems: StartupItemsManager())
+            .frame(width: 720, height: 780)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .environment(\.colorScheme, .dark)
+        render(settingsView, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("settings-desktop-menuBar-dark.png"))
     }
 
     /// 設定視窗的每個分類；一般另外畫一張 macOS 關閉了 App 通知時的提醒

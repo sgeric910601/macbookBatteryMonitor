@@ -72,8 +72,8 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 ### Menu bar
 
 - **Left click** the icon to open the panel; clicking anywhere else closes it. This also works while another app is in full screen (green button). **Right click**: open the panel, Settings, Quit
-- **Display styles** (Settings → 選單列 (Menu bar)): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "已充飽" (full), "接電" (plugged in) or "已達上限" (limit reached) when full, plugged in without charging, or at the charge limit
-- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the 「百分比文字」 (percentage text) colour from Settings → 選單列 (Menu bar), white by default
+- **Display styles** (Settings → 電源顯示 (Power display)): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "已充飽" (full), "接電" (plugged in) or "已達上限" (limit reached) when full, plugged in without charging, or at the charge limit
+- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the 「百分比文字」 (percentage text) colour from Settings → 電源顯示 (Power display), white by default
 - **System monitors**: one menu bar icon each. Left click opens that monitor's panel, right click opens Settings or quits; hold ⌘ and drag to reorder the icons
 - **Plain labels** (「標籤樣式」 (label style) in Settings → 系統監控 (System monitors), off by default): CPU, GPU, MEM and DISK show a small label above the value instead of a coloured badge, and the network shows coloured dots with units instead of arrows. The memory value still turns orange or red under memory pressure. CPU, GPU, memory and disk each get their own icon (memory and disk are never merged), and the GPU icon opens a GPU-only panel. With "merge into one icon" on, the second status bar shows CPU and GPU as two columns of one item
 - **Memory and disk in one icon** (「記憶體與磁碟放在同一個圖示」 under 「進階」 (Advanced) in Settings → 系統監控 (System monitors), off by default): two lines like CPU/GPU, memory on top and disk below; the memory value still turns orange or red under memory pressure. Its panel shows memory, then disk. Available only while both the memory and disk monitors are on; with plain labels on it is not applied (the switch is greyed out)
@@ -93,7 +93,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
   - today's recap: charge used and regained today, net change, plug-ins, total and longest time on battery;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
-- Every power flow item, every details field and the charger specifications can be hidden in Settings → 選單列 (Menu bar); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
+- Every power flow item, every details field and the charger specifications can be hidden in Settings → 電源顯示 (Power display); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
 ![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; today's recap on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
@@ -143,7 +143,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 | Group | Section | Contents |
 |---|---|---|
 | 基本 (Basic) | 一般 (General) | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
-| | 選單列 (Menu bar) | Menu bar style, charging icon customization, power flow items, details fields |
+| | 電源顯示 (Power display) | Menu bar style, charging icon customization, power flow items, details fields |
 | | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
 | | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |

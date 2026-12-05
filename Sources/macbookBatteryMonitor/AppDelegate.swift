@@ -98,8 +98,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             monitors.syncItems()
             if !combinedMenuBar { strip.close() }
         }
-        monitors.openSettings = { [weak self] in self?.showSettings(.monitors) }
-        ui.openSettings = { [weak self] section in self?.showSettings(section) }
+        monitors.openSettings = { [weak self] in self?.showSettings(.monitor) }
+        ui.openSettings = { [weak self] page in self?.showSettings(page) }
+        ui.openUpdateSettings = { [weak self] in self?.showUpdateSettings() }
         monitors.start()
         store.adminCPU.authorizationChanged = { [weak self] pending in
             self?.popover?.behavior = pending ? .applicationDefined : .transient
@@ -176,7 +177,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             Notifier.shared.notifyUpdate(release, currentVersion: self.store.updater.currentVersion)
         }
         Notifier.shared.onOpenUpdate = { [weak self] in
-            self?.showSettings(.update)
+            self?.showUpdateSettings()
         }
         // 自動檢查更新：啟動 15 秒後與之後每 6 小時看一次，距離上次檢查超過一天才真的連線
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
@@ -280,7 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
             // 和面板上「有新版本」按鈕相同的路徑
-            self?.ui.openSettings(.update)
+            self?.ui.openUpdateSettings()
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { state("從面板打開") }
         for (index, page) in SettingsV2Page.allCases.enumerated() {
@@ -384,8 +385,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     /// 選單列的貓咪快捷選單
     private func applyQuickMenu() {
-        QuickMenuController.shared.apply(enabled: settings.isInstalled(.quickMenu), settings: settings) { [weak self] section in
-            self?.showSettings(section)
+        QuickMenuController.shared.apply(enabled: settings.isInstalled(.quickMenu), settings: settings) { [weak self] page in
+            self?.showSettings(page)
         }
         // 剪貼簿歷史只在快捷選單裡看得到、清得掉，沒開快捷選單時不記錄
         ClipboardHistoryController.shared.apply(enabled: settings.isInstalled(.clipboardHistory) && settings.isInstalled(.quickMenu))
@@ -1038,10 +1039,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         showSettings(nil)
     }
 
-    /// 打開設定視窗；section 是要打開的分類，nil 時維持上次的分類
-    private func showSettings(_ section: SettingsSection?) {
+    /// 打開設定視窗；page 是要打開的頁面，nil 時維持上次的頁面
+    private func showSettings(_ page: SettingsV2Page?) {
         popover?.closeNow(animated: false)
-        settingsWindow.show(section)
+        settingsWindow.show(page: page)
+    }
+
+    private func showUpdateSettings() {
+        popover?.closeNow(animated: false)
+        settingsWindow.showUpdate()
     }
 
     // MARK: - NSPopoverDelegate

@@ -357,8 +357,6 @@ struct V2Note: View {
 struct V2FeatureCard<Content: View>: View {
     let feature: ExtensionFeature
     let subtitle: String
-    /// 這個功能會監聽什麼（顯示成小標籤），例如「監聽鍵盤」
-    let listens: String
     let settings: AppSettings
     /// 標題列開關要另外綁的值（例如視窗切換：加入且打開才算開）；nil 時綁「已加入」
     var isOn: Binding<Bool>? = nil
@@ -378,7 +376,8 @@ struct V2FeatureCard<Content: View>: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(feature.title).font(.headline)
-                            Text(listens)
+                            // 小標籤：會監聽什麼（例如「監聽鍵盤」），和功能管理用同一份
+                            Text(feature.badge)
                                 .font(.caption2.weight(.medium))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 1)
@@ -405,13 +404,23 @@ struct V2FeatureCard<Content: View>: View {
 struct V2FeatureStatus: View {
     let running: Bool
     let trusted: Bool
+    /// 有權限但還沒運作時顯示「啟動中…」：只給開了就一定會運作的功能（視窗切換）；
+    /// 其他功能可能是細項開關都關著，不能說成啟動中
+    var showsStarting = false
 
     var body: some View {
         if running {
             Label("運作中", systemImage: "checkmark.circle.fill")
                 .font(.caption)
                 .foregroundStyle(.green)
-        } else if !trusted {
+        } else if trusted {
+            if showsStarting {
+                // 有權限但攔截還沒建好（剛啟用、剛恢復權限），和舊版一樣顯示啟動中
+                Label("啟動中…", systemImage: "clock")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
             Label("需要允許「輔助使用」才會運作", systemImage: "exclamationmark.circle")
                 .font(.caption)
                 .foregroundStyle(.orange)

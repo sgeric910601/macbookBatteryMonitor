@@ -59,7 +59,8 @@ final class PanelState {
     /// macOS 關閉了這個 App 的通知（設定視窗打開時檢查）
     var notificationsBlocked = false
     /// 打開設定視窗（由 AppDelegate 提供）；nil 時維持上次的分類
-    var openSettings: (SettingsSection?) -> Void = { _ in }
+    var openSettings: (SettingsV2Page?) -> Void = { _ in }
+    var openUpdateSettings: () -> Void = {}
     /// 有沒有「輔助使用」權限（分開設定捲動方向要用）
     var scrollTrusted = false
     /// 捲動方向的事件攔截正在運作

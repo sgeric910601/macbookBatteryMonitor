@@ -238,7 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         alert.informativeText = (battery
             ? "「電池＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看電池」最省電。"
             : "「耗電＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看耗電」最省電。")
-            + "\n\n之後可以在「設定」>「監控與省電」更改。"
+            + "\n\n之後可以在「設定」>「系統監控」更改。"
         alert.addButton(withTitle: battery ? "電池＋系統監控" : "耗電＋系統監控")
         alert.addButton(withTitle: battery ? "只看電池" : "只看耗電")
         NSApp.activate()
@@ -254,7 +254,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         alert.informativeText = """
             部分 Apple 晶片的 CPU 功耗會顯示「—」。開啟後會安裝一個只讀取 CPU 功耗的系統服務（需要管理員密碼），只在面板打開時取樣。
 
-            之後可以在「設定」>「監控與省電」關閉，關閉時會移除服務。
+            之後可以在「設定」>「系統監控」>「進階」關閉，關閉時會移除服務。
             """
         alert.addButton(withTitle: "開啟…")
         alert.addButton(withTitle: "暫不開啟")
@@ -273,7 +273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         func state(_ label: String) {
             let policy = NSApp.activationPolicy() == .regular ? "Dock" : "只在選單列"
             print("selftest: \(label)：設定視窗 \(settingsWindow.frame.map { "\(Int($0.width))×\(Int($0.height))" } ?? "關閉")、\(policy)、"
-                  + "分類 \(ui.settingsSection.title)、面板 \(popover?.isShown == true ? "開著" : "關著")、面板取樣 \(store.panelVisible ? "進行中" : "停止")")
+                  + "分類 \(settingsWindow.pageTitle)、面板 \(popover?.isShown == true ? "開著" : "關著")、面板取樣 \(store.panelVisible ? "進行中" : "停止")")
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             self?.showPopover(page: .main)
@@ -283,13 +283,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self?.ui.openSettings(.update)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { state("從面板打開") }
-        for (index, section) in SettingsSection.allCases.enumerated() {
+        for (index, page) in SettingsV2Page.allCases.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + 7 + Double(index)) { [weak self] in
-                self?.ui.settingsSection = section
+                self?.settingsWindow.show(page: page)
                 state("切換")
             }
         }
-        let end = 8 + Double(SettingsSection.allCases.count)
+        let end = 8 + Double(SettingsV2Page.allCases.count)
         DispatchQueue.main.asyncAfter(deadline: .now() + end) { [weak self] in
             self?.settingsWindow.close()
         }

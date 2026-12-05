@@ -67,7 +67,7 @@ struct ComponentPowerFlowView: View {
                                 .font(.system(size: 9)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }
                         .buttonStyle(.plain)
-                        .help("打開設定 → 顯示項目")
+                        .help("打開設定 → 選單列")
                     }
                     ForEach(rows, id: \.item) { row in
                         if row.item == .chip {

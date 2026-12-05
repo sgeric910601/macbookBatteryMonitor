@@ -52,7 +52,7 @@ struct SwitcherWindow: Equatable, Identifiable {
     }
 }
 
-/// 視窗最近用過的順序（MRU）。只有「使用者真的去了那個視窗」才會移動順序：App 切換、點擊、App 回報焦點視窗。
+/// 視窗最近用過的順序（MRU）。只有「使用者真的去了那個視窗」才會移動順序：在切換器選它、App 切換、點擊、App 回報焦點視窗。
 /// 視窗被關掉就移除；還沒看過的視窗排在後面，照畫面前後順序
 struct WindowRecency: Equatable {
     private(set) var order: [UInt32] = []

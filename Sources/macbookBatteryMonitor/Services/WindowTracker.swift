@@ -277,6 +277,9 @@ final class WindowTracker {
         focusRequest += 1
         let request = focusRequest
         guard let app = NSRunningApplication(processIdentifier: window.pid) else { return }
+        // 在切換器選了就算用過：縮小、隱藏、別的 Space、同一個 App 內的視窗不一定會發焦點通知，
+        // 不先記下來的話，下次它還留在原本的後段，而不是排在最前面
+        if !window.isWindowless { recency.focus(window.id) }
         if window.pid == ProcessInfo.processInfo.processIdentifier {
             focusOwn(window)
             return

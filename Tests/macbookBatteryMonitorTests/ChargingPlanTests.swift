@@ -378,6 +378,8 @@ final class ChargingPlanTests {
         XCTAssertTrue(abs((today.energyWh ?? -1) - (26)) < 0.001)
         // 沒有功率資料（pmset 回填）時是 nil，不是 0
         XCTAssertNil(DailyBatteryRecap.make(samples: (0...10).map { sample($0, nil) }, day: midnight, calendar: calendar).energyWh)
+        // 讀不到功率時寫進歷史的 0 W 也不算，不會顯示成「0 Wh」
+        XCTAssertNil(DailyBatteryRecap.make(samples: (0...10).map { sample($0, 0) }, day: midnight, calendar: calendar).energyWh)
         // 隔天 0:00–0:30 30 W → 15 Wh（前一天最後一筆之後沒有紀錄，不往後延伸）
         samples += (0...30).map { sample($0, 30, day: 1) }
         let week = DailyBatteryRecap.days(samples: samples, endingOn: midnight.addingTimeInterval(86400 + 3600), calendar: calendar)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 「回顧」分頁：今天、昨天或最近 7 天用掉、補回多少電量，接電幾次，用電池多久，整機用了多少電
+/// 「回顧」分頁：今天、昨天或近 7 天用掉、補回多少電量，接電幾次，用電池多久，整機用了多少電
 struct DailyRecapView: View {
     let samples: [HistorySample]
     let now: Date
@@ -11,15 +11,16 @@ struct DailyRecapView: View {
         let days = ui.recapRange == .week ? DailyBatteryRecap.days(samples: samples, endingOn: now) : []
         let recap = recap(days)
         return Card(expand: true) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         CardTitle("電量回顧", systemImage: "sun.max")
                         Text(headline(recap)).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.85)
                     }
                     Spacer()
                     Picker("回顧範圍", selection: ui.binding(\.recapRange)) {
-                        ForEach(RecapRange.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(RecapRange.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -32,6 +33,10 @@ struct DailyRecapView: View {
                     metric("接電", "\(recap.plugInCount) 次", "powerplug.fill", .cyan)
                 }
                 if ui.recapRange == .week {
+                    // 分頁高度固定：使用電池的時間（合計與最長一次）改成一行小字，長條才放得下
+                    Text("使用電池 \(duration(recap.unpluggedMinutes))・最長一次 \(duration(recap.longestUnpluggedMinutes))")
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.85)
                     weekBars(days, total: recap.energyWh)
                 } else {
                     HStack(spacing: 8) {
@@ -41,7 +46,7 @@ struct DailyRecapView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text("依電量歷史計算（App 沒在執行與 7 天前的時段不列入）")
+                Text("依電量歷史計算（App 沒在執行的時段不列入）")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -60,12 +65,14 @@ struct DailyRecapView: View {
     }
 
     private func headline(_ r: DailyBatteryRecap) -> String {
-        let label = ui.recapRange == .week ? "7 天" : ui.recapRange.rawValue
+        let label = ui.recapRange.title
         guard let net = r.netChange else { return "\(label)沒有紀錄" }
+        // 近 7 天不寫淨變化：一週的淨變化沒什麼意義，也讓標題維持一行
+        if ui.recapRange == .week { return "\(label)用掉 \(r.usedPercent)%，補回 \(r.chargedPercent)%" }
         return "\(label)用掉 \(r.usedPercent)%，補回 \(r.chargedPercent)%，淨變化 \(net > 0 ? "+" : "")\(net)%"
     }
 
-    /// 最近 7 天每天的整機用電，最後一根是今天
+    /// 近 7 天每天的整機用電，最後一根是今天
     private func weekBars(_ list: [(day: Date, recap: DailyBatteryRecap)], total: Double?) -> some View {
         let peak = max(1, list.compactMap(\.recap.energyWh).max() ?? 1)
         return VStack(alignment: .leading, spacing: 4) {
@@ -78,7 +85,7 @@ struct DailyRecapView: View {
                             .font(.system(size: 9)).monospacedDigit().foregroundStyle(.secondary)
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(Color.accentColor.opacity(item.recap.energyWh == nil ? 0.15 : 0.7))
-                            .frame(height: max(2, 28 * (item.recap.energyWh ?? 0) / peak))
+                            .frame(height: max(2, 22 * (item.recap.energyWh ?? 0) / peak))
                         Text(Self.dayLabel(item.day))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
@@ -108,7 +115,8 @@ struct DailyRecapView: View {
 
     private func metric(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Image(systemName: symbol).foregroundStyle(color)
+            // 圖示高度不一（閃電比較高），固定高度三格才對齊
+            Image(systemName: symbol).foregroundStyle(color).frame(height: 16)
             Text(value).font(.headline).monospacedDigit()
             Text(title).font(.caption2).foregroundStyle(.secondary)
         }

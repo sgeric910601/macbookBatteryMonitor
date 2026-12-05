@@ -9,16 +9,19 @@ enum PanelPage {
     case chargingPlan
 }
 
+/// 原始值是固定的英文代號，畫面上的名稱在 title（之後翻譯介面不影響身分）
 enum BottomTab: String, CaseIterable {
-    case details = "詳細資訊"
-    case history = "電量歷史"
-    case processes = "耗電排行"
-    case peripherals = "周邊設備"
-    case today = "回顧"
+    case details, history, processes, peripherals, today
 
     /// 桌上型 Mac 沒有電量，歷史分頁改叫「耗電歷史」
     func title(desktop: Bool) -> String {
-        desktop && self == .history ? "耗電歷史" : rawValue
+        switch self {
+        case .details: return "詳細資訊"
+        case .history: return desktop ? "耗電歷史" : "電量歷史"
+        case .processes: return "耗電排行"
+        case .peripherals: return "周邊設備"
+        case .today: return "回顧"
+        }
     }
 
     /// 桌上型 Mac 沒有電量，沒有「回顧」
@@ -45,11 +48,18 @@ enum HistoryRange: String, CaseIterable, Identifiable {
 
 /// 「回顧」分頁看哪一段
 enum RecapRange: String, CaseIterable, Identifiable {
-    case today = "今天"
-    case yesterday = "昨天"
-    case week = "7 天"
+    case today, yesterday, week
 
     var id: String { rawValue }
+
+    /// 「近 7 天」是 6 個整天加上今天到目前，不是最近 168 小時
+    var title: String {
+        switch self {
+        case .today: return "今天"
+        case .yesterday: return "昨天"
+        case .week: return "近 7 天"
+        }
+    }
 }
 
 /// 面板的介面狀態。

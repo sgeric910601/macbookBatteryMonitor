@@ -51,7 +51,8 @@ struct DailyBatteryRecap: Equatable {
             // 中間斷了很久（睡眠、App 沒開）最多算 30 分鐘
             let dt = min(max(0, right.t.timeIntervalSince(left.t)), 30 * 60)
             // 紀錄每分鐘一筆：斷超過 3 分鐘多半是睡眠，睡眠耗電很低，不能把醒著的瓦數套上去
-            if let watts = left.watts, watts.isFinite, watts >= 0 {
+            // 運作中的 Mac 不會是 0 W：0 是讀不到功率，不算進用電（否則整天顯示「0 Wh」像真的量到）
+            if let watts = left.watts, watts.isFinite, watts > 0 {
                 joules = (joules ?? 0) + watts * min(dt, 3 * 60)
             }
             if !left.plugged {

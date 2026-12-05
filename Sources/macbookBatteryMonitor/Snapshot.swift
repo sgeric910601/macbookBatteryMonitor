@@ -45,7 +45,10 @@ enum SnapshotCommand {
                 render(view, appearance: appearance, settle: name == "processes" ? 3 : 0.5,
                        to: dir.appendingPathComponent("panel-\(name)-\(suffix).png"))
             }
+            // 回顧頁畫完切回詳細資訊，後面的硬體截圖才不會停在回顧
             ui.page = .main
+            ui.tab = .details
+            ui.recapRange = .today
             for chip in [false, true] {
                 ui.powerFlowLevel = chip ? .chip : .components
                 store.setHardwareSampling(active: true)

@@ -16,10 +16,10 @@ enum ScrollHorizontalKey: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .off: return "關閉"
-        case .shift: return "按住 Shift"
-        case .option: return "按住 Option"
-        case .control: return "按住 Control"
+        case .off: return String(localized: "關閉")
+        case .shift: return String(localized: "按住 Shift")
+        case .option: return String(localized: "按住 Option")
+        case .control: return String(localized: "按住 Control")
         }
     }
 

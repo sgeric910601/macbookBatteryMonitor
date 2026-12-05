@@ -17,10 +17,10 @@ struct KeepAwake {
 
         var title: String {
             switch self {
-            case .minutes30: return "30 分鐘"
-            case .hour1: return "1 小時"
-            case .hour2: return "2 小時"
-            case .indefinitely: return "直到關閉"
+            case .minutes30: return String(localized: "30 分鐘")
+            case .hour1: return String(localized: "1 小時")
+            case .hour2: return String(localized: "2 小時")
+            case .indefinitely: return String(localized: "直到關閉")
             }
         }
     }
@@ -64,7 +64,7 @@ struct KeepAwake {
     func remainingText(now: Date) -> String? {
         guard isActive, let until else { return nil }
         let minutes = Int((max(0, until.timeIntervalSince(now)) / 60).rounded(.up))
-        if minutes < 60 { return "\(minutes) 分鐘" }
-        return minutes % 60 == 0 ? "\(minutes / 60) 小時" : "\(minutes / 60) 小時 \(minutes % 60) 分"
+        if minutes < 60 { return String(localized: "\(minutes) 分鐘") }
+        return minutes % 60 == 0 ? String(localized: "\(minutes / 60) 小時") : String(localized: "\(minutes / 60) 小時 \(minutes % 60) 分")
     }
 }

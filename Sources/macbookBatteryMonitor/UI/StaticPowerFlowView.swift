@@ -7,9 +7,9 @@ struct StaticPowerFlowView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            node(symbol: "powerplug.fill", title: "變壓器", value: adapterText, active: s.externalConnected, tint: .yellow)
+            node(symbol: "powerplug.fill", title: String(localized: "變壓器"), value: adapterText, active: s.externalConnected, tint: .yellow)
             arrow(pointingRight: true, active: s.externalConnected)
-            node(symbol: "laptopcomputer", title: "系統耗電", value: Format.watts(e.systemWatts), active: true, tint: .blue)
+            node(symbol: "laptopcomputer", title: String(localized: "系統耗電"), value: Format.watts(e.systemWatts), active: true, tint: .blue)
             arrow(pointingRight: batteryCharging, active: batteryActive)
             node(symbol: batterySymbol, title: batteryTitle, value: Format.watts(batteryValue), active: batteryActive,
                  tint: batteryCharging ? .green : .orange)
@@ -28,15 +28,15 @@ struct StaticPowerFlowView: View {
         }
     }
     private var batteryTitle: String {
-        guard batteryActive else { return "電池閒置" }
-        return batteryCharging ? "充入電池" : "電池放電"
+        guard batteryActive else { return String(localized: "電池閒置") }
+        return batteryCharging ? String(localized: "充入電池") : String(localized: "電池放電")
     }
 
     private var adapterText: String {
-        guard s.externalConnected else { return "未連接" }
+        guard s.externalConnected else { return String(localized: "未連接") }
         if let input = e.adapterInputWatts { return Format.watts(input) }
-        if let rated = s.adapter?.watts { return "\(rated) W 額定" }
-        return "已連接"
+        if let rated = s.adapter?.watts { return String(localized: "\(rated) W 額定") }
+        return String(localized: "已連接")
     }
 
     private var batterySymbol: String {

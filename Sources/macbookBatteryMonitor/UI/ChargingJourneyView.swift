@@ -48,7 +48,7 @@ struct ChargingJourneyPresentation: Equatable {
         let progress = min(1, max(0, Double(percent) / 100))
         guard let decision else {
             // 沒有排程時也跟著電源狀態變色：充電中是綠色並躺在充電墊上；接著電源沒在充也是綠色，加上插頭標示
-            return .init(title: "智慧充電", detail: "指定時間前充好，平常維持保養上限", progress: progress,
+            return .init(title: String(localized: "智慧充電"), detail: String(localized: "指定時間前充好，平常維持保養上限"), progress: progress,
                          tint: charging || pluggedIn ? .green : .neutral, onPad: charging,
                          badge: !charging && pluggedIn ? .pluggedIn : nil, animatedFlow: charging)
         }
@@ -56,35 +56,35 @@ struct ChargingJourneyPresentation: Equatable {
         let target = "\(decision.targetPercent)%"
         switch decision.phase {
         case .unsupported:
-            return .init(title: "智慧充電", detail: "這台 Mac 不支援調整充電上限", progress: progress, tint: .neutral,
+            return .init(title: String(localized: "智慧充電"), detail: String(localized: "這台 Mac 不支援調整充電上限"), progress: progress, tint: .neutral,
                          onPad: false, badge: nil, animatedFlow: false)
         case .unplugged:
-            return .init(title: "等待接上電源", detail: "\(deadline) 前充到 \(target)", progress: progress,
+            return .init(title: String(localized: "等待接上電源"), detail: String(localized: "\(deadline) 前充到 \(target)"), progress: progress,
                          tint: .neutral, onPad: false, badge: nil, animatedFlow: false)
         case .waiting:
-            return .init(title: "等待開始", detail: "\(time(decision.startAt, now: now)) 開始充電，\(deadline) 前到 \(target)",
+            return .init(title: String(localized: "等待開始"), detail: String(localized: "\(time(decision.startAt, now: now)) 開始充電，\(deadline) 前到 \(target)"),
                          progress: progress, tint: .blue, onPad: false, badge: .sleeping, animatedFlow: false)
         case .starting:
-            return .init(title: "準備充電", detail: "\(deadline) 前到 \(target)", progress: progress,
+            return .init(title: String(localized: "準備充電"), detail: String(localized: "\(deadline) 前到 \(target)"), progress: progress,
                          tint: .blue, onPad: true, badge: nil, animatedFlow: false)
         case .charging:
-            return .init(title: "充電中", detail: "約 \(duration(decision.requiredMinutes))後到 \(target)，目標 \(deadline)",
+            return .init(title: String(localized: "充電中"), detail: String(localized: "約 \(duration(decision.requiredMinutes))後到 \(target)，目標 \(deadline)"),
                          progress: progress, tint: .green, onPad: true, badge: nil, animatedFlow: true)
         case .systemPaused:
-            return .init(title: "macOS 暫停充電", detail: "目標 \(deadline) 前到 \(target)",
+            return .init(title: String(localized: "macOS 暫停充電"), detail: String(localized: "目標 \(deadline) 前到 \(target)"),
                          progress: progress, tint: .orange, onPad: true, badge: .paused, animatedFlow: false)
         case .ready:
-            return .init(title: "已準備好", detail: "已達 \(target)", progress: progress,
+            return .init(title: String(localized: "已準備好"), detail: String(localized: "已達 \(target)"), progress: progress,
                          tint: .green, onPad: false, badge: .ready, animatedFlow: false)
         case .late:
-            return .init(title: "可能無法準時", detail: "繼續充電中，原定 \(deadline) 前到 \(target)",
+            return .init(title: String(localized: "可能無法準時"), detail: String(localized: "繼續充電中，原定 \(deadline) 前到 \(target)"),
                          progress: progress, tint: .orange, onPad: charging, badge: .late, animatedFlow: charging)
         }
     }
 
     /// 不能從 App 調整充電上限的 Mac（Intel、macOS 26 以前）：一樣顯示充電夥伴，旁邊說明沒有智慧充電
     static func unsupported(percent: Int, charging: Bool, pluggedIn: Bool = false) -> ChargingJourneyPresentation {
-        return .init(title: "充電夥伴", detail: "這台 Mac 不支援智慧充電，點一下可換外觀",
+        return .init(title: String(localized: "充電夥伴"), detail: String(localized: "這台 Mac 不支援智慧充電，點一下可換外觀"),
                      progress: min(1, max(0, Double(percent) / 100)), tint: charging || pluggedIn ? .green : .neutral,
                      onPad: charging, badge: !charging && pluggedIn ? .pluggedIn : nil, animatedFlow: charging)
     }
@@ -96,15 +96,15 @@ struct ChargingJourneyPresentation: Equatable {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         switch days {
         case 0: return clock
-        case 1: return "明天 \(clock)"
+        case 1: return String(localized: "明天 \(clock)")
         default: return date.formatted(.dateTime.month().day().weekday().hour().minute())
         }
     }
 
     static func duration(_ minutes: Int) -> String {
-        if minutes < 60 { return "\(max(1, minutes)) 分鐘" }
+        if minutes < 60 { return String(localized: "\(max(1, minutes)) 分鐘") }
         let hours = minutes / 60, rest = minutes % 60
-        return rest == 0 ? "\(hours) 小時" : "\(hours) 小時 \(rest) 分"
+        return rest == 0 ? String(localized: "\(hours) 小時") : String(localized: "\(hours) 小時 \(rest) 分")
     }
 }
 
@@ -133,7 +133,7 @@ struct ChargingJourneyView<Control: View>: View {
                 Button(action: open) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         (Text(presentation.title).fontWeight(.semibold).foregroundColor(.primary)
-                            + Text("・" + presentation.detail).foregroundColor(.secondary))
+                            + Text(Separator.dot + presentation.detail).foregroundColor(.secondary))
                             .font(.caption)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)

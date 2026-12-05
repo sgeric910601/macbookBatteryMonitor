@@ -345,7 +345,7 @@ final class WindowMaximizeTap: @unchecked Sendable {
             ready.signal()
             CFRunLoopRun()
         }
-        thread.name = "綠色按鈕"
+        thread.name = "綠色按鈕"  // l10n-ignore: 執行緒名稱，只在除錯工具裡看得到
         thread.qualityOfService = .userInteractive
         thread.start()
         ready.wait()

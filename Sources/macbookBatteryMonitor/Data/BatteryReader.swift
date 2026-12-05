@@ -55,9 +55,9 @@ struct AdapterInfo: Codable, Equatable {
                 groups[groups.count - 1].current_mA = max(last.current_mA, level.current_mA)
             } else { groups.append(([volts], level.current_mA)) }
         }
-        return groups.map { "\($0.volts.joined(separator: "／")) V \(String(format: "%g", Double(($0.current_mA + 25) / 50 * 50) / 1000)) A" }
+        return groups.map { "\($0.volts.joined(separator: Separator.slash)) V \(String(format: "%g", Double(($0.current_mA + 25) / 50 * 50) / 1000)) A" }
     }
-    var levelSummary: String? { levelGroups.isEmpty ? nil : levelGroups.joined(separator: "、") }
+    var levelSummary: String? { levelGroups.isEmpty ? nil : levelGroups.joined(separator: Separator.list) }
     var specification: String? {
         guard let v = voltage_mV, let a = current_mA, v > 0, a > 0 else { return nil }
         return String(format: "%g V · %g A", Double(v) / 1000, Double(a) / 1000)

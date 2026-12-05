@@ -12,11 +12,11 @@ enum AppPermission: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .accessibility: return "輔助使用"
-        case .screenRecording: return "螢幕錄製"
-        case .notifications: return "通知"
-        case .bluetooth: return "藍牙"
-        case .automation: return "自動化（System Events）"
+        case .accessibility: return String(localized: "輔助使用")
+        case .screenRecording: return String(localized: "螢幕錄製")
+        case .notifications: return String(localized: "通知")
+        case .bluetooth: return String(localized: "藍牙")
+        case .automation: return String(localized: "自動化（System Events）")
         }
     }
 
@@ -34,10 +34,10 @@ enum AppPermission: CaseIterable, Identifiable {
     func users(isInstalled: (ExtensionFeature) -> Bool) -> [String] {
         switch self {
         case .accessibility: return ExtensionFeature.allCases.filter { $0.needsAccessibility && isInstalled($0) }.map(\.title)
-        case .screenRecording: return isInstalled(.windowSwitcher) ? ["視窗切換的縮圖（選用）"] : []
-        case .notifications: return ["電量提醒", "監控警示", "新版本通知"]
-        case .bluetooth: return ["周邊設備電量"]
-        case .automation: return isInstalled(.startupItems) ? ["登入項目的「登入時打開」"] : []
+        case .screenRecording: return isInstalled(.windowSwitcher) ? [String(localized: "視窗切換的縮圖（選用）")] : []
+        case .notifications: return [String(localized: "電量提醒"), String(localized: "監控警示"), String(localized: "新版本通知")]
+        case .bluetooth: return [String(localized: "周邊設備電量")]
+        case .automation: return isInstalled(.startupItems) ? [String(localized: "登入項目的「登入時打開」")] : []
         }
     }
 

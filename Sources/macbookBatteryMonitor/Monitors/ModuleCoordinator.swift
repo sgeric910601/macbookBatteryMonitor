@@ -314,7 +314,7 @@ final class ModuleCoordinator: NSObject, NSPopoverDelegate {
         case .cpu:
             let c = cpu.usage.map { ByteFormat.percent($0.total) } ?? "—"
             let g = cpu.gpu.map(ByteFormat.percent) ?? "—"
-            return ("\(c)|\(g)", "CPU \(c)・GPU \(g)",
+            return ("\(c)|\(g)", String(localized: "CPU \(c)・GPU \(g)"),
                     { R.twoLines([("CPU", c, R.green), ("GPU", g, R.orange)], valueTemplate: "100%") },
                     { R.columns([("CPU", c, nil), ("GPU", g, nil)], valueTemplate: MonitorMenuBarRenderer.plainTemplate) })
         case .memory where settings.memoryDiskMerged:
@@ -339,7 +339,7 @@ final class ModuleCoordinator: NSObject, NSPopoverDelegate {
         case .network:
             let up = ByteFormat.compactRate(network.uploadRate)
             let down = ByteFormat.compactRate(network.downloadRate)
-            let tooltip = "上傳 \(ByteFormat.rate(network.uploadRate))・下載 \(ByteFormat.rate(network.downloadRate))"
+            let tooltip = String(localized: "上傳 \(ByteFormat.rate(network.uploadRate))・下載 \(ByteFormat.rate(network.downloadRate))")
             // 不加底色時帶單位（「4 KB/s」），上下用彩色圓點區分
             let withUnit = { (rate: String) in rate.replacingOccurrences(of: #"([KMG])$"#, with: " $1B/s", options: .regularExpression) }
             return ("\(up)|\(down)", tooltip,
@@ -354,11 +354,14 @@ final class ModuleCoordinator: NSObject, NSPopoverDelegate {
     }
 
     private var memoryTooltip: String {
-        memory.usage.map { "記憶體 \(ByteFormat.memory($0.used)) / \(ByteFormat.memory($0.total))・壓力\($0.pressure.title)" } ?? "記憶體"
+        memory.usage.map { String(localized: "記憶體 \(ByteFormat.memory($0.used)) / \(ByteFormat.memory($0.total))・壓力\($0.pressure.title)") }
+            ?? String(localized: "記憶體")
     }
 
     private var diskTooltip: String {
-        disk.volume.map { "\($0.name) 可用 \(ByteFormat.size($0.available))・讀 \(ByteFormat.rate(disk.readRate))・寫 \(ByteFormat.rate(disk.writeRate))" } ?? "磁碟"
+        disk.volume.map {
+            String(localized: "\($0.name) 可用 \(ByteFormat.size($0.available))・讀 \(ByteFormat.rate(disk.readRate))・寫 \(ByteFormat.rate(disk.writeRate))")
+        } ?? String(localized: "磁碟")
     }
 
     /// 第二條狀態列上的圖示（和選單列的圖示相同）
@@ -505,9 +508,9 @@ final class ModuleCoordinator: NSObject, NSPopoverDelegate {
     private func showMenu(on item: NSStatusItem?) {
         guard let item else { return }
         let menu = NSMenu()
-        menu.addItem(withTitle: "設定…", action: #selector(openSettingsFromMenu), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "設定…"), action: #selector(openSettingsFromMenu), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "結束\(AppEdition.appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "結束\(AppEdition.appName)"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         item.button?.performClick(nil)
         item.menu = nil

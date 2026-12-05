@@ -20,8 +20,8 @@ struct ComponentPowerFlowView: View {
             ComponentRow(item: .gpu, name: "GPU", symbol: "square.stack.3d.up", watts: breakdown.gpuWatts),
             ComponentRow(item: .ane, name: "ANE", symbol: "brain", watts: breakdown.aneWatts),
         ] : [
-            ComponentRow(item: .backlight, name: "螢幕背光", symbol: "display", watts: breakdown.backlightWatts),
-            ComponentRow(item: .chip, name: "晶片運算", symbol: "cpu", watts: breakdown.chipWatts),
+            ComponentRow(item: .backlight, name: String(localized: "螢幕背光"), symbol: "display", watts: breakdown.backlightWatts),
+            ComponentRow(item: .chip, name: String(localized: "晶片運算"), symbol: "cpu", watts: breakdown.chipWatts),
             ComponentRow(item: .other, name: otherName, symbol: "ellipsis", watts: breakdown.otherWatts),
         ]
         return all.filter { available($0.item) && settings.isVisible($0.item) }
@@ -35,15 +35,15 @@ struct ComponentPowerFlowView: View {
         }
     }
     private var otherName: String {
-        if breakdown.otherIncludesMissing { return "未分類（估算）" }
-        if breakdown.backlightAvailable { return "其他（估算）" }
+        if breakdown.otherIncludesMissing { return String(localized: "未分類（估算）") }
+        if breakdown.backlightAvailable { return String(localized: "其他（估算）") }
         // 沒有背光感測器：MacBook、iMac 的螢幕算在其他裡；Mac mini 這類沒有內建螢幕的桌上型 Mac 就只是其他
-        return desktopWithDisplay ?? true ? "其他（含螢幕）" : "其他（估算）"
+        return desktopWithDisplay ?? true ? String(localized: "其他（含螢幕）") : String(localized: "其他（估算）")
     }
     private var chipComplete: Bool {
         breakdown.cpuWatts != nil && breakdown.gpuWatts != nil && (breakdown.aneWatts != nil || !breakdown.aneAvailable)
     }
-    private var chipItemsText: String { breakdown.aneAvailable ? "CPU、GPU 與 ANE" : "CPU 與 GPU" }
+    private var chipItemsText: String { breakdown.aneAvailable ? String(localized: "CPU、GPU 與 ANE") : String(localized: "CPU 與 GPU") }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -52,7 +52,7 @@ struct ComponentPowerFlowView: View {
                     Image(systemName: chip ? "cpu" : (desktop ? "desktopcomputer" : "laptopcomputer")).font(.system(size: 21))
                     Text(Format.watts(chip ? breakdown.chipWatts : breakdown.systemWatts))
                         .font(.system(size: 10, weight: .semibold)).monospacedDigit()
-                    Text(chip ? (chipComplete ? "晶片合計" : "已取得合計") : "系統負載").font(.system(size: 9)).foregroundStyle(.secondary)
+                    Text(!chip ? "系統負載" : chipComplete ? "晶片合計" : "已取得合計").font(.system(size: 9)).foregroundStyle(.secondary)
                 }
                 .frame(width: 58, height: 92)
                 .background(Color.primary.opacity(0.055), in: UnevenRoundedRectangle(topLeadingRadius: 13, bottomLeadingRadius: 13))

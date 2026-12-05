@@ -123,7 +123,7 @@ extension MonitorTests {
         let timedOut = SpeedTestResult.parse(Data(#"{"dl_throughput": 81088184, "ul_throughput": 0, "error_code": -1001}"#.utf8), at: date)
         XCTAssertEqual(timedOut?.download, 81_088_184)
         XCTAssertNil(timedOut?.upload)
-        XCTAssertEqual(timedOut?.missingPart, "上傳")
+        XCTAssertEqual(timedOut?.missingPart, .upload)
         XCTAssertNil(SpeedTestResult.parse(Data(#"{"dl_throughput": 0, "ul_throughput": 0}"#.utf8), at: date))
         XCTAssertNil(result?.missingPart)
         XCTAssertNil(SpeedTestResult.parse(Data("Downlink: 50 Mbps".utf8), at: date))

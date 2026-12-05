@@ -47,6 +47,7 @@ enum CPUHelperInstaller {
             "AssociatedBundleIdentifiers": ["com.kuan.batterymonitor"],
         ]
         let plistText = String(decoding: try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0), as: UTF8.self)
+        // l10n-ignore: 以管理員權限執行的安裝腳本，裡面的中文是腳本註解
         let script = """
         set -eu
         umask 022

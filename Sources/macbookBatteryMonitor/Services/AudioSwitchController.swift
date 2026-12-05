@@ -37,8 +37,8 @@ final class AudioSwitchController {
 
     /// 選單上的文字：沒有靜音開關時照實說是調音量
     var micTitle: String {
-        if micUsesVolume { return micMuted ? "還原輸入音量" : "輸入音量調到 0" }
-        return micMuted ? "取消麥克風靜音" : "麥克風靜音"
+        if micUsesVolume { return micMuted ? String(localized: "還原輸入音量") : String(localized: "輸入音量調到 0") }
+        return micMuted ? String(localized: "取消麥克風靜音") : String(localized: "麥克風靜音")
     }
 
     /// App 結束前把調到 0 的輸入音量還原

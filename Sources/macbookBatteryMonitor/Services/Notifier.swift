@@ -62,9 +62,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
         if draining, pct <= settings.lowThreshold {
             if settings.lowAlertEnabled, !lowFired {
-                let body = drainingOnAC ? "電量已低於 \(settings.lowThreshold)%，接著的電源供電不足，電池仍在放電。"
-                    : "電量已低於 \(settings.lowThreshold)%，建議接上電源。"
-                post(title: "電量偏低：\(pct)%", body: body)
+                let body = drainingOnAC
+                    ? String(localized: "電量已低於 \(settings.lowThreshold)%，接著的電源供電不足，電池仍在放電。")
+                    : String(localized: "電量已低於 \(settings.lowThreshold)%，建議接上電源。")
+                post(title: String(localized: "電量偏低：\(pct)%"), body: body)
             }
             lowFired = true
         } else if !draining || pct > settings.lowThreshold + 2 {
@@ -79,13 +80,13 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             if settings.fullAlertEnabled, !fullFired, sawChargingSincePlugged {
                 let body: String
                 if state == .limitReached, let limit {
-                    body = "已達充電上限 \(limit)%，電池暫停充電。"
+                    body = String(localized: "已達充電上限 \(limit)%，電池暫停充電。")
                 } else if settings.fullThreshold >= 100 {
-                    body = "電池已充飽，可以拔掉電源。"
+                    body = String(localized: "電池已充飽，可以拔掉電源。")
                 } else {
-                    body = "已充到 \(settings.fullThreshold)%，可以拔掉電源。"
+                    body = String(localized: "已充到 \(settings.fullThreshold)%，可以拔掉電源。")
                 }
-                post(title: "充電完成：\(pct)%", body: body)
+                post(title: String(localized: "充電完成：\(pct)%"), body: body)
             }
             fullFired = true
         } else if !s.externalConnected || pct < target - 5 {
@@ -96,21 +97,23 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     /// 周邊設備降到自己的門檻（是否通知、門檻由 PeripheralAlerts 判斷）
     func notifyPeripheralLow(_ device: PeripheralBattery, threshold: Int) {
         guard let level = device.lowest else { return }
-        let detail = device.detailText.map { "（\($0)）" } ?? ""
-        post(title: "\(device.name) 電量偏低：\(level)%", body: "已低於你設定的 \(threshold)%\(detail)，建議充電。")
+        // 整句翻譯，不把括號裡的細節拼接進去
+        let body = device.detailText.map { String(localized: "已低於你設定的 \(threshold)%（\($0)），建議充電。") }
+            ?? String(localized: "已低於你設定的 \(threshold)%，建議充電。")
+        post(title: String(localized: "\(device.name) 電量偏低：\(level)%"), body: body)
     }
 
     /// 監控警示（是否通知由 ModuleCoordinator 的 SustainedAlert 判斷）
     func notifyCPUBusy() {
-        post(title: "CPU 持續滿載", body: "過去 5 分鐘 CPU 使用率都在 90% 以上。打開 CPU 面板可以看是哪個 App。")
+        post(title: String(localized: "CPU 持續滿載"), body: String(localized: "過去 5 分鐘 CPU 使用率都在 90% 以上。打開 CPU 面板可以看是哪個 App。"))
     }
 
     func notifyMemoryPressure() {
-        post(title: "記憶體壓力嚴重", body: "macOS 正在大量壓縮記憶體、使用 Swap，可能會變慢。關掉不用的 App 可以改善。")
+        post(title: String(localized: "記憶體壓力嚴重"), body: String(localized: "macOS 正在大量壓縮記憶體、使用 Swap，可能會變慢。關掉不用的 App 可以改善。"))
     }
 
     func notifyDiskLow(available: UInt64) {
-        post(title: "開機磁碟空間不足", body: "只剩 \(ByteFormat.size(available))。空間太少時 macOS 可能無法更新，也可能變慢。")
+        post(title: String(localized: "開機磁碟空間不足"), body: String(localized: "只剩 \(ByteFormat.size(available))。空間太少時 macOS 可能無法更新，也可能變慢。"))
     }
 
     /// 智慧充電：已在完成時間前充好，或照目前速度可能趕不上
@@ -119,33 +122,36 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         switch event {
         case .ready:
             // 完成目標就是原本的上限時沒有東西要還原
-            let restore = plan.targetPercent == plan.restoreLimit ? "" : "拔掉電源後會還原原本的充電上限 \(plan.restoreLimit)%。"
-            post(title: "已充到 \(plan.targetPercent)%", body: "智慧充電已在 \(time) 前完成。\(restore)")
+            let body = plan.targetPercent == plan.restoreLimit
+                ? String(localized: "智慧充電已在 \(time) 前完成。")
+                : String(localized: "智慧充電已在 \(time) 前完成。拔掉電源後會還原原本的充電上限 \(plan.restoreLimit)%。")
+            post(title: String(localized: "已充到 \(plan.targetPercent)%"), body: body)
         case .late:
-            post(title: "智慧充電可能無法準時", body: "macOS 仍在充電，原定 \(time) 前充到 \(plan.targetPercent)%。")
+            post(title: String(localized: "智慧充電可能無法準時"),
+                 body: String(localized: "macOS 仍在充電，原定 \(time) 前充到 \(plan.targetPercent)%。"))
         }
     }
 
     func notifyUpdate(_ release: ReleaseInfo, currentVersion: String) {
-        post(title: "\(AppEdition.appName) 有新版本 v\(release.versionText)",
-             body: "目前是 \(currentVersion)。點這則通知打開設定，按「一鍵更新」就能升級。",
+        post(title: String(localized: "\(AppEdition.appName) 有新版本 v\(release.versionText)"),
+             body: String(localized: "目前是 \(currentVersion)。點這則通知打開設定，按「一鍵更新」就能升級。"),
              kind: Self.updateKind)
     }
 
     /// EventTapAccess：失去「輔助使用」權限時重新開啟了 App
     func notifyTapAccessRelaunched() {
-        post(title: "已重新開啟\(AppEdition.appName)",
-             body: "「輔助使用」權限被移除，為了不讓滑鼠和鍵盤卡住，已停止攔截並重新開啟。重新允許權限後功能會自動恢復。")
+        post(title: String(localized: "已重新開啟\(AppEdition.appName)"),
+             body: String(localized: "「輔助使用」權限被移除，為了不讓滑鼠和鍵盤卡住，已停止攔截並重新開啟。重新允許權限後功能會自動恢復。"))
     }
 
     /// EventTapAccess：重新開啟後又偵測到、或無法重新開啟，攔截暫停到又建得起來
     func notifyTapAccessDisabled() {
-        post(title: "滑鼠與鍵盤相關功能已暫停",
-             body: "無法確認「輔助使用」權限，為了不讓滑鼠和鍵盤卡住，已停止攔截。權限恢復後會自動恢復，或重新開啟\(AppEdition.appName)。")
+        post(title: String(localized: "滑鼠與鍵盤相關功能已暫停"),
+             body: String(localized: "無法確認「輔助使用」權限，為了不讓滑鼠和鍵盤卡住，已停止攔截。權限恢復後會自動恢復，或重新開啟\(AppEdition.appName)。"))
     }
 
     func sendTest() {
-        post(title: AppEdition.appName, body: "通知功能正常 👍")
+        post(title: AppEdition.appName, body: String(localized: "通知功能正常 👍"))
     }
 
     private func post(title: String, body: String, kind: String? = nil) {

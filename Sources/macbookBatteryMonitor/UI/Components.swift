@@ -3,9 +3,9 @@ import SwiftUI
 enum Format {
     static func duration(_ minutes: Int?) -> String {
         guard let minutes, minutes >= 0 else { return "—" }
-        if minutes < 60 { return "\(minutes) 分" }
+        if minutes < 60 { return String(localized: "\(minutes) 分") }
         let h = minutes / 60, m = minutes % 60
-        return m == 0 ? "\(h) 小時" : "\(h) 小時 \(m) 分"
+        return m == 0 ? String(localized: "\(h) 小時") : String(localized: "\(h) 小時 \(m) 分")
     }
 
     static func clock(_ minutes: Int?) -> String? {
@@ -36,11 +36,11 @@ enum Format {
 extension PowerState {
     var title: String {
         switch self {
-        case .discharging: return "使用電池中"
-        case .charging: return "充電中"
-        case .pluggedIdle: return "已接電源・未充電"
-        case .full: return "已充飽"
-        case .limitReached: return "已達充電上限"
+        case .discharging: return String(localized: "使用電池中")
+        case .charging: return String(localized: "充電中")
+        case .pluggedIdle: return String(localized: "已接電源・未充電")
+        case .full: return String(localized: "已充飽")
+        case .limitReached: return String(localized: "已達充電上限")
         }
     }
 

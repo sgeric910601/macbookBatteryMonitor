@@ -25,7 +25,9 @@ final class DesktopPetController {
     static let baseSize: CGFloat = 176
     private static let originKey = "desktopPetOrigin"
     /// 右鍵選單的大小選項
-    private static let sizePresets: [(String, Double)] = [("小", 0.75), ("標準", 1), ("大", 1.5), ("特大", 2)]
+    private static let sizePresets: [(String, Double)] = [
+        (String(localized: "小"), 0.75), (String(localized: "標準"), 1), (String(localized: "大"), 1.5), (String(localized: "特大"), 2),
+    ]
     /// 對話框顯示幾秒
     private static let speechSeconds: TimeInterval = 4
 
@@ -168,7 +170,7 @@ final class DesktopPetController {
     private func petted(_ now: TimeInterval) {
         lastPetted = now
         container?.burstHearts(scale: settings.desktopPetScale)
-        say(DesktopPetMessages.purrs.randomElement() ?? "呼嚕呼嚕～")
+        say(DesktopPetMessages.purrs.randomElement() ?? String(localized: "呼嚕呼嚕～"))
     }
 
     /// 點一下：說下一句話，幾秒後收起來
@@ -194,34 +196,34 @@ final class DesktopPetController {
 
     private func menu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(ClosureMenuItem("打開面板") { [weak self] in self?.openPanel?() })
+        menu.addItem(ClosureMenuItem(String(localized: "打開面板")) { [weak self] in self?.openPanel?() })
         menu.addItem(.separator())
         for appearance in ChargingAppearance.allCases {
             menu.addItem(ClosureMenuItem(appearance.shortTitle, checked: settings.chargingAppearance == appearance) { [weak self] in
                 self?.settings.selectAppearance(appearance)
             })
         }
-        menu.addItem(ClosureMenuItem("換照片…") { [weak self] in self?.settings.chooseCompanionPhoto() })
+        menu.addItem(ClosureMenuItem(String(localized: "換照片…")) { [weak self] in self?.settings.chooseCompanionPhoto() })
         menu.addItem(.separator())
         let sizes = NSMenu()
         for (title, scale) in Self.sizePresets {
             let current = abs(settings.desktopPetScale - scale) < 0.01
-            sizes.addItem(ClosureMenuItem("\(title)（\(Int(scale * 100))%）", checked: current) { [weak self] in
+            sizes.addItem(ClosureMenuItem(String(localized: "\(title)（\(Int(scale * 100))%）"), checked: current) { [weak self] in
                 self?.settings.desktopPetScale = scale
             })
         }
-        let sizeItem = NSMenuItem(title: "大小", action: nil, keyEquivalent: "")
+        let sizeItem = NSMenuItem(title: String(localized: "大小"), action: nil, keyEquivalent: "")
         sizeItem.submenu = sizes
         menu.addItem(sizeItem)
-        menu.addItem(ClosureMenuItem("浮在視窗上方", checked: !settings.desktopPetOnWallpaper) { [weak self] in
+        menu.addItem(ClosureMenuItem(String(localized: "浮在視窗上方"), checked: !settings.desktopPetOnWallpaper) { [weak self] in
             self?.settings.desktopPetOnWallpaper = false
         })
-        menu.addItem(ClosureMenuItem("放在桌布上", checked: settings.desktopPetOnWallpaper) { [weak self] in
+        menu.addItem(ClosureMenuItem(String(localized: "放在桌布上"), checked: settings.desktopPetOnWallpaper) { [weak self] in
             self?.settings.desktopPetOnWallpaper = true
         })
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem("充電夥伴設定…") { [weak self] in self?.openSettings?() })
-        menu.addItem(ClosureMenuItem("隱藏桌面寵物") { [weak self] in self?.settings.desktopPet = false })
+        menu.addItem(ClosureMenuItem(String(localized: "充電夥伴設定…")) { [weak self] in self?.openSettings?() })
+        menu.addItem(ClosureMenuItem(String(localized: "隱藏桌面寵物")) { [weak self] in self?.settings.desktopPet = false })
         return menu
     }
 
@@ -233,7 +235,7 @@ final class DesktopPetController {
         let originalScale = settings.desktopPetScale
         let originalFollow = settings.desktopPetFollowCursor
         func report(_ label: String) {
-            let frame = pet.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))×\(Int($0.frame.height))" } ?? "沒有顯示"
+            let frame = pet.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))×\(Int($0.frame.height))" } ?? "沒有顯示"  // l10n-ignore: 自我測試輸出
             print("selftest-pet: \(label)：寵物 \(frame)、大小 \(Int(settings.desktopPetScale * 100))%、"
                   + "游標追蹤 \(CursorWatcher.shared.isWatching ? "監聽中" : "停止")、對話框 \(state.speech ?? "無")")
         }

@@ -14,6 +14,6 @@ enum AppEdition: String {
         (Bundle.main.object(forInfoDictionaryKey: "MBMEdition") as? String).flatMap(AppEdition.init(rawValue:)) ?? .universal
     }()
 
-    /// App 名稱（與 build.sh 寫進各語言 InfoPlist.strings 的繁體中文名稱相同）
-    static let appName = "電池與系統監控"
+    /// App 名稱，跟著介面語言（與 Scripts/install-localizations.sh 寫進 InfoPlist.strings 的名稱相同）
+    static let appName = String(localized: "電池與系統監控")
 }

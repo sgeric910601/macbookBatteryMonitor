@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>zh_TW</string>
+    <string>en</string>
     <key>CFBundleExecutable</key>
     <string>macbookBatteryMonitor</string>
     <key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
     <key>LSHasLocalizedDisplayName</key>
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>「電池與系統監控」需要使用藍牙，才能讀取已連線的藍牙滑鼠、鍵盤等設備回報的電量。App 不會配對、連線或控制這些設備。</string>
+    <string>Battery &amp; System Monitor uses Bluetooth to read the battery level reported by connected Bluetooth mice, keyboards and other devices. The app does not pair with, connect to or control these devices.</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
@@ -31,7 +31,7 @@
     <key>MBMEdition</key>
     <string>status</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>「電池與系統監控」需要透過 System Events 讀取、新增與移除「登入時打開」的項目。App 不會控制其他程式的內容。</string>
+    <string>Battery &amp; System Monitor uses System Events to read, add and remove the items that open at login. The app does not control the content of other apps.</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSHumanReadableCopyright</key>

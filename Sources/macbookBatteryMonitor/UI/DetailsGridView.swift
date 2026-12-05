@@ -59,14 +59,14 @@ struct DetailsGridView: View {
         case .remaining: return Format.mAh(s.remaining_mAh)
         case .fullCharge: return Format.mAh(s.fullCharge_mAh)
         case .design: return Format.mAh(s.design_mAh)
-        case .lowPower: return s.lowPowerMode ? "開啟" : "關閉"
+        case .lowPower: return s.lowPowerMode ? String(localized: "開啟") : String(localized: "關閉")
         case .adapter: return adapterText
-        case .chargeLimit: return s.chargeLimit.map { "\($0.limit)%" } ?? "未設定"
+        case .chargeLimit: return s.chargeLimit.map { "\($0.limit)%" } ?? String(localized: "未設定")
         case .adapterVoltage:
-            guard s.externalConnected else { return "未連接" }
+            guard s.externalConnected else { return String(localized: "未連接") }
             return s.smcAdapterVolts.map { String(format: "%.2f V", $0) } ?? "—"
         case .adapterCurrent:
-            guard s.externalConnected else { return "未連接" }
+            guard s.externalConnected else { return String(localized: "未連接") }
             let milliamps = s.smcAdapterAmps.map { Int(($0 * 1000).rounded()) } ?? s.systemCurrentIn_mA
             return milliamps.map { "\($0.formatted()) mA" } ?? "—"
         }
@@ -76,15 +76,15 @@ struct DetailsGridView: View {
     private var systemEstimateText: String {
         switch e.state {
         case .discharging:
-            return e.systemToEmpty.map { Format.duration($0) } ?? "計算中…"
+            return e.systemToEmpty.map { Format.duration($0) } ?? String(localized: "計算中…")
         case .charging:
             // 與「預計充好」相同的目標：還沒到充電上限時是充到上限；已超過上限仍在充（上限沒生效）時是充滿
             if let limit = s.chargeLimit?.limit, s.percent < limit {
-                return e.toLimit.map { "到 \(limit)% \(Format.clock($0) ?? "")" } ?? "計算中…"
+                return e.toLimit.map { String(localized: "到 \(limit)% \(Format.clock($0) ?? "")") } ?? String(localized: "計算中…")
             }
-            return e.toFull.map { "充滿 \(Format.clock($0) ?? "")" } ?? "計算中…"
+            return e.toFull.map { String(localized: "充滿 \(Format.clock($0) ?? "")") } ?? String(localized: "計算中…")
         case .pluggedIdle, .full, .limitReached:
-            return "接電中"
+            return String(localized: "接電中")
         }
     }
 
@@ -94,9 +94,9 @@ struct DetailsGridView: View {
     }
 
     private var adapterText: String {
-        guard s.externalConnected else { return "未連接" }
+        guard s.externalConnected else { return String(localized: "未連接") }
         if let watts = s.adapter?.watts { return "\(watts) W" }
-        return "已連接"
+        return String(localized: "已連接")
     }
 
     private func row(_ first: DetailField, _ second: DetailField?) -> some View {
@@ -153,7 +153,7 @@ private struct ChargerSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CardTitle("充電器規格", systemImage: "powerplug.fill")
+            CardTitle(String(localized: "充電器規格"), systemImage: "powerplug.fill")
             let limit = adapter?.watts.map { "\($0) W" }
             let groups = adapter?.levelGroups ?? []
             // 左邊：名稱與兩欄數值；右邊：支援檔位從最上面排下來，兩邊底部對齊，不用分隔線
@@ -162,7 +162,7 @@ private struct ChargerSection: View {
                     HStack(alignment: .center, spacing: 10) {
                         ConnectorIcon(connection: adapter?.connection, charging: s.isCharging)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(adapter?.name ?? "Third-Party Charger")
+                            Text(adapter?.name ?? String(localized: "第三方充電器"))
                                 .font(.callout.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
                             if !identity.isEmpty {
@@ -214,8 +214,8 @@ private struct ChargerSection: View {
         return volts * amps
     }
 
-    /// 一欄：小標題、主要數值（瓦數）、其下的細項
-    private func column(_ title: String, _ main: String?, _ details: [String]) -> some View {
+    /// 一欄：小標題（字面值，SwiftUI 直接翻譯）、主要數值（瓦數）、其下的細項
+    private func column(_ title: LocalizedStringKey, _ main: String?, _ details: [String]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
             if let main { Text(main).font(.title2.weight(.semibold)) }
@@ -262,6 +262,6 @@ private struct ConnectorIcon: View {
         .font(.system(size: 17))
         .frame(width: 24, height: 20)
         .foregroundStyle(.secondary)
-        .accessibilityLabel(connection ?? "充電器")
+        .accessibilityLabel(connection ?? String(localized: "充電器"))
     }
 }

@@ -186,7 +186,7 @@ final class ChargingPlanController {
             }
         } else {
             retryAt = now.addingTimeInterval(Self.retryDelay)
-            writeError = "macOS 沒有套用智慧充電需要的充電上限，1 分鐘後重試"
+            writeError = String(localized: "macOS 沒有套用智慧充電需要的充電上限，1 分鐘後重試")
         }
     }
 
@@ -285,10 +285,12 @@ final class ChargingPlanController {
     private func describe(_ plan: ChargingPlan) -> String {
         let kind: String
         switch plan.schedule {
-        case .once: kind = "一次"
+        case .once: kind = "一次"  // l10n-ignore: 只寫進事件紀錄
         case .weekly(let days, let minute):
+            // l10n-ignore: 只寫進事件紀錄
             kind = "每週 \(days.sorted().map(String.init).joined(separator: ",")) \(minute / 60):\(String(format: "%02d", minute % 60))"
         }
+        // l10n-ignore: 只寫進事件紀錄
         return "\(kind)，\(format(plan.deadline)) 前充到 \(plan.targetPercent)%，保養上限 \(plan.holdPercent)%，睡眠策略 \(plan.sleepStrategy.title)"
     }
 

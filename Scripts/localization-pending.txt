@@ -1,0 +1,37 @@
+# 還沒翻譯的檔案：介面文字檢查（Scripts/check-localization.py）先跳過。
+# 這些是設定視窗改版（PR #60 新版設定視窗、#64 功能大項）會改寫或新增的檔案，
+# 等它們合併後一起翻譯，然後清空這份清單。其他檔案（包括之後新增的檔案）都要照規則寫。
+# 一行一個相對於專案根目錄的路徑；還不存在的路徑也可以列。
+
+# 兩個 PR 修改的既有檔案
+Sources/macbookBatteryMonitor/AppDelegate.swift
+Sources/macbookBatteryMonitor/Model/ExtensionFeature.swift
+Sources/macbookBatteryMonitor/Screenshots.swift
+Sources/macbookBatteryMonitor/Settings/AppSettings.swift
+Sources/macbookBatteryMonitor/Snapshot.swift
+Sources/macbookBatteryMonitor/UI/ChargingPlanView.swift
+Sources/macbookBatteryMonitor/UI/Components.swift
+Sources/macbookBatteryMonitor/UI/DisplayItemsView.swift
+Sources/macbookBatteryMonitor/UI/FeaturesView.swift
+Sources/macbookBatteryMonitor/UI/PanelState.swift
+Sources/macbookBatteryMonitor/UI/PeripheralsView.swift
+Sources/macbookBatteryMonitor/UI/PermissionsView.swift
+Sources/macbookBatteryMonitor/UI/QuickMenuPanel.swift
+Sources/macbookBatteryMonitor/UI/SettingsView.swift
+Sources/macbookBatteryMonitor/UI/SettingsWindow.swift
+Sources/macbookBatteryMonitor/UI/StartupItemsView.swift
+Sources/macbookBatteryMonitor/UI/UpdateCard.swift
+Sources/macbookBatteryMonitor/UI/WindowSwitcherSettingsView.swift
+Sources/macbookBatteryMonitor/UI/WindowsSettingsView.swift
+Sources/macbookBatteryMonitor/UI/XDRBrightnessCard.swift
+
+# 兩個 PR 新增的檔案
+Sources/macbookBatteryMonitor/UI/SettingsActions.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2Companion.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2Display.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2Extensions.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2General.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2MenuBar.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2MonitorPower.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2Style.swift

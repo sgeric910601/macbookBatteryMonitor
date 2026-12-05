@@ -663,6 +663,8 @@ private struct DiskPanel: View {
         var place = Transaction()
         place.disablesAnimations = true
         withTransaction(place) {
+            // 舊頁先固定在原位：沒定過位置的頁面一變成「非目前」會套用預設的右側位置，往左滑時會橫掃過畫面
+            offsets[old] = offsets[old] ?? 0
             selected = pages[target]
             offsets[new] = forward ? width : -width
         }

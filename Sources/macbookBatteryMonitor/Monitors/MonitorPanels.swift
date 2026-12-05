@@ -607,12 +607,15 @@ private struct DiskPanel: View {
     private func section(_ id: String?, isCurrent: Bool) -> some View {
         if let id, let volume = disk.externalVolumes.first(where: { $0.id == id }) {
             let usage = disk.externalStats[volume.id] ?? ExternalDiskStats()
+            // 頁面疊在 ZStack 裡：硬碟內容和退出按鈕要包成同一頁，不然會疊在一起
+            VStack(spacing: 10) {
             DiskSection(symbol: "externaldrive", name: volume.name, total: volume.total, available: volume.available,
                         fileSystem: volume.fileSystem, connection: volume.connection, health: usage.health,
                         lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
                         totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來",
                         isCurrent: isCurrent)
             ejectButton(volume)
+            }
         } else {
             let v = disk.volume
             DiskSection(symbol: "internaldrive", name: v?.name ?? "磁碟", total: v?.total, available: v?.available,

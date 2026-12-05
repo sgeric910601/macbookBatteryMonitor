@@ -366,6 +366,13 @@ struct ExternalMountTraits: Equatable {
 }
 
 enum ExternalDisk {
+    /// 退出按鈕只對 /Volumes 底下一層的掛載點動作：不碰開機磁碟或其他路徑
+    static func canEject(_ mountPoint: String) -> Bool {
+        guard mountPoint.hasPrefix("/Volumes/") else { return false }
+        let name = mountPoint.dropFirst("/Volumes/".count)
+        return !name.isEmpty && !name.contains("/") && name != "." && name != ".."
+    }
+
     /// 只收掛在 /Volumes 下的實體外接磁碟；排除系統內部磁區、內建儲存、磁碟映像檔（DMG）與網路磁碟
     static func isExternal(_ traits: ExternalMountTraits) -> Bool {
         guard traits.mountPoint.hasPrefix("/Volumes/"),

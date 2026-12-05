@@ -555,6 +555,9 @@ private struct DiskPanel: View {
     /// 每頁的水平位置（key 是掛載點，本機是空字串）：切換時新頁先放到進場那側，再和舊頁一起滑動
     @State private var offsets: [String: CGFloat] = [:]
     @State private var swipe = DiskSwipeMonitor()
+    /// 正在退出的掛載點，與退出失敗的原因（key 是掛載點）
+    @State private var ejecting: String?
+    @State private var ejectErrors: [String: String] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -609,6 +612,7 @@ private struct DiskPanel: View {
                         lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
                         totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來",
                         isCurrent: isCurrent)
+            ejectButton(volume)
         } else {
             let v = disk.volume
             DiskSection(symbol: "internaldrive", name: v?.name ?? "磁碟", total: v?.total, available: v?.available,
@@ -616,6 +620,49 @@ private struct DiskPanel: View {
                         lifetime: disk.volumeLifetime, readRate: disk.readRate, writeRate: disk.writeRate, history: disk.history,
                         totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: "開機以來",
                         isCurrent: isCurrent)
+        }
+    }
+
+    /// 外接磁碟頁最下面的退出按鈕。和 Finder 的退出一樣，不強制：有程式在用時失敗並顯示原因
+    @ViewBuilder
+    private func ejectButton(_ volume: ExternalVolume) -> some View {
+        if ExternalDisk.canEject(volume.mountPoint) {
+            VStack(spacing: 4) {
+                Button {
+                    eject(volume)
+                } label: {
+                    Label(ejecting == volume.id ? "正在退出…" : "退出「\(volume.name)」", systemImage: "eject.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .controlSize(.large)
+                .disabled(ejecting != nil)
+                if let error = ejectErrors[volume.id] {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func eject(_ volume: ExternalVolume) {
+        guard ejecting == nil, ExternalDisk.canEject(volume.mountPoint) else { return }
+        ejecting = volume.id
+        ejectErrors[volume.id] = nil
+        let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
+        // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板
+        DispatchQueue.global(qos: .userInitiated).async {
+            var message: String?
+            do {
+                try NSWorkspace.shared.unmountAndEjectDevice(at: url)
+            } catch {
+                message = "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+            }
+            DispatchQueue.main.async {
+                ejecting = nil
+                ejectErrors[volume.id] = message
+            }
         }
     }
 

@@ -6,6 +6,17 @@ final class ExternalDiskTests {
         ExternalMountTraits(mountPoint: mount, deviceNode: node, isInternal: isInternal, protocolName: proto)
     }
 
+    /// 退出按鈕只對 /Volumes 底下一層的掛載點動作
+    func testOnlyVolumesCanBeEjected() {
+        XCTAssertTrue(ExternalDisk.canEject("/Volumes/Backup"))
+        XCTAssertTrue(ExternalDisk.canEject("/Volumes/My Disk"))
+        XCTAssertTrue(!ExternalDisk.canEject("/"))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/"))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/.."))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/a/b"))
+        XCTAssertTrue(!ExternalDisk.canEject("/System/Volumes/Data"))
+    }
+
     func testExternalDriveIsListed() {
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Backup")))
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SD", proto: "Secure Digital")))

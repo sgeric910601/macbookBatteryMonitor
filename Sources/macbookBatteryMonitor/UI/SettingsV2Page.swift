@@ -13,7 +13,7 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .general: return "一般"
-        case .menuBar: return "選單列"
+        case .menuBar: return "電池顯示"
         case .monitor: return "系統監控"
         case .power: return "省電與睡眠"
         case .charging: return "充電"
@@ -69,7 +69,7 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .general: return "App 圖示、通知、開機啟動、更新與設定備份"
-        case .menuBar: return "選單列的電池圖示與面板裡的項目"
+        case .menuBar: return "選單列的電池圖示，以及電池面板要顯示的項目"
         case .monitor: return "選單列的系統監控與警示"
         case .power: return "更新頻率、省電與睡眠"
         case .charging: return "充電上限與智慧充電"

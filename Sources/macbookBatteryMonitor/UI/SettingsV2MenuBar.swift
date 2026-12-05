@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 新版設定 →「選單列」：每個顯示方式直接畫出選單列上的樣子（和 AppDelegate 一樣用 StatusIconRenderer 組），
+/// 新版設定 →「電池顯示」：每個顯示方式直接畫出選單列上的樣子（和 AppDelegate 一樣用 StatusIconRenderer 組），
 /// 充電圖示的預覽固定顯示，自訂選項收合。
 struct SettingsV2MenuBarPage: View {
     let settings: AppSettings

@@ -1,39 +1,40 @@
-# 推送到 main 或開 PR 時測試並編譯通用版（Apple 晶片與 Intel）。
-# 發布 Release（標題與說明取自 .github/release-notes/<tag>.md，第一行為標題）：
+# 推送到 main 或開 PR 時測試並編譯通用版（Apple 晶片與 Intel），一律用 ad-hoc 簽章：
+# 同一個儲存庫的分支開 PR 時跑的是 PR 裡的程式與這份設定，所以簽章憑證不給編譯用的 job。
+# 發布 Release（標題與說明取自 .github/release-notes/<tag>.md，第一行為標題），只能從 main 發布：
 #   - 推送到 main 時，若 Info.plist 的版本 v<版本> 還沒有 Release、且有對應說明檔，就在該 commit 建立草稿 Release
+#   - 或在 main 上手動執行並填入 tag
+#   - 簽章憑證只放在「release」部署環境（只允許 main 分支），只有 publish job 拿得到
 #   - 草稿使用者與一鍵更新都看不到：發布者在自己的 Mac 上執行 Scripts/sign-release.sh <tag>，驗證附檔、
 #     用只在那台鑰匙圈裡的更新簽章私鑰簽 SHA256SUMS.txt、上傳 SHA256SUMS.sig 後才正式發布
 #   - Info.plist 帶 MBMPrerelease（例如 beta.1）時 tag 是 v<版本>-beta.1，標成預先發行版本：
 #     正式版的一鍵更新與通知不會用到，只有使用者手動檢查更新時才找得到
-#   - 推送 v* tag，或手動執行並填入 tag
 name: 編譯與發布
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
       tag:
-        description: 要發布的版本 tag（例如 v1.2.0），留空則依 Info.plist 的版本
+        description: 要發布的版本 tag（例如 v1.2.0），留空則依 Info.plist 的版本；只能在 main 上執行
         required: false
+
+# 預設只能讀；需要寫入的 job 自己加
+permissions:
+  contents: read
 
 jobs:
   build:
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     name: 編譯
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: 測試
         run: Scripts/test-power.sh
-      # 有設定 Secrets 的簽章憑證就匯入，build.sh 會用它簽（固定的簽章身分，使用者更新後不用重加權限）；沒有就用 ad-hoc
-      - name: 匯入簽章憑證
-        env:
-          MBM_SIGNING_P12: ${{ secrets.MBM_SIGNING_P12 }}
-          MBM_SIGNING_PASSWORD: ${{ secrets.MBM_SIGNING_PASSWORD }}
-        run: Scripts/import-signing-cert.sh
+      # 不匯入簽章憑證，build.sh 用 ad-hoc 簽；固定憑證只在 publish job 用
       - name: 編譯通用版並驗證簽章與架構
         run: |
           ./build.sh
@@ -44,22 +45,29 @@ jobs:
       - name: 打包 DMG
         run: Scripts/make-dmg.sh build/macbookBatteryMonitor.app build/macbookBatteryMonitor.dmg
 
-  release:
+  # 只判斷要不要發布，不碰簽章憑證
+  decide:
     if: ${{ github.event_name != 'pull_request' }}
-    name: 發布
+    name: 判斷是否發布
     runs-on: macos-15
     permissions:
+      # 草稿 Release 只有能寫入的權杖查得到
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      INPUT_TAG: ${{ inputs.tag }}
+    outputs:
+      tag: ${{ steps.decide.outputs.tag }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: 判斷是否發布
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          # 檢查格式時字母與數字的範圍只算 ASCII
+          LC_ALL: C
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            tag="$GITHUB_REF_NAME"
-          elif [[ -n "$INPUT_TAG" ]]; then
+          if [[ -n "$INPUT_TAG" ]]; then
             tag="$INPUT_TAG"
           else
             tag="v$(plutil -extract CFBundleShortVersionString raw -o - Resources/Info.plist)"
@@ -71,17 +79,39 @@ jobs:
               tag=""
             fi
           fi
+          # tag 只能是 v1.2、v1.2.3、v1.2.3-beta.1 這種格式：手動執行填的值會寫進輸出檔，
+          # 夾帶換行就能多塞一行變數給後面的 job，所以先檢查格式（不印出原值）
+          pattern='^v[0-9]+(\.[0-9]+){1,2}(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$'
+          if [[ -n "$tag" && ! "$tag" =~ $pattern ]]; then
+            echo "版本 tag 格式不對（要像 v1.2.3 或 v1.2.3-beta.1），不發布" >&2
+            exit 1
+          fi
           if [[ -n "$tag" ]] && gh release view "$tag" >/dev/null 2>&1; then
             echo "${tag} 已經有 Release（包括還沒簽署的草稿）"
             tag=""
           fi
-          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "要發布的版本：${tag:-無}"
+
+  # 簽章、打包、建立草稿 Release；簽章憑證只在這個 job 的部署環境裡
+  publish:
+    needs: decide
+    if: ${{ needs.decide.outputs.tag != '' && github.ref == 'refs/heads/main' }}
+    name: 發布
+    runs-on: macos-15
+    # 部署環境只允許 main 分支，而且要管理員核准部署；其他分支或 PR 拿不到裡面的簽章憑證
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: 測試
-        if: ${{ env.TAG != '' }}
         run: Scripts/test-power.sh
       - name: 匯入簽章憑證
-        if: ${{ env.TAG != '' }}
         env:
           MBM_SIGNING_P12: ${{ secrets.MBM_SIGNING_P12 }}
           MBM_SIGNING_PASSWORD: ${{ secrets.MBM_SIGNING_PASSWORD }}
@@ -89,7 +119,6 @@ jobs:
           MBM_SIGNING_REQUIRED: 1
         run: Scripts/import-signing-cert.sh
       - name: 編譯並打包
-        if: ${{ env.TAG != '' }}
         # 給人下載、也給 v1.7.2 起的一鍵更新用的 DMG（macOS 14 以上的通用版），檔名固定不帶版本號。
         # v2.0.0 起不再附舊版一鍵更新認得的 zip（v1.7.7 以前每一版都附 battery／status zip）：
         # v1.7.1 會先更新到還有 zip 的 v1.7.7，v1.5.0～v1.6.2 只看最新版，要手動下載 DMG 安裝一次
@@ -98,13 +127,22 @@ jobs:
           Scripts/check-signature.sh build/macbookBatteryMonitor.app
           Scripts/make-dmg.sh build/macbookBatteryMonitor.app macbookBatteryMonitor.dmg
       - name: 編譯並打包舊系統版本（macOS 12 起）
-        if: ${{ env.TAG != '' }}
-        # legacy-macos12 分支的版本號和這次發布相同時，才把它的 DMG 放進同一個 Release
+        # legacy-macos12 分支的版本號和這次發布相同時，才把它的 DMG 放進同一個 Release。
+        # 這一步會在已匯入簽章憑證的機器上執行 legacy-macos12 的腳本，所以那個分支要和 main 有一樣的保護。
+        # 一律用完整名稱 refs/heads/legacy-macos12：只寫分支名稱時，同名的標籤會蓋過分支。
+        # 這一步拿不到 GitHub 權杖（GH_TOKEN 只給需要的步驟）；儲存庫是公開的，抓分支不需要權杖
         run: |
-          if ! git fetch --depth=1 origin legacy-macos12; then
+          # 沒有這個分支（結束碼 2）就不附；其他錯誤（例如網路）要停下來，不能當成沒有分支
+          status=0
+          git ls-remote --exit-code origin refs/heads/legacy-macos12 >/dev/null || status=$?
+          if [[ $status == 2 ]]; then
             echo "沒有 legacy-macos12 分支，這次不附舊系統版本"
             exit 0
+          elif [[ $status != 0 ]]; then
+            echo "查不到 legacy-macos12 分支（git ls-remote 結束碼 ${status}），停止發布" >&2
+            exit 1
           fi
+          git fetch --depth=1 --no-tags origin refs/heads/legacy-macos12
           git worktree add ../legacy FETCH_HEAD
           legacy="v$(plutil -extract CFBundleShortVersionString raw -o - ../legacy/Resources/Info.plist)"
           legacy_prerelease="$(plutil -extract MBMPrerelease raw -o - ../legacy/Resources/Info.plist 2>/dev/null)" || legacy_prerelease=""
@@ -119,7 +157,8 @@ jobs:
           "$GITHUB_WORKSPACE/Scripts/check-signature.sh" build/macbookBatteryMonitor.app
           "$GITHUB_WORKSPACE/Scripts/make-dmg.sh" build/macbookBatteryMonitor.app "$GITHUB_WORKSPACE/macbookBatteryMonitor-macOS12.dmg"
       - name: 建立 Release
-        if: ${{ env.TAG != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # 一鍵更新會用這個校驗檔確認下載的 DMG 沒有損壞
           shopt -s nullglob

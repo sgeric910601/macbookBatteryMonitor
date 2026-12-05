@@ -15,9 +15,10 @@
 
 ## GitHub Actions（`.github/workflows/build.yml`）
 
-- **每次推送與 PR**：跑 `Scripts/test-power.sh`，匯入簽章憑證，編譯通用版，檢查簽章（`codesign --verify --deep --strict`）、簽章身分與兩種架構，打包 DMG
-- **發布**：推送到 `main` 時，如果 `Info.plist` 的版本 `v<版本>` 還沒有 Release（包括草稿），而且有 `.github/release-notes/v<版本>.md`，就測試、打包，在這個 commit 建立**草稿** Release。說明檔第一行是標題，第三行起是內容。所以版本號和說明檔要等確定發布時才一起 commit
-- **發布一定要用固定的憑證**：匯入憑證的步驟帶 `MBM_SIGNING_REQUIRED=1`，沒有設定 Secrets 就停下來；每個打包好的 App 都用 `Scripts/check-signature.sh` 確認是「macbookBatteryMonitor Signing」簽的
+- **每次推送與 PR**：跑 `Scripts/test-power.sh`，編譯通用版（一律 ad-hoc 簽章，不匯入簽章憑證），檢查簽章（`codesign --verify --deep --strict`）與兩種架構，打包 DMG。同一個儲存庫的分支開 PR 時，跑的是 PR 裡的程式與 `build.yml`，所以憑證不能給這個 job
+- **發布**：只能從 `main` 發布，分成兩個 job：`decide` 判斷要不要發布，`publish` 簽章、打包、建立 Release。推送到 `main` 時，如果 `Info.plist` 的版本 `v<版本>` 還沒有 Release（包括草稿），而且有 `.github/release-notes/v<版本>.md`，就測試、打包，在這個 commit 建立**草稿** Release。說明檔第一行是標題，第三行起是內容。所以版本號和說明檔要等確定發布時才一起 commit。也可以在 `main` 上手動執行並填入 tag；tag 格式要像 `v1.2.3` 或 `v1.2.3-beta.1`，不合就停止（手動填的值會寫進 job 的輸出，夾帶換行就能多塞變數）
+- **簽章憑證放在部署環境**：`MBM_SIGNING_P12`、`MBM_SIGNING_PASSWORD` 只放在「release」部署環境，這個環境只允許 `main` 分支，而且要管理員在 GitHub 核准部署，只有 `publish` job 用它（核准前 `publish` 會停著等）。`main`、`legacy-macos12` 有分支保護（要透過 PR 並經過核准，管理員可以略過），標籤只有管理員能建立、修改、刪除。`publish` 會在已匯入憑證的機器上執行 `legacy-macos12` 的腳本，所以那個分支的程式等同被託付簽章憑證，保護要和 `main` 一樣；抓分支時一律用完整名稱 `refs/heads/legacy-macos12`，免得同名的標籤蓋過分支。外掛用提交編號固定版本，Dependabot 每週檢查更新；它開的 PR 改的外掛會在 `publish` 執行，要看過再合併
+- **發布一定要用固定的憑證**：匯入憑證的步驟帶 `MBM_SIGNING_REQUIRED=1`，「release」部署環境沒有設定憑證就停下來；每個打包好的 App 都用 `Scripts/check-signature.sh` 確認是「macbookBatteryMonitor Signing」簽的
 - **簽署並正式發布**：草稿使用者與一鍵更新都看不到。發布者在自己的 Mac 上執行 `Scripts/sign-release.sh v<版本>` 才正式發布（見下面的「更新簽章」）
 - `Info.plist` 帶 `MBMPrerelease`（例如 `beta.1`）時，tag 是 `v<版本>-beta.1`，標成預先發行版本，不會變成「最新版本」
 - `legacy-macos12` 的版本號（含 Beta 序號）和這次發布相同時，才一起打包舊系統版本。所以要先推 `legacy-macos12`，再推 `main`
@@ -56,7 +57,7 @@
 
 ### 為什麼
 
-憑證的私鑰在 GitHub Secrets 裡，Release 也是 GitHub Actions 打包的。只靠校驗檔與憑證的話，GitHub 帳號被盜的人可以上傳自己的 DMG 與校驗檔，甚至用 Actions 做出憑證簽的版本。所以另外加一把只在發布者 Mac 上的 Ed25519 金鑰：一鍵更新只接受這把金鑰簽過的 `SHA256SUMS.txt`。
+憑證的私鑰在 GitHub 的部署環境密鑰裡，Release 也是 GitHub Actions 打包的。只靠校驗檔與憑證的話，GitHub 帳號被盜的人可以上傳自己的 DMG 與校驗檔，甚至用 Actions 做出憑證簽的版本。所以另外加一把只在發布者 Mac 上的 Ed25519 金鑰：一鍵更新只接受這把金鑰簽過的 `SHA256SUMS.txt`。
 
 ### 格式
 
@@ -104,7 +105,7 @@ identifier "com.kuan.batterymonitor" and certificate leaf = H"8a0f04d547969a353a
 
 - `Scripts/make-signing-cert.sh` 建立一次憑證：用系統內建的 LibreSSL 產生 RSA 2048、20 年有效、只能用於程式碼簽署的憑證，匯入登入鑰匙圈（私鑰只開放給 `codesign`），設定「信任用於程式碼簽署」。含私鑰的 `signing.p12`、隨機密碼與 base64 檔備份在專案外的資料夾（預設 `~/Documents/macbookBatteryMonitor-簽章`），絕對不能放進 Git
 - `build.sh` 在鑰匙圈裡找得到被信任的這張憑證時用它簽（App 與管理員服務程式都是），找不到就用 ad-hoc，最後一行印出用了哪一種。`codesign` 只用被信任的憑證；憑證存在但沒被信任時，`security find-identity -v` 找不到它，`build.sh` 會改用 ad-hoc
-- GitHub Actions 用 `Scripts/import-signing-cert.sh` 從 Secrets（`MBM_SIGNING_P12`、`MBM_SIGNING_PASSWORD`）把憑證匯入一個暫時的鑰匙圈，並在這台打包機器上信任它。沒有設定 Secrets 時（例如別人的 fork 開的 PR）什麼都不做，改用 ad-hoc
+- GitHub Actions 的 `publish` job 用 `Scripts/import-signing-cert.sh` 從「release」部署環境的密鑰（`MBM_SIGNING_P12`、`MBM_SIGNING_PASSWORD`）把憑證匯入一個暫時的鑰匙圈，並在這台打包機器上信任它。編譯用的 job（PR 與推送 `main`）不匯入憑證，一律 ad-hoc
 
 ### 在使用者的 Mac 上
 

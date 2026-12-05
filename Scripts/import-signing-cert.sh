@@ -1,7 +1,8 @@
 #!/bin/bash
-# GitHub Actions 用：把 Secrets 裡的簽章憑證（Scripts/make-signing-cert.sh 建立的 signing.p12）匯入一個暫時的鑰匙圈並信任，
-# build.sh 就會用它簽。每個版本的簽章身分相同，使用者一鍵更新後「輔助使用」與藍牙權限都會保留。
-# 沒有設定 MBM_SIGNING_P12 時什麼都不做（例如別人的 fork 開的 PR），build.sh 改用 ad-hoc 簽章；發布時則停下來
+# GitHub Actions 的 publish job 用：把「release」部署環境裡的簽章憑證（Scripts/make-signing-cert.sh 建立的 signing.p12）
+# 匯入一個暫時的鑰匙圈並信任，build.sh 就會用它簽。每個版本的簽章身分相同，使用者一鍵更新後「輔助使用」與藍牙權限都會保留。
+# 沒有設定 MBM_SIGNING_P12 時什麼都不做，build.sh 改用 ad-hoc 簽章；發布時（MBM_SIGNING_REQUIRED=1）則停下來。
+# 編譯用的 job（PR、推送 main）不呼叫這支腳本，一律 ad-hoc
 set -euo pipefail
 
 if [[ -z "${MBM_SIGNING_P12:-}" ]]; then

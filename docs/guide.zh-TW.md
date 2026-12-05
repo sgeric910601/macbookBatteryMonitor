@@ -709,7 +709,7 @@ $APP --selftest-location [relaunch | <App 路徑>] # 印出 App 是不是從 DMG
 
 發布流程：
 1. 改 `Resources/Info.plist` 的版本號、寫 `.github/release-notes/v<版本>.md`；`legacy-macos12` 合併 main、版本號相同。先推 `legacy-macos12` 再推 main
-2. GitHub Actions 測試、打包，建立**草稿** Release（使用者與一鍵更新都看不到）；沒有簽章憑證就停下來
+2. GitHub Actions 測試、打包，建立**草稿** Release（使用者與一鍵更新都看不到）；沒有簽章憑證就停下來。簽章憑證只放在只允許 main 分支的「release」部署環境，所以只能從 main 發布（推送 main，或在 main 上手動執行並填入 tag）。發布前要到 GitHub Actions 的執行頁面核准部署（Review deployments），publish job 才會簽章、打包
 3. 在發布者的 Mac 上執行 `Scripts/sign-release.sh v<版本>`：下載草稿的附檔、核對校驗碼、確認每個 App 的版本與簽章憑證，用鑰匙圈裡的更新簽章私鑰簽 `SHA256SUMS.txt`、上傳 `SHA256SUMS.sig`，再正式發布
 
 更新簽章的金鑰用 `Scripts/make-update-key.sh` 建立一次（私鑰存在登入鑰匙圈，另做一份加密備份），公鑰寫在 `Model/Update.swift` 的 `updatePublicKeys`。

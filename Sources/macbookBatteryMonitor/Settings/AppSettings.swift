@@ -730,8 +730,8 @@ final class AppSettings {
             let stored = defaults.object(forKey: feature.installedKey) as? Bool
             let isInstalled = feature.isInstalled(stored: stored, switchedOn: switchedOn[feature] ?? false)
             if isInstalled { installed.insert(feature) }
-            // 第一次推算完就存起來：之後關掉功能自己的開關（例如視窗切換）再重開 App，頁面不會因為重新推算而消失
-            if stored == nil { defaults.set(isInstalled, forKey: feature.installedKey) }
+            // 推算結果和存的不同就存起來（第一次推算、視窗切換只加入沒打開的轉換），之後不會再變
+            if stored != isInstalled { defaults.set(isInstalled, forKey: feature.installedKey) }
         }
         installedFeatures = installed
         let groups = ExtensionFeature.enabledGroups(stored: defaults.stringArray(forKey: Keys.enabledFeatureGroups), installed: installed)

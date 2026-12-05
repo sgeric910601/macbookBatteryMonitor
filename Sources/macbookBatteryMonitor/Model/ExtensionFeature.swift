@@ -152,7 +152,11 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
 
     /// 沒存過加入狀態（從還沒有擴充功能的舊版更新）時：捲動方向、登入項目（舊版本來就看得到），以及開關已經打開過的功能（switchedOn）視為已加入，
     /// 更新不會讓它消失；沒用過的新功能不會自己出現，要到「功能管理」加入
-    func isInstalled(stored: Bool?, switchedOn: Bool) -> Bool { stored ?? (self == .scrollDirection || self == .startupItems || switchedOn) }
+    func isInstalled(stored: Bool?, switchedOn: Bool) -> Bool {
+        // 視窗切換的卡片是「加入且打開」才算開；舊版只加入沒打開的人算沒加入，功能管理和卡片才一致
+        if self == .windowSwitcher, !switchedOn { return false }
+        return stored ?? (self == .scrollDirection || self == .startupItems || switchedOn)
+    }
 
     /// 會建立會擋輸入的攔截（EventTapAccess.createTap）的功能：權限異常停用中，只有加入了這些才需要定時試建、顯示暫停警告
     static let blockingTap: [ExtensionFeature] = [.windowSwitcher, .scrollDirection, .inputMethod, .quitGuard, .finderKeys,

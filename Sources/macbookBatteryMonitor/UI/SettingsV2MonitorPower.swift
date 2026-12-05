@@ -60,11 +60,6 @@ struct SettingsV2MonitorPage: View {
                     SwitchRow("所有監控合併成一個圖示", isOn: binding(\.menuBarCombined))
                         .disabled(!settings.systemMonitors)
                     V2Note("選單列只留一個圖示，點一下在下方展開所有圖示；選單列太擠時用。")
-                    SwitchRow("在網路面板顯示測速", isOn: Binding(get: { settings.isInstalled(.speedTest) }, set: { settings.setInstalled(.speedTest, $0) }))
-                        .disabled(!settings.systemMonitors || !settings.monitorNetwork)
-                    V2Note(settings.monitorNetwork
-                           ? "測一次約 20～30 秒、會用掉數百 MB 流量，預設關閉以免誤按。"
-                           : "網路模組開著時才能使用。")
                     // Intel 直接由 SMC 讀 CPU 功耗，不需要管理員取樣
                     if !ChipInfo.isIntel {
                         Divider()

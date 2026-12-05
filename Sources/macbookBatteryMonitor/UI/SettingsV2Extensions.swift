@@ -221,10 +221,13 @@ struct SettingsV2QuickMenuPage: View {
         V2FeatureCard(feature: .quickMenu, subtitle: "選單列多一個貓咪圖示，點開快速操作", listens: "不需要權限", settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2Note("面板上一直有「防止休眠」。下面的項目各自開了才會出現在面板上。")
-                SwitchRow("音訊切換（輸出裝置、麥克風靜音）", isOn: installed(.audioSwitch))
                 SwitchRow("剪貼簿歷史", isOn: installed(.clipboardHistory))
-                V2Note("鍵盤清潔在「鍵盤」頁開啟，開了也會出現在面板上。")
+                V2Note("音訊切換、鍵盤清潔各有自己的開關，開了也會出現在面板上。")
             }
+        }
+        // 音訊切換的按鈕也在電池面板底部，跟快捷選單無關，所以不放在快捷選單卡片裡
+        V2FeatureCard(feature: .audioSwitch, subtitle: "切換輸出裝置、麥克風靜音", listens: "不需要權限", settings: settings) {
+            V2Note("電池面板底部多一個喇叭按鈕；快捷選單開著時，面板上也有。")
         }
     }
 }

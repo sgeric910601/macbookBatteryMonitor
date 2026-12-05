@@ -144,7 +144,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 |---|---|---|
 | 基本 (Basic) | 一般 (General) | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
 | | 選單列 (Menu bar) | Menu bar style, charging icon customization, power flow items, details fields |
-| | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, network speed test, admin CPU sampling |
+| | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
 | | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
 | | 充電夥伴 (Charging companion) | Appearance, my photo, the desktop pet's position, size and moving eyes |
@@ -228,7 +228,7 @@ On a MacBook, turn on "在桌面顯示" (show on desktop) in Settings → Chargi
 
 Battery, charging, system monitors, the charging companion and peripherals are basic features and always there. Everything else is an extension feature that appears only after you turn it on in Settings → 功能管理 (feature management), and can be turned off again:
 
-- **Off means not running**: no keys or mouse are intercepted, no windows are observed and its settings are hidden; turning it off is not uninstalling, it only stops it, and its settings are still there when you turn it on again
+- **Off means not running**: no keys or mouse are intercepted, no windows are observed and its card in Settings is collapsed to the title switch; turning it off is not uninstalling, it only stops it, and its settings are still there when you turn it on again
 - **Nothing is on after a fresh install**: most extensions need Accessibility, and a permission prompt right after installing would be confusing; the audio switcher, cat quick menu, ports, clipboard history and network speed test need no permission, and login item management needs Automation
 - **Updating from an older version**: scroll direction and login items, which older versions had, and any feature whose own switch was already on (for example the window switcher, the Chinese input method options or the speed test) stay on
 - **Not extension features, always there**: the keep-awake button in the panel, the connection status (VPN, Low Data Mode) in the network panel, the connected-devices list on the peripherals page, and the permissions page and settings backup in Settings. None needs a permission, and each reads only while its panel or page is open
@@ -429,7 +429,7 @@ The "中文輸入法" (Chinese input) card under Settings → 鍵盤 (Keyboard) 
 
 ## Login items
 
-Settings → 權限與登入項目 (Permissions & login items) (turn on 「登入項目管理」 (login item management) in feature management first; it stays on when updating from an older version) lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
+「登入時自動執行的項目」 (items that run at login) in Settings → 權限與登入項目 (Permissions & login items) (turn on 「登入項目管理」 (login item management) in feature management first; it stays on when updating from an older version; the section is collapsed by default and reads the list only when expanded) lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
 
 - **Sources**: the "open at login" items, `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons`. Every row has an icon, and items whose program no longer exists say so
 - **What you can do**: add or remove "open at login" apps; disable or enable your own (user-level) agents. Disabling takes effect at the next login and also stops the copy that is running now. Every action asks first. This app's own login item and agent are listed only and can't be disabled or removed here

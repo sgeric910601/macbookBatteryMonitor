@@ -58,6 +58,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     /// section：要打開的分類；nil 時維持上次的分類
     func show(_ section: SettingsSection? = nil) {
+        // 指名要看登入項目時直接展開那個區塊
+        if section == .startup { v2State.expanded.insert(SettingsV2State.startupItemsID) }
         show(page: section.map(SettingsV2Page.init))
     }
 

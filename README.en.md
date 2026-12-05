@@ -658,7 +658,7 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 The interface follows the macOS system language: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
 - macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
 - On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
-- The Settings window and a few menus, prompts and feature names are still Chinese only; they will be translated in a later version
+- The Settings window and a few menus, prompts, labels and feature names are still Chinese only; they will be translated in a later version
 - To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications
 
 ## Build from source
@@ -685,6 +685,7 @@ Scripts/test-power.sh    # all self-tests: conversions, power source states, plu
                          # external disks, temperatures, service protocol, peripherals, one-click update (betas and DMGs), charge limit slider,
                          # smart charging, charge history and daily recap, desktop pet (runs with the Command Line Tools)
 python3 Scripts/check-localization.py # interface text: Chinese in the UI must be translatable and have an English translation
+Scripts/check-localization-compiled.sh # on a Mac: compare every string the compiler marks for translation with the English table, format specifiers included
 Scripts/test-localization.sh # on a Mac, after build.sh: the language the app picks for each system language, plus English and Chinese snapshots
 ```
 

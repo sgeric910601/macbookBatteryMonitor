@@ -4,8 +4,8 @@
 用法：
   python3 Scripts/check-localization.py              # 檢查原始碼與翻譯表
   python3 Scripts/check-localization.py --missing    # 列出還沒翻的字串，方便補翻譯表
-  python3 Scripts/check-localization.py --check-log <檔案>
-      # 讀 App 以 -NSShowNonLocalizedStrings YES 執行時的記錄，查不到翻譯的中文鍵就失敗
+  python3 Scripts/check-localization.py --check-compiled <資料夾>
+      # 比對編譯器（swiftc -emit-localized-strings）列出的字串，由 Scripts/check-localization-compiled.sh 在 Mac 上執行
 
 規則（詳見 docs/localization.md）：
   - 介面上的中文字面值要放在會翻譯的位置（Text(、Button(、String(localized: …），
@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import plistlib
 import re
@@ -409,18 +410,23 @@ def scan_all() -> tuple[list[Literal], dict[str, list[str]]]:
     return literals, lines
 
 
-def is_ignored(lit: Literal, lines: dict[str, list[str]]) -> bool:
-    if lit.path.startswith(IGNORED_FILES) or lit.path in IGNORED_FILES:
+def line_ignored(path: str, line: int, lines: dict[str, list[str]]) -> bool:
+    """整個檔不翻，或那一行（或正上方的註解行）有 l10n-ignore 標記"""
+    if path.startswith(IGNORED_FILES) or path in IGNORED_FILES:
         return True
+    file_lines = lines.get(path, [])
+    here = file_lines[line - 1] if 0 < line <= len(file_lines) else ""
+    above = file_lines[line - 2].strip() if 1 < line <= len(file_lines) + 1 else ""
+    return IGNORE_MARK in here or (above.startswith("//") and IGNORE_MARK in above)
+
+
+def is_ignored(lit: Literal, lines: dict[str, list[str]]) -> bool:
     if any(s.kind == "(" and IGNORED_CALLS.search(s.callee) for s in lit.scopes):
         return True
     file_calls = IGNORED_FILE_CALLS.get(os.path.basename(lit.path), set())
     if any(s.kind == "(" and callee_name(s.callee).lstrip(".") in file_calls for s in lit.scopes):
         return True
-    file_lines = lines[lit.path]
-    here = file_lines[lit.line - 1]
-    above = file_lines[lit.line - 2].strip() if lit.line > 1 else ""
-    return IGNORE_MARK in here or (above.startswith("//") and IGNORE_MARK in above)
+    return line_ignored(lit.path, lit.line, lines)
 
 
 def argument_tokens(scope: Scope, index: int) -> tuple[int, str | None, list]:
@@ -551,34 +557,109 @@ def check_unused(table: Table, literals: list[Literal]) -> list[str]:
     return errors
 
 
-# ---------- App 執行記錄 ----------
+# ---------- 編譯器列出的字串（Scripts/check-localization-compiled.sh） ----------
 
-LOG_MISSING = re.compile(r'string "(.*)" not found in strings table "Localizable"')
-# LocalizationSelfTest 故意查的兩個不存在的鍵：一般字串與 SwiftUI 的 Text 都要出現在記錄裡
-LOG_CANARIES = ("l10n-canary-foundation", "l10n-canary-swiftui")
+# 這個字串一定要出現在編譯器輸出裡，否則代表沒有加 -emit-localized-strings，檢查等於沒做
+COMPILED_PROBE = ("Sources/macbookBatteryMonitor/LocalizationSelfTest.swift", "計算中…")
 
 
-def check_log(path: str, literals: list[Literal], lines, pending: set[str]) -> list[str]:
-    with open(path, encoding="utf-8", errors="replace") as f:
-        text = f.read()
-    missing = {m.group(1) for m in LOG_MISSING.finditer(text)}
-    absent = [c for c in LOG_CANARIES if c not in missing]
-    if absent:
-        return [f"{path}: 記錄裡沒有 {'、'.join(absent)}，-NSShowNonLocalizedStrings 的記錄沒收到，這項檢查無效"]
-    owners: dict[str, set[bool]] = {}
+@dataclass(frozen=True)
+class CompiledKey:
+    path: str            # 相對於專案根目錄
+    line: int
+    key: str             # 執行時查表用的鍵；格式符號由編譯器依插值的型別產生（%@、%lld、%.1f…）
+
+
+def load_compiled(directory: str) -> tuple[list[CompiledKey], set[str], list[str]]:
+    """讀 swiftc -emit-localized-strings 寫出的 .stringsdata（每個原始檔一份 JSON）"""
+    keys: list[CompiledKey] = []
+    covered: set[str] = set()
+    errors: list[str] = []
+    root = os.path.realpath(ROOT)
+    for dirpath, _, files in os.walk(directory):
+        for name in sorted(files):
+            if not name.endswith(".stringsdata"):
+                continue
+            path = os.path.join(dirpath, name)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+            except (OSError, ValueError) as e:
+                errors.append(f"{path}: 讀不進來：{e}")
+                continue
+            if not isinstance(data, dict) or data.get("version") != 1:
+                errors.append(f"{path}: 不認得的格式（version 不是 1），要更新這個檢查")
+                continue
+            source = os.path.realpath(str(data.get("source", "")))
+            if not source.startswith(root + os.sep) or not os.path.exists(source):
+                continue  # 別的專案，或已刪除的檔案留下的舊結果
+            rel = os.path.relpath(source, root)
+            try:
+                entries = (data.get("tables") or {}).get("Localizable") or []
+                found = [CompiledKey(rel, int(e["location"]["startingLine"]), str(e["key"])) for e in entries]
+            except (AttributeError, KeyError, TypeError, ValueError):
+                errors.append(f"{path}: 看不懂的內容，要更新這個檢查")
+                continue
+            covered.add(rel)
+            keys += found
+    return keys, covered, errors
+
+
+def literal_lines(lit: Literal, lines: dict[str, list[str]]) -> range:
+    """字面值在原始碼裡佔的行：單行字面值就是那一行；三個引號的多行字面值從開頭的 \"\"\" 到結尾"""
+    file_lines = lines.get(lit.path, [])
+    here = file_lines[lit.line - 1] if 0 < lit.line <= len(file_lines) else ""
+    if '"""' not in here:
+        return range(lit.line, lit.line + 1)
+    return range(lit.line, lit.line + lit.text.count("\n") + 3)
+
+
+def key_matches(lit: Literal, key: str) -> bool:
+    """執行時的鍵是不是這個字面值產生的：有插值的比對格式符號換成佔位的形式，沒有插值的就是原文"""
+    return compare_form(key) == lit.text if lit.has_interp else key == lit.text
+
+
+def check_compiled(directory: str, table: Table, literals: list[Literal], lines, pending: set[str]) -> list[str]:
+    keys, covered, errors = load_compiled(directory)
+    if not any((k.path, k.key) == COMPILED_PROBE for k in keys):
+        probe = (f"{directory}: 編譯器輸出裡沒有 {COMPILED_PROBE[0]} 的「{COMPILED_PROBE[1]}」，"
+                 "這項檢查無效（編譯時要加 -emit-localized-strings）")
+        return errors + [probe]
+    table_keys = set(table.entries) | table.plural_keys
+    compiled_at: dict[tuple[str, int], list[str]] = {}
+    for k in keys:
+        compiled_at.setdefault((k.path, k.line), []).append(k.key)
+    literals_at: dict[tuple[str, int], list[Literal]] = {}
     for lit in literals:
-        if CJK.search(lit.text) and not is_ignored(lit, lines):
-            owners.setdefault(lit.text, set()).add(lit.path in pending)
-            if lit.has_interp:
-                owners.setdefault(PLACEHOLDER + lit.text, set()).add(lit.path in pending)
-    errors = []
-    for key in sorted(missing):
-        if not CJK.search(key):
+        literals_at.setdefault((lit.path, lit.line), []).append(lit)
+
+    # 1. 編譯器產生的中文鍵要一字不差地在英文表裡（格式符號的型別也要對，例如 %lld 不能寫成 %@）
+    for k in keys:
+        if not CJK.search(k.key) or k.key in table_keys or line_ignored(k.path, k.line, lines):
             continue
-        # 執行時的鍵：有插值的是格式字串，沒有插值的是原文
-        found = owners.get(key, set()) | owners.get(PLACEHOLDER + compare_form(key), set())
-        if False in found:
-            errors.append(f"執行時查不到翻譯（多半是格式符號不同，例如 %@ 和 %lld）：{key!r}")
+        owner = next((lit for lit in literals_at.get((k.path, k.line), []) if key_matches(lit, k.key)), None)
+        if owner is not None and is_ignored(owner, lines):
+            continue
+        if k.path in pending and not (owner is not None and is_explicit(owner)):
+            continue
+        errors.append(f"{k.path}:{k.line}: 翻譯表缺少編譯器產生的鍵（格式符號要一模一樣）：{k.key!r}")
+
+    # 2. 這個腳本認為會翻譯的中文字面值，編譯器也要真的列為要翻譯：
+    #    同名的元件另有收 String 的版本時，可能被選到那個版本，英文介面就會顯示中文
+    missing_files: set[str] = set()
+    for lit in literals:
+        if not CJK.search(lit.text) or is_ignored(lit, lines) or not is_localized(lit):
+            continue
+        if (lit.path in pending and not is_explicit(lit)) or label_of(lit) == "defaultValue":
+            continue
+        if lit.path not in covered:
+            if lit.path not in missing_files:
+                missing_files.add(lit.path)
+                errors.append(f"{lit.path}: 編譯器輸出裡沒有這個檔（檔名和別的檔重複時會互相蓋掉）")
+            continue
+        if not any(key_matches(lit, key) for no in literal_lines(lit, lines) for key in compiled_at.get((lit.path, no), [])):
+            errors.append(f"{lit.path}:{lit.line}: 編譯器沒有把這段文字列為要翻譯"
+                          f"（多半是選到收 String 的版本），英文介面會顯示中文：\"{show(lit.text)}\"")
     return errors
 
 
@@ -598,7 +679,8 @@ def print_missing(table: Table, literals: list[Literal], lines, pending: set[str
 def main() -> int:
     parser = argparse.ArgumentParser(description="檢查介面文字的翻譯")
     parser.add_argument("--missing", action="store_true", help="列出還沒翻的字串")
-    parser.add_argument("--check-log", metavar="FILE", help="檢查 App 執行記錄裡查不到的翻譯")
+    parser.add_argument("--check-compiled", metavar="DIR",
+                        help="比對編譯器列出的字串（.stringsdata），見 Scripts/check-localization-compiled.sh")
     args = parser.parse_args()
     table = load_table()
     literals, lines = scan_all()
@@ -606,8 +688,8 @@ def main() -> int:
     if args.missing:
         print_missing(table, literals, lines, pending)
         return 0
-    if args.check_log:
-        errors = check_log(args.check_log, literals, lines, pending)
+    if args.check_compiled:
+        errors = check_compiled(args.check_compiled, table, literals, lines, pending)
     else:
         errors = table.errors + check_sources(table, literals, lines, pending) + check_unused(table, literals)
     for e in errors:

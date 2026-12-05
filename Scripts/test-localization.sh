@@ -2,9 +2,9 @@
 # 在 Mac 上檢查打包好的 App 的介面語言（CI 在 build.sh 之後執行）：
 #   Scripts/test-localization.sh [App 路徑] [輸出資料夾]
 #   1. 用各種系統語言（-AppleLanguages）執行 --selftest-l10n：其他語言要拿到英文、中文系統一律繁中
-#   2. 用英文畫面板截圖（--snapshot）並開 -NSShowNonLocalizedStrings，查不到翻譯的中文字串交給
-#      check-localization.py 檢查（抓格式符號對不上，例如程式產生 %lld、翻譯表寫 %@）
-#   3. 再用繁中畫一次截圖，兩組截圖留在輸出資料夾給人看版面
+#   2. 用英文、繁中各畫一組面板截圖（--snapshot），留在輸出資料夾給人看版面與有沒有漏翻
+# 字串有沒有翻譯、格式符號對不對，由 Scripts/check-localization-compiled.sh 在編譯時檢查
+# （系統的 -NSShowNonLocalizedStrings 記錄會把鍵遮成 <private>，看不出是哪個字串）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -27,7 +27,7 @@ expect() {  # expect <語言設定> <名稱> <實際值> <預期值…>
     for wanted in "$@"; do
         [[ "$actual" == "$wanted" ]] && return 0
     done
-    fail "($langs) $name 是「$actual」，預期「$*」"
+    fail "(${langs}) ${name} 是「${actual}」，預期「$*」"
 }
 
 check_language() {  # check_language <語言設定> en|zh
@@ -85,20 +85,7 @@ run_limited() {  # run_limited <秒數> <記錄檔> <指令…>
     wait "$pid" || fail "$* 結束碼不是 0"
 }
 
-# 查不到翻譯的記錄：CFLOG_FORCE_STDERR 讓系統的記錄也寫到標準錯誤
-LOG="$OUT/missing-en.log"
-: > "$LOG"
-started="$(date '+%Y-%m-%d %H:%M:%S')"
-export CFLOG_FORCE_STDERR=YES
-run_limited 60 "$LOG" "$BIN" --selftest-l10n -AppleLanguages "(en)" -NSShowNonLocalizedStrings YES
-run_limited "$SNAPSHOT_TIMEOUT" "$LOG" "$BIN" --snapshot "$OUT/snapshots-en" -AppleLanguages "(en)" -NSShowNonLocalizedStrings YES
-if ! grep -q "l10n-canary-swiftui" "$LOG"; then
-    # 標準錯誤沒收到時，改從系統記錄撈這段時間的訊息
-    log show --start "$started" --style compact --predicate 'process == "macbookBatteryMonitor"' >> "$LOG" 2>/dev/null || true
-fi
-unset CFLOG_FORCE_STDERR
-python3 Scripts/check-localization.py --check-log "$LOG" || fail "英文截圖有查不到的翻譯（記錄：$LOG）"
-
+run_limited "$SNAPSHOT_TIMEOUT" "$OUT/snapshot-en.log" "$BIN" --snapshot "$OUT/snapshots-en" -AppleLanguages "(en)"
 run_limited "$SNAPSHOT_TIMEOUT" "$OUT/snapshot-zh.log" "$BIN" --snapshot "$OUT/snapshots-zh-Hant" -AppleLanguages "(zh-Hant)"
 
 if (( failures > 0 )); then

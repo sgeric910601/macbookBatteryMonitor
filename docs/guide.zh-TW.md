@@ -659,7 +659,7 @@ M1 MacBook Air 實測 CPU 使用率：
 介面跟著 macOS 的系統語言：中文系統（繁體、簡體、香港、台灣、粵語）一律顯示繁體中文，其他語言一律顯示英文。補充：
 - macOS 用語言清單裡第一個 App 支援的語言，所以「日文、繁體中文」的清單會得到繁體中文
 - 簡體中文系統的介面是繁體中文，但日期與時間由 macOS 依簡體格式顯示
-- 設定視窗與少數選單、提示框、功能名稱目前還只有中文，之後的版本再翻譯
+- 設定視窗與少數選單、提示框、標籤、功能名稱目前還只有中文，之後的版本再翻譯
 - 想試別的語言又不想改整台 Mac：到「系統設定 → 一般 → 語言與地區 → 應用程式」只改這個 App
 
 ## 從原始碼編譯
@@ -686,6 +686,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer ./build.sh
 Scripts/test-power.sh    # 所有自我測試：換算、供電狀態、接電穩定顯示、取樣生命週期、動畫、系統監控、外接磁碟、溫度、
                          # 服務協定、周邊設備、一鍵更新（含 Beta 與 DMG）、充電上限滑桿、智慧充電、電量歷史與今日回顧、桌面寵物（Command Line Tools 可執行）
 python3 Scripts/check-localization.py # 介面文字：畫面上的中文要放在會翻譯的位置，而且要有英文翻譯
+Scripts/check-localization-compiled.sh # 在 Mac 上：用編譯器列出的字串逐字比對英文翻譯（格式符號也要一樣）
 Scripts/test-localization.sh # 在 Mac 上、build.sh 之後：各種系統語言下 App 選到的語言，以及英文與中文的截圖
 ```
 

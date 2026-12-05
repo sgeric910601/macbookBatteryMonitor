@@ -37,6 +37,9 @@ jobs:
       # 介面上的中文要放在會翻譯的位置、英文翻譯表要有對應（規則見 docs/localization.md）
       - name: 介面文字檢查
         run: python3 Scripts/check-localization.py
+      # 用編譯器列出所有會被翻譯的字串，比對英文翻譯表（格式符號的型別、多載選到不翻譯的版本）
+      - name: 介面文字檢查（編譯器）
+        run: Scripts/check-localization-compiled.sh
       # 不匯入簽章憑證，build.sh 用 ad-hoc 簽；固定憑證只在 publish job 用
       - name: 編譯通用版並驗證簽章與架構
         run: |

@@ -1,9 +1,8 @@
-import SwiftUI
+import Foundation
 
 /// `macbookBatteryMonitor --selftest-l10n`：印出 App 依系統語言選到的介面語言與幾個代表字串，
 /// 每行一個「l10n-名稱=值」，由 Scripts/test-localization.sh 用各種 -AppleLanguages 執行並比對。
-/// 另外故意查兩個不存在的鍵（一般字串與 SwiftUI 的 Text 各一），
-/// 加上 -NSShowNonLocalizedStrings YES 時用來確認「查不到翻譯」的記錄真的收得到
+/// 「計算中…」也是 Scripts/check-localization-compiled.sh 確認編譯器有列出字串的探針，不要拿掉
 @MainActor
 enum LocalizationSelfTest {
     static func run() {
@@ -26,7 +25,5 @@ enum LocalizationSelfTest {
         for (name, value) in lines {
             print("l10n-\(name)=\(value)")
         }
-        _ = String(localized: "l10n-canary-foundation")
-        _ = ImageRenderer(content: Text(LocalizedStringKey("l10n-canary-swiftui")).padding()).nsImage
     }
 }

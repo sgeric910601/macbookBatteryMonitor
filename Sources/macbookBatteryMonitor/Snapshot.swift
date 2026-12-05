@@ -113,9 +113,14 @@ enum SnapshotCommand {
         let ui = PanelState()
         ui.isVisible = true
         store.loadDesktopPreview()
-        for (name, tab, level) in [("details", BottomTab.details, PowerFlowLevel.overview), ("history", .history, .chip)] {
+        let pages: [(String, BottomTab, PowerFlowLevel, RecapRange)] = [
+            ("details", .details, .overview, .today), ("history", .history, .chip, .today),
+            ("recap-today", .today, .overview, .today), ("recap-week", .today, .overview, .week),
+        ]
+        for (name, tab, level, range) in pages {
             ui.tab = tab
             ui.powerFlowLevel = level
+            ui.recapRange = range
             let view = RootView(store: store, settings: .shared, ui: ui)
                 .background(Color(nsColor: .windowBackgroundColor))
                 .environment(\.colorScheme, .dark)

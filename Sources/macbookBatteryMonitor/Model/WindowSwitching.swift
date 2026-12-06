@@ -52,7 +52,7 @@ struct SwitcherWindow: Equatable, Identifiable {
     }
 }
 
-/// 視窗最近用過的順序（MRU）。只有「使用者真的去了那個視窗」才會移動順序：App 切換、點擊、App 回報焦點視窗。
+/// 視窗最近用過的順序（MRU）。只有「使用者真的去了那個視窗」才會移動順序：在切換器選它、App 切換、點擊、App 回報焦點視窗。
 /// 視窗被關掉就移除；還沒看過的視窗排在後面，照畫面前後順序
 struct WindowRecency: Equatable {
     private(set) var order: [UInt32] = []
@@ -64,6 +64,12 @@ struct WindowRecency: Equatable {
 
     mutating func remove(_ id: UInt32) {
         order.removeAll { $0 == id }
+    }
+
+    /// 把列出來的順序整份記住：之後只有被選到（或真的切過去）的視窗移到最前面，其他視窗維持原本的前後順序。
+    /// 不記住的話，沒有記錄的視窗每次都照畫面前後重新排，選了一個視窗後其他視窗的位置也跟著變
+    mutating func adopt(_ ids: [UInt32]) {
+        order = ids
     }
 
     /// 只保留還存在的視窗，避免記錄無限增長

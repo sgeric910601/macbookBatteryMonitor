@@ -59,7 +59,8 @@ cat <<EOF
 
 備份資料夾：${dir}（signing.p12 與 p12-password.txt 請妥善保存，不要放進 Git）
 
-要讓 GitHub 自動發布的版本也用這張憑證簽，請在終端機執行（只需要一次）：
-  gh secret set MBM_SIGNING_P12 < "$dir/signing.p12.base64"
-  gh secret set MBM_SIGNING_PASSWORD < "$dir/p12-password.txt"
+要讓 GitHub 自動發布的版本也用這張憑證簽，先在儲存庫建立只允許 main 分支的「release」部署環境，
+再在終端機執行（只需要一次；憑證只放進這個環境，不要設成整個儲存庫的 Secrets）：
+  gh secret set --env release MBM_SIGNING_P12 < "$dir/signing.p12.base64"
+  gh secret set --env release MBM_SIGNING_PASSWORD < "$dir/p12-password.txt"
 EOF

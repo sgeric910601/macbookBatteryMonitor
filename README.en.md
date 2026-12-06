@@ -5,7 +5,7 @@
 A macOS menu bar app for battery and system information. On a MacBook the menu bar shows the charge level. Click it to see:
 - time remaining, battery health and power flow (expandable down to individual components);
 - a charge limit slider and smart charging;
-- history charts, a daily recap and the apps using the most energy;
+- history charts, a recap of today, yesterday or the last 7 days, and the apps using the most energy;
 - the battery levels of Bluetooth keyboards, mice and headphones.
 
 Desktop Macs (Mac mini, iMac, Mac Studio, Mac Pro) show whole-system power instead. System monitors for CPU/GPU, memory, disks and network can be turned on or off.
@@ -90,13 +90,13 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - **Charger specifications**: while plugged in, a section below the fields on the Details tab lists what the system reports about the charger: name, maker, connection (MagSafe 3 or USB-C), rating, the negotiated voltage and current, every level the charger supports, and the voltage and current coming in right now. Without a reported name it says "Third-Party Charger" and never guesses the brand from the wattage or levels (macOS gives no vendor ID for third-party chargers, so different brands with the same levels look identical); the rating and negotiated values are not the power going into the battery right now. The connection isn't shown with more than one power source or when the port can't be told
 - **Tabs**:
   - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
-  - today's recap: charge used and regained today, net change, plug-ins, total and longest time on battery;
+  - recap (today, yesterday or 近 7 天 — the last 7 days, meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The 「度」 after the total (1 度 = 1 kWh) is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
 - Every power flow item, every details field and the charger specifications can be hidden in Settings → 選單列 (Menu bar); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
-![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; today's recap on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
+![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; the recap (today) on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
 
 ### System monitors
 
@@ -107,13 +107,13 @@ Pick "battery plus system monitors" on the first launch, or turn on the master s
   - fans and temperatures: fan speed and share of maximum speed (hidden on fanless models), and CPU/GPU/SoC/battery/storage temperatures (unreadable ones are hidden).
   - With plain labels on and the icons not combined into one, the GPU has its own icon, which opens a GPU-only panel: the GPU usage chart, chip, GPU core count, usage, Renderer and Tiler usage, GPU memory, and fans and temperatures; the core count and Renderer/Tiler are Apple silicon only. The CPU panel then leaves out the GPU.
 - **Memory**: the menu bar shows usage, turning orange and red as memory pressure rises. The panel shows the breakdown into app memory, wired, compressed, cached files and free, plus a 2-minute chart, swap and the apps using the most memory
-- **Disks**: the menu bar shows how full the startup disk is. The panel lists the startup disk and mounted external disks (USB, Thunderbolt, SD cards; not disk images or network volumes), each with used/free space, file system, connection type, health, read/write speed with charts and total reads/writes
+- **Disks**: the menu bar shows how full the startup disk is. The panel lists the startup disk and mounted external disks (USB, Thunderbolt, SD cards, including cards in a Mac's built-in reader; not disk images or network volumes), each with used/free space, file system, connection type, health, read/write speed with charts and total reads/writes
   - NVMe drives keep their own record of how much of their rated life is used and how much has been read and written since they were made. Every Apple silicon Mac's internal drive is NVMe, as are most Intel Macs from 2016 on and Thunderbolt enclosures. Health is 100% minus the life used (3% used means 97%), the totals are the drive's lifetime totals, and power-on time is listed too, with an extra line if there are media errors. When the drive reports a critical warning or its spare blocks fall below the threshold, health shows a red "異常，建議立即備份" (failing, back up now)
   - Drives without that record (internal drives that aren't NVMe, such as a 2015 MacBook Air's, and most USB enclosures) show the SMART "正常／異常" (OK / failing) status, and totals since boot (since connected for external disks)
   - With external disks connected it shows one disk at a time: click ◀ ▶ or a dot at the top to switch (past the last disk it wraps to the first), or swipe left or right with two fingers on the trackpad (one finger on a Magic Mouse); unplugging the disk on screen goes back to the startup disk. With Reduce Motion on, pages switch without sliding
   - While an external disk is shown, an eject button (⏏) appears next to the settings gear in the footer; like Finder it does not force, and the page says so when the disk is in use
 - **Network**: the menu bar shows upload and download speed; the panel shows the current interface (Wi-Fi, Ethernet) and IP, a speed chart and totals since boot
-  - **Connection status**: whether a VPN is connected (a tunnel interface with a usable address; the system's own utun interfaces do not count), plus the system's Low Data Mode and metered network flags (for example a phone hotspot). It only looks at local interfaces and the system network path, watches only while the panel is open, and contacts no outside server
+  - **Connection status**: whether a VPN is connected. VPNs listed in System Settings → VPN (Tailscale, WireGuard, most commercial VPNs, built-in IKEv2/L2TP) show their name, plus how long they have been connected when the system reports it (like System Settings, time asleep is not counted); other VPNs that open their own tunnel (for example Tunnelblick) show the interface name (a tunnel interface with a usable address; the system's own utun interfaces do not count). It also explains the system's Low Data Mode and metered network flags (for example a phone hotspot), when the system cuts back on background downloads. It only looks at local interfaces and the system network path, watches only while the panel is open, and contacts no outside server
   - **Speed test**: off by default so it isn't started by accident; after turning on 「網路測速」 (network speed test) in Settings → 網路與螢幕 (Network & display), press 「開始測速」 (start test) at the bottom of the network panel (the network monitor has to be on) to run macOS's built-in `networkQuality` against Apple's test servers, which takes about 20–30 seconds. During the test the card shows live download and upload rates (all traffic on the interface, including other apps); afterwards it shows download, upload, responsiveness (RPM, round trips per minute while the network is busy; higher means less lag) and idle latency. You can stop it at any time; it keeps running when the panel closes, and the result is still there next time. A test uses several hundred MB, so mind your data plan on a mobile connection
 - Child processes (such as browser tabs) are merged into their app
 
@@ -587,7 +587,7 @@ CPU usage measured on an M1 MacBook Air:
 | Smart charging speed | Average current while charging; otherwise the median charging speed over the past seven days of charge history |
 | Smart charging precise wake | The admin service schedules a `wake` event with IOKit `IOPMSchedulePowerEvent` |
 | Writes before sleep | IOKit system power notifications (`IORegisterForSystemPower`), registered only while a smart charging plan is active, delaying sleep by at most 5 seconds |
-| Today's recap | Charge history (one sample a minute) |
+| Recap | Charge history (one sample a minute) |
 | CPU usage, per core | Tick deltas from `host_processor_info`; core types from `hw.perflevel0/1` |
 | Load average | `getloadavg` |
 | GPU usage, GPU memory | `PerformanceStatistics` of IORegistry `IOAccelerator` (`inUseSysMemoryBytes` for Intel integrated graphics) |
@@ -710,7 +710,7 @@ Scroll direction logs: `/usr/bin/log stream --predicate 'subsystem == "com.kuan.
 
 Releasing:
 1. Bump the version in `Resources/Info.plist` and write `.github/release-notes/v<version>.md`; merge main into `legacy-macos12` with the same version. Push `legacy-macos12` first, then main
-2. GitHub Actions tests, packages and creates a **draft** release (invisible to users and one-click update); it stops if the signing certificate is missing
+2. GitHub Actions tests, packages and creates a **draft** release (invisible to users and one-click update); it stops if the signing certificate is missing. The signing certificate lives only in the "release" deployment environment, which allows the main branch only, so releases can only come from main (a push to main, or a manual run on main with a tag). The publish job waits until you approve the deployment on the workflow run page (Review deployments)
 3. On the publisher's Mac, run `Scripts/sign-release.sh v<version>`: it downloads the draft's assets, checks the checksums and every app's version and signing certificate, signs `SHA256SUMS.txt` with the update signing key in the keychain, uploads `SHA256SUMS.sig` and publishes the release
 
 The update signing key is created once with `Scripts/make-update-key.sh` (the private key stays in the login keychain, plus an encrypted backup); the public key is `updatePublicKeys` in `Model/Update.swift`.

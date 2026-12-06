@@ -31,6 +31,9 @@ enum SnapshotCommand {
             ("processes", { ui.page = .main; ui.tab = .processes }),
             // 周邊設備用示範數據，才看得到有設備時的版面
             ("peripherals", { ui.page = .main; ui.tab = .peripherals; store.peripherals.loadPreview() }),
+            ("recap-today", { ui.page = .main; ui.tab = .today; ui.recapRange = .today }),
+            ("recap-yesterday", { ui.page = .main; ui.tab = .today; ui.recapRange = .yesterday }),
+            ("recap-week", { ui.page = .main; ui.tab = .today; ui.recapRange = .week }),
         ]
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             let suffix = appearance == .aqua ? "light" : "dark"
@@ -42,7 +45,10 @@ enum SnapshotCommand {
                 render(view, appearance: appearance, settle: name == "processes" ? 3 : 0.5,
                        to: dir.appendingPathComponent("panel-\(name)-\(suffix).png"))
             }
+            // 回顧頁畫完切回詳細資訊，後面的硬體截圖才不會停在回顧
             ui.page = .main
+            ui.tab = .details
+            ui.recapRange = .today
             for chip in [false, true] {
                 ui.powerFlowLevel = chip ? .chip : .components
                 store.setHardwareSampling(active: true)

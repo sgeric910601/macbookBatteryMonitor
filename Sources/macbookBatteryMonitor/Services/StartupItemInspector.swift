@@ -42,6 +42,13 @@ enum StartupItemInspector {
         return StartupItemInfoLogic.friendlyName(fromIdentifier: id)
     }
 
+    /// Apple 自己（anchor apple）、Developer ID（…6.1.13）、Mac App Store（…6.1.9）
+    private nonisolated static let verifiedSigner: SecRequirement? = {
+        var requirement: SecRequirement?
+        let text = "anchor apple or (anchor apple generic and (certificate leaf[field.1.2.840.113635.100.6.1.13] or certificate leaf[field.1.2.840.113635.100.6.1.9]))"
+        return SecRequirementCreateWithString(text as CFString, [], &requirement) == errSecSuccess ? requirement : nil
+    }()
+
     private nonisolated static func readSignature(at path: String, into info: inout StartupItemInfo, authorized: inout [String]) {
         var staticCode: SecStaticCode?
         guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &staticCode) == errSecSuccess, let staticCode else { return }
@@ -50,8 +57,9 @@ enum StartupItemInspector {
               let dict = cfInfo as? [String: Any] else { return }
         info.teamID = dict[kSecCodeInfoTeamIdentifier as String] as? String
         info.identifier = dict[kSecCodeInfoIdentifier as String] as? String
-        // 簽章沒通過驗證時，憑證上的名字可能是假的，標明未驗證
-        let valid = SecStaticCodeCheckValidity(staticCode, [], nil) == errSecSuccess
+        // 簽章完整、而且是 Apple 自己、Developer ID 或 Mac App Store 簽的才算驗證過；
+        // 自簽或開發用憑證的名字可以自己填（例如寫成知名公司），標明未驗證
+        let valid = verifiedSigner.map { SecStaticCodeCheckValidity(staticCode, [], $0) == errSecSuccess } ?? false
         if let certs = dict[kSecCodeInfoCertificates as String] as? [SecCertificate], let leaf = certs.first,
            let summary = SecCertificateCopySubjectSummary(leaf) as String? {
             info.signer = valid ? summary : String(localized: "\(summary)（未驗證）")

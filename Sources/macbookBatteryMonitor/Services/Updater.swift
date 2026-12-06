@@ -1,3 +1,4 @@
+import os
 import AppKit
 import CryptoKit
 import Foundation
@@ -8,6 +9,7 @@ import Observation
 @MainActor
 @Observable
 final class Updater {
+    nonisolated static let log = Logger(subsystem: "macbookBatteryMonitor", category: "update")
     enum State: Equatable {
         case idle
         case checking
@@ -24,8 +26,8 @@ final class Updater {
     private(set) var lastChecked: Date?
 
     /// 最近的 Release 清單（包含 Beta）；正式版只看 releases/latest 會漏掉 Beta
-    static let releasesAPI = URL(string: "https://api.github.com/repos/sgeric910601/macbookBatteryMonitor/releases?per_page=20")!
-    static let releasesPage = URL(string: "https://github.com/sgeric910601/macbookBatteryMonitor/releases/latest")!
+    static let releasesAPI = URL(string: "https://api.github.com/repos\(UpdateLogic.repoPath)/releases?per_page=20")!
+    static let releasesPage = URL(string: "https://github.com\(UpdateLogic.repoPath)/releases/latest")!
     /// 自動檢查的間隔
     static let checkInterval: TimeInterval = 24 * 3600
     private static let lastCheckKey = "lastUpdateCheck"
@@ -132,24 +134,32 @@ final class Updater {
             NSApp.terminate(nil)
         } catch let error as UpdateError {
             state = .failed(error.message)
-        } catch {
+        } catch let error as URLError {
+            // 網路錯誤（離線、逾時）的說明對使用者有用
             state = .failed(String(localized: "下載失敗：\(error.localizedDescription)"))
+        } catch {
+            // 其他錯誤（檔案讀寫）的說明可能帶出本機路徑：畫面只顯示固定文字，細節寫進 log
+            Self.log.error("更新失敗：\(String(describing: error), privacy: .private)")
+            state = .failed(String(localized: "下載失敗，請稍後再試，或到 GitHub 手動下載"))
         }
     }
 
     struct UpdateError: Error { let message: String }
 
+    /// 暫存資料夾的前綴：$TMPDIR 是同一個使用者所有非沙盒 App 共用的，要用自己的前綴，清理時才不會刪到別人的
+    nonisolated private static let workPrefix = "macbookBatteryMonitor-update-"
+
     /// 之前中斷的更新（例如下載到一半 App 被結束）留下的暫存資料夾
     nonisolated private static func removeStaleWorkFolders() {
         let temp = FileManager.default.temporaryDirectory
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: temp.path)) ?? [] where name.hasPrefix("update-") {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: temp.path)) ?? [] where name.hasPrefix(workPrefix) {
             try? FileManager.default.removeItem(at: temp.appendingPathComponent(name))
         }
     }
 
     /// 下載 DMG（或舊版 Release 的 zip）、比對 SHA-256、取出 App 並驗證內容，回傳準備好的新版 App 位置；失敗時清掉暫存資料夾
     nonisolated private static func download(_ release: ReleaseInfo) async throws -> URL {
-        let work = FileManager.default.temporaryDirectory.appendingPathComponent("update-\(UUID().uuidString)")
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent(workPrefix + UUID().uuidString)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         do {
             return try await downloadAndVerify(release, into: work)
@@ -173,6 +183,8 @@ final class Updater {
             throw UpdateError(message: String(localized: "校驗檔裡找不到這個下載檔"))
         }
 
+        // Release 標示的大小超過上限就不下載
+        guard release.assetSize < UpdateLogic.maxDownloadBytes else { throw UpdateError(message: String(localized: "下載的檔案大小異常")) }
         var request = URLRequest(url: release.assetURL, timeoutInterval: 120)
         request.setValue("macbookBatteryMonitor", forHTTPHeaderField: "User-Agent")
         let (temp, response) = try await URLSession.shared.download(for: request)
@@ -181,11 +193,22 @@ final class Updater {
         }
         let file = work.appendingPathComponent(release.assetName)
         try FileManager.default.moveItem(at: temp, to: file)
-        let data = try Data(contentsOf: file)
-        guard data.count > 0, data.count < 100_000_000 else { throw UpdateError(message: String(localized: "下載的檔案大小異常")) }
-        let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        // 先看檔案大小再算校驗碼，分段讀取，不把整個檔案讀進記憶體
+        // shortcut: 下載本身沒有中途中止，大檔會先寫到暫存資料夾；要完全擋住得改成串流下載
+        let size = (try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? NSNumber)?.intValue ?? 0
+        guard size > 0, size < UpdateLogic.maxDownloadBytes else { throw UpdateError(message: String(localized: "下載的檔案大小異常")) }
+        let actual = try sha256(of: file)
         guard actual == expected else { throw UpdateError(message: String(localized: "下載的檔案校驗不符，已取消更新")) }
         return try unpack(file, release: release, into: work)
+    }
+
+    /// 每次讀 1 MB 算 SHA-256
+    nonisolated private static func sha256(of file: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty { hasher.update(data: chunk) }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     /// 下載校驗檔、簽章這種小檔案：一定要是 GitHub 的網址、回應 200、不超過 64 KB
@@ -263,17 +286,17 @@ final class Updater {
         #!/bin/sh
         pid="$1"; target="$2"; staged="$3"
         i=0
-        while kill -0 "$pid" 2>/dev/null && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+        while kill -0 "$pid" 2>/dev/null && [ $i -lt 100 ]; do /bin/sleep 0.1; i=$((i + 1)); done
         backup="${target%.app}.previous.app"
-        rm -rf "$backup"
-        if { [ ! -e "$target" ] || mv "$target" "$backup"; } && mv "$staged" "$target"; then
-          rm -rf "$backup"
+        /bin/rm -rf "$backup"
+        if { [ ! -e "$target" ] || /bin/mv "$target" "$backup"; } && /bin/mv "$staged" "$target"; then
+          /bin/rm -rf "$backup"
         elif [ ! -d "$target" ] && [ -d "$backup" ]; then
-          mv "$backup" "$target"
+          /bin/mv "$backup" "$target"
         fi
-        xattr -dr com.apple.quarantine "$target" 2>/dev/null
-        open "$target"
-        rm -rf "$(dirname "$0")"
+        /usr/bin/xattr -dr com.apple.quarantine "$target" 2>/dev/null
+        /usr/bin/open "$target"
+        /bin/rm -rf "$(/usr/bin/dirname "$0")"
         """.write(to: script, atomically: true, encoding: .utf8)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")

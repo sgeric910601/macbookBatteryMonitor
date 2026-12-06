@@ -31,7 +31,7 @@
 "耗電歷史" = "History";
 "耗電排行" = "Energy";
 "周邊設備" = "Devices";
-"今日" = "Today";
+"回顧" = "Recap";
 "1 小時" = "1 Hour";
 "24 小時" = "24 Hours";
 "7 天" = "7 Days";
@@ -96,15 +96,29 @@
 "充電器" = "Charger";
 
 /* 今日 */
-"今日電量回顧" = "Today's Battery Recap";
-"淨變化" = "Net change";
+"電量回顧" = "Battery Recap";
+"回顧範圍" = "Recap range";
+"今天" = "Today";
+"昨天" = "Yesterday";
+"近 7 天" = "7 Days";
 "用掉" = "Used";
 "補回" = "Charged";
 "接電" = "Plugged in";
 "使用電池" = "On battery";
 "最長一次" = "Longest stretch";
 "依電量歷史計算（App 沒在執行的時段不列入）" = "Based on battery history (times when the app wasn't running are not counted)";
-"今天還沒有紀錄" = "No records yet today";
+"今天沒有紀錄" = "No records today";
+"昨天沒有紀錄" = "No records yesterday";
+"近 7 天沒有紀錄" = "No records in the last 7 days";
+"今天用掉 %lld%%，補回 %lld%%，淨變化 %@%%" = "Today: used %lld%%, charged %lld%%, net %@%%";
+"昨天用掉 %lld%%，補回 %lld%%，淨變化 %@%%" = "Yesterday: used %lld%%, charged %lld%%, net %@%%";
+"近 7 天用掉 %lld%%，補回 %lld%%" = "Last 7 days: used %lld%%, charged %lld%%";
+"整機用電" = "Energy used";
+"使用電池 %@・最長一次 %@" = "On battery %@ · longest stretch %@";
+"每日整機用電 · 合計 %@（%@）" = "Daily energy use · total %@ (%@)";
+"每日整機用電 · 沒有功率紀錄" = "Daily energy use · no power records";
+"沒有紀錄" = "No records";
+"%.2f 度" = "%.2f kWh";
 "今天用掉 %lld%%，補回 %lld%%" = "Used %lld%% today, charged %lld%%";
 
 /* 系統監控面板 */
@@ -154,6 +168,9 @@
 "磁碟" = "Disk";
 "開機以來" = "Since Startup";
 "接上以來" = "Since Connected";
+"上一顆磁碟" = "Previous disk";
+"下一顆磁碟" = "Next disk";
+"本機磁碟" = "Internal disk";
 "可用 %@・共 %@" = "%@ available · %@ total";
 "總容量" = "Capacity";
 "檔案系統" = "File system";
@@ -420,8 +437,8 @@
 "上一頁（⌘[）" = "Back (⌘[)";
 "下一頁（⌘]）" = "Forward (⌘])";
 "系統判斷目前沒有可用的網路" = "macOS reports that no network is available";
-"低數據模式" = "Low Data Mode";
-"按流量計費（例如手機熱點）" = "Metered (such as a phone hotspot)";
+"低數據模式：系統會減少背景網路用量" = "Low Data Mode: macOS uses less network data in the background";
+"按流量計費（例如手機熱點）：系統會減少背景下載" = "Metered connection (such as a phone hotspot): macOS downloads less in the background";
 "按住 Shift" = "Hold Shift";
 "按住 Option" = "Hold Option";
 "按住 Control" = "Hold Control";
@@ -533,6 +550,7 @@
 "更新簽章驗證失敗，已取消更新" = "The update signature couldn't be verified; the update was canceled";
 "校驗檔裡找不到這個下載檔" = "This download isn't listed in the checksum file";
 "下載失敗：伺服器回應異常" = "Download failed: unexpected server response";
+"下載失敗，請稍後再試，或到 GitHub 手動下載" = "Download failed. Try again later, or download it manually from GitHub.";
 "下載的檔案大小異常" = "The downloaded file has an unexpected size";
 "下載的檔案校驗不符，已取消更新" = "The downloaded file's checksum doesn't match; the update was canceled";
 "下載校驗檔失敗：伺服器回應異常" = "Couldn't download the checksum file: unexpected server response";
@@ -587,6 +605,7 @@
 "處理器" = "Processor";
 "機型" = "Model";
 "%lld 天 %lld 小時" = "%lld d %lld h";
+"%lld 天" = "%lld d";
 "電力總覽" = "Power Overview";
 "電力流向・電池 %@" = "Power Flow · Battery %@";
 "電力流向" = "Power Flow";
@@ -620,6 +639,9 @@
 "separator.slash" = "/";
 "separator.list" = ", ";
 "separator.comma" = ", ";
+
+/* 安裝背景服務時 macOS 管理者授權視窗裡的說明 */
+"macbookBatteryMonitor 要安裝背景服務，用來讀取 CPU 耗電與排定智慧充電喚醒。" = "macbookBatteryMonitor wants to install a background service to read CPU power use and schedule smart charging wake-ups.";
 
 /* root 輔助程式回傳的訊息（App 端對照，見 Data/CPUHelperMessage.swift） */
 "服務已停用" = "The service is turned off";

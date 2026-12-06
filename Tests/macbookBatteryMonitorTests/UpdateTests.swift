@@ -42,6 +42,12 @@ final class UpdateTests {
         XCTAssertEqual(status?.assetName, "macbookBatteryMonitor-v1.5.0-status-macOS-arm64.zip")
         XCTAssertTrue(status?.checksumURL != nil)
         XCTAssertEqual(UpdateLogic.release(json: Data(json.utf8), edition: "battery")?.assetSize, 100)
+        // 「查看更新內容」不用 API 給的 html_url，由 tag 組出本專案的 Release 頁
+        XCTAssertEqual(status?.pageURL.absoluteString, "https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.5.0")
+        let spoofed = json.replacingOccurrences(of: "https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.5.0", with: "https://example.com/phish")
+        XCTAssertEqual(UpdateLogic.release(json: Data(spoofed.utf8), edition: "status")?.pageURL.host, "github.com")
+        XCTAssertEqual(UpdateLogic.releasePage(tag: "v1.8.0-beta.1")?.absoluteString,
+                       "https://github.com/sgeric910601/macbookBatteryMonitor/releases/tag/v1.8.0-beta.1")
         // 沒有通用版的 Release：通用版（或不認得的版本別）改用系統監控版的舊檔名
         XCTAssertEqual(UpdateLogic.release(json: Data(json.utf8), edition: "universal")?.assetSize, 200)
         // 有通用版就優先用通用版，不管目前是哪個版本別

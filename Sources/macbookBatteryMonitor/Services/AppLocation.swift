@@ -128,7 +128,7 @@ enum AppLocation {
     static func reopenAfterExit(_ target: URL) throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = ["-c", "i=0; while kill -0 \"$0\" 2>/dev/null && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done; open \"$1\"",
+        process.arguments = ["-c", "i=0; while kill -0 \"$0\" 2>/dev/null && [ $i -lt 100 ]; do /bin/sleep 0.1; i=$((i + 1)); done; /usr/bin/open \"$1\"",
                              String(ProcessInfo.processInfo.processIdentifier), target.path]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

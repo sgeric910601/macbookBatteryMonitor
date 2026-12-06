@@ -72,7 +72,7 @@ struct PanelView: View {
                     case .history: HistoryChartView(history: store.history, ui: ui)
                     case .processes: TopProcessesView(store: store)
                     case .peripherals: PeripheralsView(store: store.peripherals, settings: settings)
-                    case .today: DailyRecapView(recap: DailyBatteryRecap.make(samples: store.history.samples, day: s.date))
+                    case .today: DailyRecapView(samples: store.history.samples, now: s.date, ui: ui)
                     }
                 }
                 .frame(height: ui.tab == .details ? nil : 231, alignment: .top)

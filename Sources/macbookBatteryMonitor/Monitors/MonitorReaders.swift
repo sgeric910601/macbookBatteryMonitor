@@ -201,6 +201,7 @@ enum DiskReader {
            let info = DADiskCopyDescription(disk) as? [String: Any] {
             traits.isInternal = (info[kDADiskDescriptionDeviceInternalKey as String] as? Bool) ?? true
             traits.protocolName = info[kDADiskDescriptionDeviceProtocolKey as String] as? String
+            traits.isRemovable = (info[kDADiskDescriptionMediaRemovableKey as String] as? Bool) ?? false
         }
         let result = (ExternalDisk.isExternal(traits), traits.protocolName ?? "")
         externalCache[key] = result

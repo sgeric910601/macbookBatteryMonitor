@@ -366,6 +366,37 @@ final class ChargingPlanTests {
                                             day: midnight, calendar: calendar).startPercent)
     }
 
+    func testDailyRecapEnergyAndWeek() {
+        let midnight = date("2026-10-13 00:00")
+        func sample(_ minutes: Int, _ watts: Double?, day: Int = 0) -> HistorySample {
+            HistorySample(t: midnight.addingTimeInterval(Double(day * 1440 + minutes) * 60), pct: 50, watts: watts, plugged: true, charging: false)
+        }
+        // 0:00–1:00 每分鐘 20 W → 20 Wh；接著睡 5 小時（只算 3 分鐘 20 W = 1 Wh）；6:00–6:30 10 W → 5 Wh
+        var samples = (0...60).map { sample($0, 20) }
+        samples += (360...390).map { sample($0, 10) }
+        let today = DailyBatteryRecap.make(samples: samples, day: midnight, calendar: calendar)
+        XCTAssertTrue(abs((today.energyWh ?? -1) - (26)) < 0.001)
+        // 沒有功率資料（pmset 回填）時是 nil，不是 0
+        XCTAssertNil(DailyBatteryRecap.make(samples: (0...10).map { sample($0, nil) }, day: midnight, calendar: calendar).energyWh)
+        // 讀不到功率時寫進歷史的 0 W 也不算，不會顯示成「0 Wh」
+        XCTAssertNil(DailyBatteryRecap.make(samples: (0...10).map { sample($0, 0) }, day: midnight, calendar: calendar).energyWh)
+        // 隔天 0:00–0:30 30 W → 15 Wh（前一天最後一筆之後沒有紀錄，不往後延伸）
+        samples += (0...30).map { sample($0, 30, day: 1) }
+        let week = DailyBatteryRecap.days(samples: samples, endingOn: midnight.addingTimeInterval(86400 + 3600), calendar: calendar)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertEqual(week.last?.day, midnight.addingTimeInterval(86400))
+        XCTAssertNil(week[0].recap.startPercent)
+        XCTAssertTrue(abs((week[6].recap.energyWh ?? -1) - (15)) < 0.001)
+        let total = DailyBatteryRecap.total(week.map(\.recap))
+        XCTAssertTrue(abs((total.energyWh ?? -1) - (26 + 15)) < 0.001)
+        XCTAssertEqual(total.startPercent, 50)
+        XCTAssertNil(DailyBatteryRecap.total([DailyBatteryRecap(), DailyBatteryRecap()]).energyWh)
+        // 午夜前 1 分鐘的紀錄延續到午夜後第一筆（0:02）：2 分鐘 × 60 W = 2 Wh；前一筆太舊時不延續
+        let late = [sample(-1, 60), sample(2, 60)]
+        XCTAssertTrue(abs((DailyBatteryRecap.make(samples: late, day: midnight, calendar: calendar).energyWh ?? -1) - 2) < 0.001)
+        XCTAssertNil(DailyBatteryRecap.make(samples: [sample(-60, 60), sample(2, 60)], day: midnight, calendar: calendar).energyWh)
+    }
+
     func testWakePolicy() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertTrue(ChargingWakePolicy.isAllowed(now.timeIntervalSince1970 + 61, now: now))

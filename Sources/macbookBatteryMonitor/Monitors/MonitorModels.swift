@@ -363,6 +363,8 @@ struct ExternalMountTraits: Equatable {
     var deviceNode: String
     var isInternal: Bool
     var protocolName: String?
+    /// 媒體可拔出：Mac 內建的 SD 讀卡機回報為內建裝置，但插入的卡是可拔出媒體
+    var isRemovable = false
 }
 
 enum ExternalDisk {
@@ -370,7 +372,7 @@ enum ExternalDisk {
     static func isExternal(_ traits: ExternalMountTraits) -> Bool {
         guard traits.mountPoint.hasPrefix("/Volumes/"),
               isValidDeviceNode(traits.deviceNode),
-              !traits.isInternal else { return false }
+              !traits.isInternal || traits.isRemovable else { return false }
         return traits.protocolName != "Disk Image" && traits.protocolName != "Virtual Interface"
     }
 }

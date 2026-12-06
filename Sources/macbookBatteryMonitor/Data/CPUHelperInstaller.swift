@@ -55,7 +55,11 @@ enum CPUHelperInstaller {
         /bin/test -f \(quote(lease.path))
         stage=$(/usr/bin/mktemp -d /Library/PrivilegedHelperTools/.batterymonitor-cpu.XXXXXXXX)
         trap '/bin/rm -rf "$stage"' EXIT
-        /bin/cp \(quote(helper.path)) "$stage/CPUPowerHelper"
+        # 來源要是一般檔案、不是符號連結（分兩行：set -e 不會擋 && 前半段的失敗）。
+        # 以 root 複製時最多讀 50 MB：檢查後來源被換掉（例如指到 /dev/zero）也塞不滿磁碟，內容不對由下面的雜湊擋下
+        /bin/test -f \(quote(helper.path))
+        /bin/test ! -L \(quote(helper.path))
+        /usr/bin/head -c 50000000 \(quote(helper.path)) > "$stage/CPUPowerHelper"
         hash=$(/usr/bin/shasum -a 256 "$stage/CPUPowerHelper")
         [ "${hash%% *}" = \(quote(digest)) ]
         /usr/bin/codesign --verify --strict "$stage/CPUPowerHelper"
@@ -83,16 +87,27 @@ enum CPUHelperInstaller {
         fi
         """
         let command = "/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh -c " + quote(script)
-        let escaped = command.replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-            .replacingOccurrences(of: "\n", with: "\\n")
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        task.arguments = ["-e", "do shell script \"\(escaped)\" with administrator privileges"]
+        task.arguments = ["-e", adminScript(command, prompt: authorizationPrompt)]
         task.standardInput = FileHandle.nullDevice
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
         return task
+    }
+
+    /// 授權視窗的標題是 osascript，所以用說明文字告訴使用者是誰、為什麼要管理者權限
+    static let authorizationPrompt = String(localized: "macbookBatteryMonitor 要安裝背景服務，用來讀取 CPU 耗電與排定智慧充電喚醒。")
+
+    /// 以管理者權限執行 command 的 AppleScript；command 與 prompt 都放進 AppleScript 字串，要跳脫
+    static func adminScript(_ command: String, prompt: String) -> String {
+        "do shell script \"\(appleScriptEscaped(command))\" with prompt \"\(appleScriptEscaped(prompt))\" with administrator privileges"
+    }
+
+    private static func appleScriptEscaped(_ value: String) -> String {
+        value.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "\n", with: "\\n")
     }
 
     private static func quote(_ value: String) -> String {

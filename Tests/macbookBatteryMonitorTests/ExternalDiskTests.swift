@@ -12,9 +12,9 @@ final class ExternalDiskTests {
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SSD", proto: nil)))
         // 內建 SD 讀卡機：裝置是內建，媒體可拔出
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Card", internal: true, proto: "Secure Digital", removable: true)))
-        // 可拔出但是磁碟映像檔或系統磁區，仍要排除
+        // 可拔出但是磁碟映像檔或虛擬介面，仍要排除
         XCTAssertTrue(!ExternalDisk.isExternal(traits("/Volumes/Installer", internal: true, proto: "Disk Image", removable: true)))
-        XCTAssertTrue(!ExternalDisk.isExternal(traits("/", node: "/dev/disk3s1s1", internal: true, removable: true)))
+        XCTAssertTrue(!ExternalDisk.isExternal(traits("/Volumes/Virtual", internal: true, proto: "Virtual Interface", removable: true)))
     }
 
     func testInternalSystemDiskImageAndNetworkAreExcluded() {

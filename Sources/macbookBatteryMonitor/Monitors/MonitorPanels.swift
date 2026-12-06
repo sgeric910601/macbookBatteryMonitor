@@ -18,7 +18,7 @@ struct MonitorPanel: View {
     var showsSpeedTest = false
     var onSettings: () -> Void
 
-    /// 磁碟面板目前顯示的外接磁碟（本機磁碟或其他面板時是 nil）
+    /// 磁碟頁目前顯示的外接磁碟，記憶體與磁碟合併的面板也算（本機磁碟或沒有磁碟頁時是 nil）
     @State private var ejectTarget: ExternalVolume?
     private let ejector = DiskEjector.shared
 
@@ -80,7 +80,7 @@ struct MonitorPanel: View {
                     .foregroundStyle(.tertiary)
             }
             Spacer()
-            if kind == .disk, let volume = ejectTarget, ExternalDisk.canEject(volume.mountPoint) {
+            if let volume = ejectTarget, ExternalDisk.canEject(volume.mountPoint) {
                 Button { ejector.eject(volume) } label: {
                     Image(systemName: "eject")
                 }

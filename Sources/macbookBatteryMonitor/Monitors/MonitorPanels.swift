@@ -747,17 +747,30 @@ private struct ConnectionStatusCard: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 CardTitle("連線狀態", systemImage: "lock.shield")
-                InfoRow("VPN", status.vpnInterfaces.isEmpty ? "沒有連線" : "已連線（\(status.vpnInterfaces.joined(separator: "、"))）",
-                        tint: status.vpnInterfaces.isEmpty ? nil : .green)
+                // 連線時間每分鐘更新一次
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                    InfoRow("VPN", vpnText, tint: status.vpnConnections.isEmpty ? nil : .green)
+                }
                 ForEach(status.notes, id: \.self) { note in
-                    Label(note, systemImage: "exclamationmark.triangle.fill")
+                    let warning = note == NetworkStatus.unavailableNote
+                    Label(note, systemImage: warning ? "exclamationmark.triangle.fill" : "info.circle")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(warning ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                 }
             }
         }
         .onAppear { status.start() }
         .onDisappear { status.stop() }
+    }
+
+    /// 例如「已連線（Tailscale · 20 小時 45 分）」；沒登記在系統裡的通道只顯示介面名稱
+    private var vpnText: String {
+        guard !status.vpnConnections.isEmpty else { return "沒有連線" }
+        let now = ProcessInfo.processInfo.systemUptime
+        let items = status.vpnConnections.map { vpn in
+            vpn.connectedAt.map { "\(vpn.name) · \(NetworkStatus.duration(now - $0))" } ?? vpn.name
+        }
+        return "已連線（\(items.joined(separator: "、"))）"
     }
 }
 

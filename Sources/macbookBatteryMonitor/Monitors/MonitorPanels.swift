@@ -605,6 +605,8 @@ private struct DiskPanel: View {
                 selected = nil
                 offsets = [:]
             }
+            // 已經拔掉的磁碟不留退出失敗的說明，之後掛在同一路徑的磁碟才不會看到舊訊息
+            ejector.forgetErrors(except: Set(pages.compactMap { $0 }))
             swipe.onSwipe = { delta in
                 if delta < 0 { leftTaps += 1 } else { rightTaps += 1 }
                 step(pages, by: delta)
@@ -1063,6 +1065,12 @@ final class DiskEjector {
     /// 退出失敗的原因（key 是掛載點）
     private(set) var errors: [String: String] = [:]
 
+    func forgetErrors(except mountPoints: Set<String>) {
+        if errors.keys.contains(where: { !mountPoints.contains($0) }) {
+            errors = errors.filter { mountPoints.contains($0.key) }
+        }
+    }
+
     func eject(_ volume: ExternalVolume) {
         guard ejecting == nil, ExternalDisk.canEject(volume.mountPoint) else { return }
         ejecting = volume.id
@@ -1080,6 +1088,11 @@ final class DiskEjector {
                 MainActor.assumeIsolated {
                     self.ejecting = nil
                     self.errors[volume.id] = message
+                    // 說明只顯示在那顆磁碟的頁面，VoiceOver 使用者可能沒停在那裡，所以另外唸出來
+                    if let message {
+                        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                                             userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                    }
                 }
             }
         }

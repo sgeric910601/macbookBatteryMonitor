@@ -104,6 +104,11 @@ enum ScreenshotCommand {
             Popover { RootView(store: desktopStore, settings: settings, ui: desktopUI) }
         }
         SnapshotCommand.render(desktop, appearance: .darkAqua, settle: 0.6, to: dir.appendingPathComponent("desktop.png"))
+        desktopUI.tab = .today
+        let desktopRecap = Showcase(menuItems: [MenuItem(image: desktopIcon, text: "38 W")]) {
+            Popover { RootView(store: desktopStore, settings: settings, ui: desktopUI) }
+        }
+        SnapshotCommand.render(desktopRecap, appearance: .darkAqua, settle: 0.6, to: dir.appendingPathComponent("desktop-recap.png"))
         print("已輸出到 \(dir.path)")
     }
 

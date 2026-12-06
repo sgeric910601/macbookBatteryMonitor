@@ -121,10 +121,14 @@ enum SnapshotCommand {
             ui.tab = tab
             ui.powerFlowLevel = level
             ui.recapRange = range
-            let view = RootView(store: store, settings: .shared, ui: ui)
-                .background(Color(nsColor: .windowBackgroundColor))
-                .environment(\.colorScheme, .dark)
-            render(view, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("panel-desktop-\(name)-dark.png"))
+            for (suffix, appearance, scheme) in [("dark", NSAppearance.Name.darkAqua, ColorScheme.dark),
+                                                 ("light", .aqua, .light)] {
+                let view = RootView(store: store, settings: .shared, ui: ui)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .environment(\.colorScheme, scheme)
+                render(view, appearance: appearance, settle: 0.4,
+                       to: dir.appendingPathComponent("panel-desktop-\(name)-\(suffix).png"))
+            }
         }
     }
 

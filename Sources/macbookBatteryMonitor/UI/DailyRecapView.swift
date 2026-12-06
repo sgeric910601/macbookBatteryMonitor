@@ -74,7 +74,7 @@ struct DailyRecapView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text("依耗電歷史計算（睡眠與 App 沒在執行的時段不列入）")
+                Text("依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

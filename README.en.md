@@ -481,7 +481,7 @@ Settings → 一般 (General) → "更新" (Update) checks GitHub for new versio
 Macs without a battery show a computer icon with whole-system power in the menu bar. The panel has:
 - whole-system power with a 3-minute average;
 - a power breakdown: chip, CPU/GPU/ANE, other;
-- power history, the most energy-hungry apps, peripherals and a recap. The recap switches between today, yesterday and the last 7 days, showing how much energy the Mac used (Wh and kWh), its average power and time running (time with power readings; sleep and times the app wasn't running don't count); today and yesterday also show the highest and lowest power, and the last 7 days show a bar per day. Energy is counted the same way as the whole-Mac energy in the laptop recap.
+- power history, the most energy-hungry apps, peripherals and a recap. The recap switches between today, yesterday and the last 7 days, showing how much energy the Mac used (Wh and kWh), its average power and time running (time with power readings; each stretch of sleep or of the app not running counts at most 3 minutes); today and yesterday also show the highest and lowest power, and the last 7 days show a bar per day. Energy and time running are counted the same way as the whole-Mac energy in the laptop recap, and average power is energy divided by time running. The kWh is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall.
 
 The Settings window has no Charging or Charging companion sections and no battery notifications.
 
@@ -493,6 +493,8 @@ The app checks three things to recognize a desktop:
 Apple silicon desktops also have an empty battery entry in the system, so v1.7.3 and earlier treated the M1 Mac mini as a laptop and showed 0%.
 
 ![Desktop Mac: system power in the menu bar and the power breakdown panel](docs/screenshots/desktop.png)
+
+![Desktop Mac: the recap tab with whole-Mac energy, average power and time running](docs/screenshots/desktop-recap.png)
 
 ## Intel Macs
 

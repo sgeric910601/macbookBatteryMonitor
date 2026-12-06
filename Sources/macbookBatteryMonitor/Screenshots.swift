@@ -76,7 +76,7 @@ enum ScreenshotCommand {
         }
         SnapshotCommand.render(smartCharging, appearance: .darkAqua, settle: 0.6, to: dir.appendingPathComponent("smart-charging.png"))
 
-        // 設定視窗：左邊分類，右邊是選單列
+        // 設定視窗：左邊分類，右邊是電源顯示
         let settingsState = SettingsV2State()
         settingsState.page = .menuBar
         let settingsWindow = SettingsV2WindowView(store: store, settings: settings, ui: PanelState(), state: settingsState,

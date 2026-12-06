@@ -185,6 +185,12 @@ final class AppSettings {
         if let legacy = values.removeValue(forKey: Keys.networkSpeedTest) as? Bool, values[ExtensionFeature.speedTest.installedKey] == nil {
             values[ExtensionFeature.speedTest.installedKey] = legacy
         }
+        // 和啟動時同樣的轉換：舊備份裡視窗切換只加入沒打開的算沒加入，匯入的提示才不會列出一個不會作用的功能
+        let switcherKey = ExtensionFeature.windowSwitcher.installedKey
+        if let stored = values[switcherKey] as? Bool {
+            values[switcherKey] = ExtensionFeature.windowSwitcher.isInstalled(
+                stored: stored, switchedOn: values[Keys.windowSwitcher] as? Bool ?? defaults.bool(forKey: Keys.windowSwitcher))
+        }
         var turnsOn = ExtensionFeature.allCases.filter { values[$0.installedKey] as? Bool == true && !isInstalled($0) }.map(\.title)
         // 功能自己的開關：加入了但開關關著時，匯入一樣會讓它開始攔截按鍵或滑鼠
         let switches: [(String, String)] = [
@@ -227,15 +233,21 @@ final class AppSettings {
     }
 
     func setInstalled(_ feature: ExtensionFeature, _ installed: Bool) {
-        guard isInstalled(feature) != installed else { return }
+        guard isInstalled(feature) != installed else {
+            // 已加入但開關關著時，按卡片也要能打開，不會按了沒反應
+            if installed, feature.switchesOnWhenInstalled, !windowSwitcher { windowSwitcher = true }
+            return
+        }
         if installed { installedFeatures.insert(feature) } else { installedFeatures.remove(feature) }
         if installed, !isGroupEnabled(feature.group) {
             enabledFeatureGroups.insert(feature.group)
             saveFeatureGroups()
         }
-        // 只改加入狀態，功能自己的設定都不動，重新加入時照舊
+        // 只改加入狀態，功能自己的設定都不動（視窗切換的開關例外，見下），重新加入時照舊
         defaults.set(installed, forKey: feature.installedKey)
         onFeatureInstallChange?(feature)
+        // 卡片和貓咪快捷選單面板都走這裡；順序和原本卡片的一樣，先通知加入、再打開開關
+        if installed, feature.switchesOnWhenInstalled { windowSwitcher = true }
     }
 
     /// 可選的更新頻率（秒）

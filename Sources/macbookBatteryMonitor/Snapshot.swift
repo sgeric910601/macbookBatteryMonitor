@@ -121,7 +121,7 @@ enum SnapshotCommand {
                 .environment(\.colorScheme, .dark)
             render(view, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("panel-desktop-\(name)-dark.png"))
         }
-        // 設定的電源顯示頁：沒有電池時改成一般的顯示方式選單
+        // 設定的電源顯示頁：沒有電池時改成三張預覽卡（圖示＋瓦數／只有圖示／只有瓦數）
         let state = SettingsV2State()
         state.page = .menuBar
         let settingsView = SettingsV2WindowView(store: store, settings: .shared, ui: ui, state: state, startupItems: StartupItemsManager())

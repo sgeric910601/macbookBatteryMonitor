@@ -140,10 +140,7 @@ struct SettingsV2WindowsPage: View {
         // 舊版有「加入」與「取代 Cmd+Tab」兩個開關；兩者都開才算開，從舊版升級、只加入沒打開的人按一下就會兩個都打開
         V2FeatureCard(feature: .windowSwitcher, subtitle: "用快捷鍵在所有視窗之間切換，附縮圖", settings: settings,
                       isOn: Binding(get: { settings.isInstalled(.windowSwitcher) && settings.windowSwitcher },
-                                    set: { on in
-                                        settings.setInstalled(.windowSwitcher, on)
-                                        if on { settings.windowSwitcher = true }
-                                    })) {
+                                    set: { settings.setInstalled(.windowSwitcher, $0) })) {
             VStack(alignment: .leading, spacing: 10) {
                 V2FeatureStatus(running: ui.inputTapRunning, trusted: ui.scrollTrusted, showsStarting: true)
                 SwitcherThumbnailPermission()

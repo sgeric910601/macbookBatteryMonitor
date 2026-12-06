@@ -144,7 +144,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 | Group | Section | Contents |
 |---|---|---|
 | 基本 (Basic) | 一般 (General) | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
-| | 電源顯示 (Power display) | Menu bar style, charging icon customization, power flow items, details fields |
+| | 電源顯示 (Power display) | Menu bar style, charging icon customization, power flow items, details fields (desktop: icon and watts, icon only or watts only, plus power flow items) |
 | | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
 | | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
@@ -160,7 +160,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 
 Extension pages are always listed; each feature's card has its own on/off switch in its title bar. Desktop Macs have no Charging or Charging companion sections. The panel's gear reopens the section you last viewed, "有新版本" (new version available) opens General, and the gear in a monitor panel opens System monitors.
 
-![Settings window: sections on the left, Menu bar on the right (menu bar style, power flow items, details fields)](docs/screenshots/settings.png)
+![Settings window: sections on the left, Power display on the right (menu bar style, power flow items, details fields)](docs/screenshots/settings.png)
 
 ## Smart charging
 

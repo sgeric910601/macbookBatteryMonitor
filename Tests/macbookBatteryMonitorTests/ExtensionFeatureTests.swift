@@ -63,6 +63,14 @@ struct ExtensionFeatureTests {
         XCTAssertTrue(!ExtensionFeature.windowSwitcher.isInstalled(stored: false, switchedOn: true))
     }
 
+    /// 加入視窗切換時一起打開開關（卡片、貓咪快捷選單面板都一樣），下次啟動推算出來還是加入
+    func testInstallingWindowSwitcherTurnsItOn() {
+        let switcher = ExtensionFeature.windowSwitcher
+        XCTAssertTrue(switcher.switchesOnWhenInstalled)
+        XCTAssertTrue(switcher.isInstalled(stored: true, switchedOn: switcher.switchesOnWhenInstalled))
+        XCTAssertTrue(ExtensionFeature.allCases.filter(\.switchesOnWhenInstalled) == [.windowSwitcher])
+    }
+
     /// 頁面靠第一個功能找大項：每個擴充功能頁的功能都要屬於同一個大項
     func testPagesBelongToOneGroup() {
         for page in SettingsV2Page.allCases where !page.features.isEmpty {

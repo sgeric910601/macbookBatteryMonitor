@@ -35,6 +35,24 @@ final class WindowSwitchingTests {
         XCTAssertEqual(ids(WindowRecency().sorted(all)), [1, 2, 3, 5])
     }
 
+    /// 選了一個視窗只把它移到最前面，其他維持原本順序，而且每次都一樣：
+    /// 列出時記住整份順序，畫面前後順序改變（選到的視窗被叫到最上面）也不會重排其他視窗
+    func testPickingMovesOnlyThatWindowToFront() {
+        var recency = WindowRecency()
+        let all = [window(1), window(2), window(3), window(4)]
+        recency.focus(2)
+        var shown = recency.sorted(all, stacking: [1, 3, 4])
+        XCTAssertEqual(ids(shown), [2, 1, 3, 4])
+        recency.adopt(ids(shown))
+        recency.focus(4)
+        // 4 被叫到最上面後畫面前後順序變了，其他仍是 2 1 3
+        shown = recency.sorted(all, stacking: [4, 3, 1])
+        XCTAssertEqual(ids(shown), [4, 2, 1, 3])
+        recency.adopt(ids(shown))
+        recency.focus(3)
+        XCTAssertEqual(ids(recency.sorted(all, stacking: [3, 4])), [3, 4, 2, 1])
+    }
+
     // MARK: 篩選
 
     func testFilters() {

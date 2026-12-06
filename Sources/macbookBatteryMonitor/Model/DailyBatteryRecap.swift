@@ -19,10 +19,17 @@ struct DailyBatteryRecap: Equatable {
     }
 
     static func make(samples: [HistorySample], day: Date = Date(), calendar: Calendar = .current) -> DailyBatteryRecap {
+        make(ordered: ordered(samples), day: day, calendar: calendar)
+    }
+
+    /// 有電量的紀錄，由舊到新（桌上型 Mac 的紀錄沒有電量，pct = -1）
+    private static func ordered(_ samples: [HistorySample]) -> [HistorySample] {
+        samples.filter { $0.pct >= 0 }.sorted { $0.t < $1.t }
+    }
+
+    private static func make(ordered: [HistorySample], day: Date, calendar: Calendar) -> DailyBatteryRecap {
         let start = calendar.startOfDay(for: day)
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return DailyBatteryRecap() }
-        // 桌上型 Mac 的紀錄沒有電量（pct = -1）
-        let ordered = samples.filter { $0.pct >= 0 }.sorted { $0.t < $1.t }
         let today = ordered.filter { $0.t >= start && $0.t < end }
         guard !today.isEmpty else { return DailyBatteryRecap() }
 
@@ -79,9 +86,11 @@ struct DailyBatteryRecap: Equatable {
     static func days(samples: [HistorySample], endingOn day: Date = Date(), count: Int = 7,
                      calendar: Calendar = .current) -> [(day: Date, recap: DailyBatteryRecap)] {
         let last = calendar.startOfDay(for: day)
+        // 整份歷史只排序一次，七天共用
+        let sorted = ordered(samples)
         return (0..<max(0, count)).reversed().compactMap { back in
             guard let date = calendar.date(byAdding: .day, value: -back, to: last) else { return nil }
-            return (date, make(samples: samples, day: date, calendar: calendar))
+            return (date, make(ordered: sorted, day: date, calendar: calendar))
         }
     }
 

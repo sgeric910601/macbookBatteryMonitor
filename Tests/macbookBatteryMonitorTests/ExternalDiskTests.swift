@@ -17,6 +17,23 @@ final class ExternalDiskTests {
         XCTAssertTrue(!ExternalDisk.canEject("/System/Volumes/Data"))
     }
 
+    /// 使用中（實測 macOS 回報 OSStatus -47）才叫使用者關檔案；其他錯誤（例如已經拔掉的 -36）附系統說明
+    func testEjectFailureMessage() {
+        let busy = "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSOSStatusErrorDomain, code: -47)) == busy)
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSPOSIXErrorDomain, code: Int(EBUSY))) == busy)
+        let gone = NSError(domain: NSOSStatusErrorDomain, code: -36)
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(gone) == "無法退出：\(gone.localizedDescription)")
+    }
+
+    /// 只有真的掛載點才有 ID：一般資料夾、不存在的路徑都是 nil
+    func testMountedIDOnlyForMountPoints() {
+        XCTAssertTrue(ExternalDisk.mountedID("/") != nil)
+        XCTAssertTrue(ExternalDisk.mountedID("/") == ExternalDisk.mountedID("/"))
+        XCTAssertTrue(ExternalDisk.mountedID(NSTemporaryDirectory()) == nil)
+        XCTAssertTrue(ExternalDisk.mountedID("/Volumes/NoSuchVolume-\(UUID().uuidString)") == nil)
+    }
+
     func testExternalDriveIsListed() {
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Backup")))
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SD", proto: "Secure Digital")))

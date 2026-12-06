@@ -375,6 +375,23 @@ enum ExternalDisk {
         return !name.isEmpty && !name.contains("/") && name != "." && name != ".."
     }
 
+    /// 退出失敗的說明：macOS 回報使用中（fBsyErr -47 或 EBUSY）才叫使用者去關檔案，其他情況附上系統的說明
+    static func ejectFailureMessage(_ error: Error) -> String {
+        let e = error as NSError
+        let busy = (e.domain == NSOSStatusErrorDomain && e.code == -47) || (e.domain == NSPOSIXErrorDomain && e.code == Int(EBUSY))
+        return busy ? "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+                    : "無法退出：\(e.localizedDescription)"
+    }
+
+    /// 掛在這個路徑上的檔案系統 ID；路徑不是掛載點時是 nil。拔掉後插回同名磁碟，ID 會不同
+    static func mountedID(_ mountPoint: String) -> String? {
+        var info = statfs()
+        guard statfs(mountPoint, &info) == 0 else { return nil }
+        let mountedOn = withUnsafeBytes(of: info.f_mntonname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        guard mountedOn == mountPoint else { return nil }
+        return "\(info.f_fsid.val.0):\(info.f_fsid.val.1)"
+    }
+
     /// 只收掛在 /Volumes 下的實體外接磁碟；排除系統內部磁區、內建儲存、磁碟映像檔（DMG）與網路磁碟
     static func isExternal(_ traits: ExternalMountTraits) -> Bool {
         guard traits.mountPoint.hasPrefix("/Volumes/"),

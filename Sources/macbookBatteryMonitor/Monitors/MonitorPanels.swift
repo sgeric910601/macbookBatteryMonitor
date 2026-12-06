@@ -74,7 +74,15 @@ struct MonitorPanel: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
-            if let updated {
+            // 退出失敗的說明放在頁尾、只佔一行，出現或消失時面板高度不會跳；完整內容在提示與 VoiceOver
+            if let volume = ejectTarget, let error = ejector.errors[volume.id] {
+                Text(error)
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(error)
+            } else if let updated {
                 Text("\(AppSettings.shared.updateText)・\(updated.formatted(date: .omitted, time: .standard))")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -624,15 +632,11 @@ private struct DiskPanel: View {
     private func section(_ id: String?, isCurrent: Bool) -> some View {
         if let id, let volume = disk.externalVolumes.first(where: { $0.id == id }) {
             let usage = disk.externalStats[volume.id] ?? ExternalDiskStats()
-            // 頁面疊在 ZStack 裡：硬碟內容和退出按鈕要包成同一頁，不然會疊在一起
-            VStack(spacing: 10) {
             DiskSection(symbol: "externaldrive", name: volume.name, total: volume.total, available: volume.available,
                         fileSystem: volume.fileSystem, connection: volume.connection, health: usage.health,
                         lifetime: usage.lifetime, readRate: usage.readRate, writeRate: usage.writeRate, history: usage.history,
                         totalRead: usage.totalRead, totalWritten: usage.totalWritten, totalsTitle: "接上以來",
                         isCurrent: isCurrent)
-            ejectError(volume)
-            }
         } else {
             let v = disk.volume
             DiskSection(symbol: "internaldrive", name: v?.name ?? "磁碟", total: v?.total, available: v?.available,
@@ -640,18 +644,6 @@ private struct DiskPanel: View {
                         lifetime: disk.volumeLifetime, readRate: disk.readRate, writeRate: disk.writeRate, history: disk.history,
                         totalRead: disk.totalRead, totalWritten: disk.totalWritten, totalsTitle: "開機以來",
                         isCurrent: isCurrent)
-        }
-    }
-
-    /// 退出按鈕在頁尾（和設定齒輪並排）；退出失敗的原因顯示在這顆磁碟的頁面最下面
-    @ViewBuilder
-    private func ejectError(_ volume: ExternalVolume) -> some View {
-        if let error = ejector.errors[volume.id] {
-            Text(error)
-                .font(.caption)
-                .foregroundStyle(.orange)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -1089,13 +1081,17 @@ final class DiskEjector {
         ejecting = volume.id
         errors[volume.id] = nil
         let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
+        let mountedID = ExternalDisk.mountedID(volume.mountPoint)
         // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板
         DispatchQueue.global(qos: .userInitiated).async {
             var message: String?
             do {
                 try NSWorkspace.shared.unmountAndEjectDevice(at: url)
             } catch {
-                message = "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+                // 退出途中被拔掉（或已經換成另一顆同名的磁碟）就不留說明，免得出現在之後插上的磁碟上
+                if mountedID != nil, ExternalDisk.mountedID(volume.mountPoint) == mountedID {
+                    message = ExternalDisk.ejectFailureMessage(error)
+                }
             }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

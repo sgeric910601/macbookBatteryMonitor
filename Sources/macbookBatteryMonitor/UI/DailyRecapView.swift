@@ -62,7 +62,7 @@ struct DailyRecapView: View {
                 HStack(spacing: 8) {
                     metric("整機用電", recap.energyWh.map(Self.wattHours) ?? "—", "bolt.fill", .green)
                     metric("平均耗電", Format.watts(recap.averageWatts), "gauge.with.dots.needle.50percent", .orange)
-                    metric("運作時間", longDuration(recap.activeMinutes), "clock.fill", .cyan)
+                    metric("運作時間", recap.energyWh == nil ? "—" : longDuration(recap.activeMinutes), "clock.fill", .cyan)
                 }
                 if ui.recapRange == .week {
                     weekBars(days.map { ($0.day, $0.recap.energyWh) }, total: recap.energyWh)

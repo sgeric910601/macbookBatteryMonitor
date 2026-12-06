@@ -43,8 +43,10 @@ private final class TipPanel {
     private var clickMonitor: Any?
     /// 游標目前停著的圖示
     weak var hovered: LiveToolTip?
-    /// 開著的面板（電池、系統監控、快捷選單都是 NSPopover）→ 打開它的圖示：那個圖示不再顯示提示框，其他圖示照常。
-    /// 面板是點圖示打開的，打開當下游標停著的就是它（通知裡拿不到面板的錨點：NSPopover 沒有公開 positioningView）
+    /// 開著的 NSPopover → 打開當下游標停著的圖示：那個圖示不再顯示提示框，其他圖示照常。
+    /// 通知裡拿不到面板的錨點（NSPopover 沒有公開 positioningView），所以用游標位置推斷：點圖示打開時就是它；
+    /// 從右鍵選單、桌面寵物或鍵盤打開時，若游標剛好停在別的圖示上，那個圖示會暫停提示到面板關閉
+    /// 收到的是 App 內所有 NSPopover，但只有游標正停在選單列圖示上時才會記錄
     private var openPopovers: [ObjectIdentifier: Weak] = [:]
     struct Weak { weak var tip: LiveToolTip?; weak var popover: NSPopover? }
 

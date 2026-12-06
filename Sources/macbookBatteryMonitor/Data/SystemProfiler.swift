@@ -52,7 +52,7 @@ enum SystemProfiler {
 /// 從 pmset 的電源紀錄找出這次拔掉電源的時間（App 第一次執行、還沒有自己的紀錄時用）
 enum PowerLog {
     static func lastUnpluggedDateSync() -> Date? {
-        guard let output = Shell.runSync("/bin/sh", ["-c", "pmset -g log | grep -E 'Using (AC|Batt)'"]) else { return nil }
+        guard let output = Shell.runSync("/bin/sh", ["-c", "/usr/bin/pmset -g log | /usr/bin/grep -E 'Using (AC|Batt)'"]) else { return nil }
         return lastUnpluggedDate(in: output)
     }
 
@@ -70,7 +70,7 @@ enum PowerLog {
 
     /// pmset 紀錄裡的「Using Batt(Charge: 87)」，用來回填歷史電量
     static func chargeHistorySync() -> [HistorySample] {
-        guard let output = Shell.runSync("/bin/sh", ["-c", "pmset -g log | grep -E 'Using (AC|Batt)\\(Charge'"]) else { return [] }
+        guard let output = Shell.runSync("/bin/sh", ["-c", "/usr/bin/pmset -g log | /usr/bin/grep -E 'Using (AC|Batt)\\(Charge'"]) else { return [] }
         return chargeHistory(in: output)
     }
 

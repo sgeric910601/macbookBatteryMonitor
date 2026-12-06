@@ -137,9 +137,12 @@ struct DailyEnergyRecap: Equatable {
     }
 
     static func make(samples: [HistorySample], day: Date = Date(), calendar: Calendar = .current) -> DailyEnergyRecap {
+        make(ordered: samples.sorted { $0.t < $1.t }, day: day, calendar: calendar)
+    }
+
+    private static func make(ordered: [HistorySample], day: Date, calendar: Calendar) -> DailyEnergyRecap {
         let start = calendar.startOfDay(for: day)
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return DailyEnergyRecap() }
-        let ordered = samples.sorted { $0.t < $1.t }
         let energy = DailyBatteryRecap.energy(DailyBatteryRecap.dayPoints(ordered, start: start, end: end))
         guard energy.wh != nil else { return DailyEnergyRecap() }
         // 最高／最低和用電看同一批：只看當天自己的紀錄（午夜補上的那筆屬於前一天），最後一筆沒有下一筆、不算進用電
@@ -153,9 +156,11 @@ struct DailyEnergyRecap: Equatable {
     static func days(samples: [HistorySample], endingOn day: Date = Date(), count: Int = 7,
                      calendar: Calendar = .current) -> [(day: Date, recap: DailyEnergyRecap)] {
         let last = calendar.startOfDay(for: day)
+        // 整份歷史只排序一次，七天共用
+        let sorted = samples.sorted { $0.t < $1.t }
         return (0..<max(0, count)).reversed().compactMap { back in
             guard let date = calendar.date(byAdding: .day, value: -back, to: last) else { return nil }
-            return (date, make(samples: samples, day: date, calendar: calendar))
+            return (date, make(ordered: sorted, day: date, calendar: calendar))
         }
     }
 

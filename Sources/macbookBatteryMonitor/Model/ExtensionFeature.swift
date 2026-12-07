@@ -161,6 +161,11 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
     /// 加入時要一起打開自己的開關：視窗切換是「加入且打開」才算開，只加入的話下次啟動會被推算成沒加入
     var switchesOnWhenInstalled: Bool { self == .windowSwitcher }
 
+    /// 按下加入或移除之後，視窗切換自己的開關該是什麼：加入視窗切換時一定打開，其他情況照舊
+    func switcherOn(afterSettingInstalled installed: Bool, current: Bool) -> Bool {
+        installed && switchesOnWhenInstalled ? true : current
+    }
+
     /// 會建立會擋輸入的攔截（EventTapAccess.createTap）的功能：權限異常停用中，只有加入了這些才需要定時試建、顯示暫停警告
     static let blockingTap: [ExtensionFeature] = [.windowSwitcher, .scrollDirection, .inputMethod, .quitGuard, .finderKeys,
                                                   .greenButton, .mouseButtons, .keyboardCleaning, .xdrBrightness]

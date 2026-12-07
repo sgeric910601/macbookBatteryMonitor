@@ -235,7 +235,7 @@ final class AppSettings {
     func setInstalled(_ feature: ExtensionFeature, _ installed: Bool) {
         guard isInstalled(feature) != installed else {
             // 已加入但開關關著時，按卡片也要能打開，不會按了沒反應
-            if installed, feature.switchesOnWhenInstalled, !windowSwitcher { windowSwitcher = true }
+            if feature.switcherOn(afterSettingInstalled: installed, current: windowSwitcher) != windowSwitcher { windowSwitcher = true }
             return
         }
         if installed { installedFeatures.insert(feature) } else { installedFeatures.remove(feature) }
@@ -247,7 +247,7 @@ final class AppSettings {
         defaults.set(installed, forKey: feature.installedKey)
         onFeatureInstallChange?(feature)
         // 卡片和貓咪快捷選單面板都走這裡；順序和原本卡片的一樣，先通知加入、再打開開關
-        if installed, feature.switchesOnWhenInstalled { windowSwitcher = true }
+        if feature.switcherOn(afterSettingInstalled: installed, current: windowSwitcher) != windowSwitcher { windowSwitcher = true }
     }
 
     /// 可選的更新頻率（秒）

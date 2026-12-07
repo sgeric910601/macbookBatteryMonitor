@@ -89,7 +89,8 @@ struct MonitorPanel: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(ejector.ejecting != nil)
-                .help(ejector.ejecting == volume.id ? "正在退出…" : "退出「\(volume.name)」")
+                // 系統以整顆實體磁碟為單位退出：同一顆磁碟的其他分割區也會一起退出
+                .help(ejector.ejecting == volume.id ? "正在退出…" : "退出「\(volume.name)」（同一顆磁碟的其他分割區也會一起退出）")
                 .accessibilityLabel("退出\(volume.name)")
             }
             Button(action: onSettings) {

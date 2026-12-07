@@ -802,7 +802,10 @@ private struct UsageBar: View {
         Capsule()
             .fill(Color.secondary.opacity(0.2))
             .overlay(alignment: .leading) {
-                Capsule().fill(tint).scaleEffect(x: max(0, min(1, fraction)), anchor: .leading)
+                // 改寬度而不是水平縮放：縮放會把兩端的圓角一起壓扁，用量小時左端看起來是方的
+                GeometryReader { proxy in
+                    Capsule().fill(tint).frame(width: proxy.size.width * max(0, min(1, fraction)))
+                }
             }
             .frame(height: 6)
             .accessibilityElement()

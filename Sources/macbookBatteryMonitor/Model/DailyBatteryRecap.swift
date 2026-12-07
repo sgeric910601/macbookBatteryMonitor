@@ -78,7 +78,7 @@ struct DailyBatteryRecap: Equatable {
         return points
     }
 
-    /// 每筆的系統耗電 × 到下一筆的時間累加成 Wh，seconds 是有功率紀錄的時間；都沒有功率資料時 wh 是 nil
+    /// 每筆的系統耗電 × 到下一筆的時間累加成 Wh，seconds 是有功率紀錄的時間（紀錄之間的空白每段最多算 3 分鐘）；都沒有功率資料時 wh 是 nil
     static func energy(_ points: [HistorySample]) -> (wh: Double?, seconds: TimeInterval) {
         var joules: Double?
         var seconds: TimeInterval = 0
@@ -124,7 +124,7 @@ struct DailyBatteryRecap: Equatable {
 /// 桌上型 Mac 的「回顧」：沒有電量，只從耗電歷史算整機用電
 struct DailyEnergyRecap: Equatable {
     var energyWh: Double?
-    /// 有功率紀錄的時間（醒著、App 開著）
+    /// 有功率紀錄的時間（睡眠與 App 沒在執行的空白每段最多算 3 分鐘）
     var activeSeconds: TimeInterval = 0
     var peakWatts: Double?
     var lowestWatts: Double?

@@ -1089,11 +1089,12 @@ final class DiskEjector {
     func eject(_ volume: ExternalVolume, among volumes: [ExternalVolume]) {
         guard ejecting == nil, ExternalDisk.canEject(volume.mountPoint) else { return }
         ejecting = volume.id
-        errors[volume.id] = nil
         let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
         let whole = ExternalDisk.wholeDisk(volume.deviceNode)
         let siblings = volumes.filter { $0.id != volume.id && whole != nil && ExternalDisk.wholeDisk($0.deviceNode) == whole }
             .map(\.mountPoint)
+        // 整顆磁碟的舊說明一起清掉：再次失敗時說明才算新出現，面板才會切過去
+        for point in [volume.mountPoint] + siblings { errors[point] = nil }
         // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板（statfs 遇到卡住的磁碟也可能等很久，一起放到背景）
         DispatchQueue.global(qos: .userInitiated).async {
             let points = [volume.mountPoint] + siblings

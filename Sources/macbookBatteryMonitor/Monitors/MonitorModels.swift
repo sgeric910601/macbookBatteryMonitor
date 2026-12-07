@@ -383,7 +383,7 @@ enum ExternalDisk {
                     : "無法退出：\(e.localizedDescription)"
     }
 
-    /// 掛在這個路徑上的檔案系統 ID；路徑不是掛載點時是 nil。拔掉後插回同名磁碟，ID 會不同
+    /// 掛在這個路徑上的檔案系統 ID；路徑不是掛載點時是 nil。拔掉後再掛上通常會不同（f_fsid 含裝置號，同一個裝置號被重用時可能相同）
     static func mountedID(_ mountPoint: String) -> String? {
         var info = statfs()
         guard statfs(mountPoint, &info) == 0 else { return nil }

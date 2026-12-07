@@ -74,7 +74,7 @@ struct MonitorPanel: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
-            if let volume = ejectTarget, disk.externalStats[volume.id]?.lifetime != nil,
+            if let volume = ejectTarget, !DiskEjectStatus.fitsInPage(volume.id, disk: disk),
                ejector.ejecting == volume.id || ejector.errors[volume.id] != nil {
                 DiskEjectStatus(id: volume.id)
             } else if let updated {
@@ -597,9 +597,9 @@ private struct DiskPanel: View {
             .frame(width: width)
             .clipped()
             // 退出的過程與失敗原因放在外接磁碟頁底部的空位（本機磁碟多一列通電時間，外接磁碟頁比較矮），不增加面板高度；
-            // 讀得到通電時間的外接磁碟沒有空位，改由頁尾顯示
+            // 沒有這個空位時（見 DiskEjectStatus.fitsInPage）改由頁尾顯示
             .overlay(alignment: .bottomLeading) {
-                if let id = selected, disk.externalStats[id]?.lifetime == nil {
+                if let id = selected, DiskEjectStatus.fitsInPage(id, disk: disk) {
                     DiskEjectStatus(id: id)
                 }
             }
@@ -1084,14 +1084,14 @@ final class DiskEjector {
         ejecting = volume.id
         errors[volume.id] = nil
         let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
-        let mountedID = ExternalDisk.mountedID(volume.mountPoint)
-        // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板
+        // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板（statfs 遇到卡住的磁碟也可能等很久，一起放到背景）
         DispatchQueue.global(qos: .userInitiated).async {
+            let mountedID = ExternalDisk.mountedID(volume.mountPoint)
             var message: String?
             do {
                 try NSWorkspace.shared.unmountAndEjectDevice(at: url)
             } catch {
-                // 退出途中被拔掉（或已經換成另一顆同名的磁碟）就不留說明，免得出現在之後插上的磁碟上
+                // 退出途中被拔掉（或掛載點已換成別的檔案系統）就不留說明，免得出現在之後插上的磁碟上
                 if mountedID != nil, ExternalDisk.mountedID(volume.mountPoint) == mountedID {
                     message = ExternalDisk.ejectFailureMessage(error)
                 }
@@ -1115,6 +1115,11 @@ final class DiskEjector {
 private struct DiskEjectStatus: View {
     let id: String
     private let ejector = DiskEjector.shared
+
+    /// 外接磁碟頁底部有空位：本機磁碟有通電時間這一列、這顆外接磁碟沒有，外接頁才比本機頁矮一列
+    static func fitsInPage(_ id: String, disk: DiskMonitor) -> Bool {
+        disk.volumeLifetime != nil && disk.externalStats[id]?.lifetime == nil
+    }
 
     var body: some View {
         Group {

@@ -84,7 +84,7 @@ struct MonitorPanel: View {
             }
             Spacer()
             if let volume = ejectTarget, ExternalDisk.canEject(volume.mountPoint) {
-                Button { ejector.eject(volume) } label: {
+                Button { ejector.eject(volume, among: disk.externalVolumes) } label: {
                     Image(systemName: "eject")
                 }
                 .buttonStyle(.borderless)
@@ -623,6 +623,12 @@ private struct DiskPanel: View {
                 step(pages, by: delta)
             }
         }
+        // 說明掛到別頁時（按下的分割區已被卸載，改掛在同一顆磁碟還在的分割區上）切過去，使用者才看得到原因
+        .onChange(of: ejector.errors) { old, new in
+            guard let id = new.keys.first(where: { old[$0] == nil }), id != selected,
+                  let target = pages.firstIndex(of: id) else { return }
+            select(pages, to: target, forward: target > index)
+        }
     }
 
     /// 往前或往後一顆（循環）。目前的頁面在按下時才讀，連點時不會用到舊的位置
@@ -1079,27 +1085,34 @@ final class DiskEjector {
         }
     }
 
-    func eject(_ volume: ExternalVolume) {
+    /// volumes：目前所有外接磁碟，用來找同一顆磁碟的其他分割區
+    func eject(_ volume: ExternalVolume, among volumes: [ExternalVolume]) {
         guard ejecting == nil, ExternalDisk.canEject(volume.mountPoint) else { return }
         ejecting = volume.id
         errors[volume.id] = nil
         let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
+        let whole = ExternalDisk.wholeDisk(volume.deviceNode)
+        let siblings = volumes.filter { $0.id != volume.id && whole != nil && ExternalDisk.wholeDisk($0.deviceNode) == whole }
+            .map(\.mountPoint)
         // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板（statfs 遇到卡住的磁碟也可能等很久，一起放到背景）
         DispatchQueue.global(qos: .userInitiated).async {
-            let mountedID = ExternalDisk.mountedID(volume.mountPoint)
+            let points = [volume.mountPoint] + siblings
+            let ids = { points.reduce(into: [String: String]()) { $0[$1] = ExternalDisk.mountedID($1) } }
+            let before = ids()
+            var targets: [String] = []
             var message: String?
             do {
                 try NSWorkspace.shared.unmountAndEjectDevice(at: url)
             } catch {
                 // 退出途中被拔掉（或掛載點已換成別的檔案系統）就不留說明，免得出現在之後插上的磁碟上
-                if mountedID != nil, ExternalDisk.mountedID(volume.mountPoint) == mountedID {
-                    message = ExternalDisk.ejectFailureMessage(error)
-                }
+                targets = ExternalDisk.failureTargets(volume.mountPoint, siblings: siblings, before: before, after: ids())
+                if !targets.isEmpty { message = ExternalDisk.ejectFailureMessage(error) }
             }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self.ejecting = nil
-                    self.errors[volume.id] = message
+                    self.errors[volume.id] = nil
+                    for target in targets { self.errors[target] = message }
                     // 說明只顯示在那顆磁碟的頁面，VoiceOver 使用者可能沒停在那裡，所以另外唸出來
                     if let message {
                         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,

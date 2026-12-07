@@ -383,6 +383,21 @@ enum ExternalDisk {
                     : "無法退出：\(e.localizedDescription)"
     }
 
+    /// 分割區所在的整顆磁碟："/dev/disk11s2" → "/dev/disk11"；不是分割區時是 nil
+    /// shortcut: APFS 卷宗在合成的容器磁碟上，只認得同一個容器裡的卷宗；要涵蓋同一顆實體碟的其他容器得查 IOKit
+    static func wholeDisk(_ deviceNode: String) -> String? {
+        guard let range = deviceNode.range(of: #"^/dev/disk[0-9]+(?=s[0-9]+$)"#, options: .regularExpression) else { return nil }
+        return String(deviceNode[range])
+    }
+
+    /// 退出失敗時說明要掛在哪些掛載點（ID 是退出前後的 mountedID）：按下的那個還在就掛在它上面；
+    /// 它已經被卸載（系統先退了它、再因同一顆磁碟的其他分割區使用中而失敗）就掛在還在的其他分割區上，不然使用者看不到原因
+    static func failureTargets(_ mountPoint: String, siblings: [String],
+                               before: [String: String], after: [String: String]) -> [String] {
+        let stillThere = { (point: String) in before[point] != nil && after[point] == before[point] }
+        return stillThere(mountPoint) ? [mountPoint] : siblings.filter(stillThere)
+    }
+
     /// 掛在這個路徑上的檔案系統 ID；路徑不是掛載點時是 nil。拔掉後再掛上通常會不同（f_fsid 含裝置號，同一個裝置號被重用時可能相同）
     static func mountedID(_ mountPoint: String) -> String? {
         var info = statfs()

@@ -27,6 +27,26 @@ final class ExternalDiskTests {
     }
 
     /// 只有真的掛載點才有 ID：一般資料夾、不存在的路徑都是 nil
+    func testWholeDisk() {
+        XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk11s2"), "/dev/disk11")
+        XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk4s10"), "/dev/disk4")
+        XCTAssertNil(ExternalDisk.wholeDisk("/dev/disk11"))
+        XCTAssertNil(ExternalDisk.wholeDisk("disk11s2"))
+        XCTAssertNil(ExternalDisk.wholeDisk(""))
+    }
+
+    /// 按下 A、系統先卸載 A 再因 B 使用中失敗：說明改掛在 B；A 還在就掛在 A；都不在（拔掉）就不掛
+    func testFailureTargets() {
+        let a = "/Volumes/A", b = "/Volumes/B", c = "/Volumes/C"
+        let before = [a: "1:1", b: "2:1", c: "3:1"]
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: before), [a])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: [b: "2:1"]), [b])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: [:]), [])
+        // 同一路徑換成別的檔案系統：不算還在
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b], before: before, after: [a: "9:9", b: "8:8"]), [])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [], before: [:], after: [:]), [])
+    }
+
     func testMountedIDOnlyForMountPoints() {
         XCTAssertTrue(ExternalDisk.mountedID("/") != nil)
         XCTAssertTrue(ExternalDisk.mountedID("/") == ExternalDisk.mountedID("/"))

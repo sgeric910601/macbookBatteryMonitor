@@ -19,7 +19,7 @@ final class ExternalDiskTests {
 
     /// 使用中（實測 macOS 回報 OSStatus -47）才叫使用者關檔案；其他錯誤（例如已經拔掉的 -36）附系統說明
     func testEjectFailureMessage() {
-        let busy = "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+        let busy = "無法退出：磁碟可能使用中，請先關閉相關的檔案或 App"
         XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSOSStatusErrorDomain, code: -47)) == busy)
         XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSPOSIXErrorDomain, code: Int(EBUSY))) == busy)
         let gone = NSError(domain: NSOSStatusErrorDomain, code: -36)

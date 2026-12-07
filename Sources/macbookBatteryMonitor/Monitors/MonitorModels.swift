@@ -379,7 +379,7 @@ enum ExternalDisk {
     static func ejectFailureMessage(_ error: Error) -> String {
         let e = error as NSError
         let busy = (e.domain == NSOSStatusErrorDomain && e.code == -47) || (e.domain == NSPOSIXErrorDomain && e.code == Int(EBUSY))
-        return busy ? "無法退出：可能有程式正在使用這顆磁碟，請先關閉相關的檔案或 App 再試一次。"
+        return busy ? "無法退出：磁碟可能使用中，請先關閉相關的檔案或 App"
                     : "無法退出：\(e.localizedDescription)"
     }
 

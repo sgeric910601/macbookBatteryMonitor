@@ -74,14 +74,9 @@ struct MonitorPanel: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
-            // 退出失敗的說明放在頁尾、只佔一行，出現或消失時面板高度不會跳；完整內容在提示與 VoiceOver
-            if let volume = ejectTarget, let error = ejector.errors[volume.id] {
-                Text(error)
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(error)
+            if let volume = ejectTarget, disk.externalStats[volume.id]?.lifetime != nil,
+               ejector.ejecting == volume.id || ejector.errors[volume.id] != nil {
+                DiskEjectStatus(id: volume.id)
             } else if let updated {
                 Text("\(AppSettings.shared.updateText)・\(updated.formatted(date: .omitted, time: .standard))")
                     .font(.caption2)
@@ -600,6 +595,13 @@ private struct DiskPanel: View {
             }
             .frame(width: width)
             .clipped()
+            // 退出的過程與失敗原因放在外接磁碟頁底部的空位（本機磁碟多一列通電時間，外接磁碟頁比較矮），不增加面板高度；
+            // 讀得到通電時間的外接磁碟沒有空位，改由頁尾顯示
+            .overlay(alignment: .bottomLeading) {
+                if let id = selected, disk.externalStats[id]?.lifetime == nil {
+                    DiskEjectStatus(id: id)
+                }
+            }
         }
         .background(DiskSwipeAnchor(monitor: swipe))
         // 目前顯示的外接磁碟交給頁尾，頁尾才知道要不要顯示退出按鈕
@@ -1105,6 +1107,31 @@ final class DiskEjector {
                 }
             }
         }
+    }
+}
+
+/// 退出中顯示「正在退出…」，失敗時顯示原因；只佔一行，完整內容在提示與 VoiceOver
+private struct DiskEjectStatus: View {
+    let id: String
+    private let ejector = DiskEjector.shared
+
+    var body: some View {
+        Group {
+            if ejector.ejecting == id {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text("正在退出…")
+                }
+                .foregroundStyle(.secondary)
+            } else if let error = ejector.errors[id] {
+                Text(error)
+                    .foregroundStyle(.orange)
+                    .truncationMode(.tail)
+                    .help(error)
+            }
+        }
+        .font(.caption2)
+        .lineLimit(1)
     }
 }
 

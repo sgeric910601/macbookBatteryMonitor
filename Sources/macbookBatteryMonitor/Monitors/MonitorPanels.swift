@@ -625,7 +625,9 @@ private struct DiskPanel: View {
         }
         // 說明掛到別頁時（按下的分割區已被卸載，改掛在同一顆磁碟還在的分割區上）切過去，使用者才看得到原因
         .onChange(of: ejector.errors) { old, new in
-            guard let id = new.keys.first(where: { old[$0] == nil }), id != selected,
+            // 依頁面順序找，切到哪頁才固定；目前這頁也有新說明就留在原地
+            let fresh = pages.compactMap { $0 }.filter { new[$0] != nil && old[$0] == nil }
+            guard let id = fresh.first, !fresh.contains(where: { $0 == selected }),
                   let target = pages.firstIndex(of: id) else { return }
             select(pages, to: target, forward: target > index)
         }

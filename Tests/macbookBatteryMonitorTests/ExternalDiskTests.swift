@@ -26,7 +26,7 @@ final class ExternalDiskTests {
         XCTAssertTrue(ExternalDisk.ejectFailureMessage(gone) == "無法退出：\(gone.localizedDescription)")
     }
 
-    /// 只有真的掛載點才有 ID：一般資料夾、不存在的路徑都是 nil
+    /// 分割區的裝置名稱換成整顆磁碟；本身就是整顆磁碟或格式不對時是 nil
     func testWholeDisk() {
         XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk11s2"), "/dev/disk11")
         XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk4s10"), "/dev/disk4")
@@ -47,6 +47,7 @@ final class ExternalDiskTests {
         XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [], before: [:], after: [:]), [])
     }
 
+    /// 只有真的掛載點才有 ID：一般資料夾、不存在的路徑都是 nil
     func testMountedIDOnlyForMountPoints() {
         XCTAssertTrue(ExternalDisk.mountedID("/") != nil)
         XCTAssertTrue(ExternalDisk.mountedID("/") == ExternalDisk.mountedID("/"))

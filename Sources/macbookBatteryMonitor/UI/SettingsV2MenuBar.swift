@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 新版設定 →「選單列」：每個顯示方式直接畫出選單列上的樣子（和 AppDelegate 一樣用 StatusIconRenderer 組），
+/// 新版設定 →「電源顯示」：每個顯示方式直接畫出選單列上的樣子（和 AppDelegate 一樣用 StatusIconRenderer 組），
 /// 充電圖示的預覽固定顯示，自訂選項收合。
 struct SettingsV2MenuBarPage: View {
     let settings: AppSettings
@@ -15,11 +15,11 @@ struct SettingsV2MenuBarPage: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle("電池圖示", systemImage: "menubar.rectangle")
+                CardTitle(hasBattery ? "電池圖示" : "選單列圖示", systemImage: "menubar.rectangle")
                 if hasBattery {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
                         ForEach(MenuBarDisplay.allCases) { display in
-                            DisplayOption(display: display, selected: settings.display == display,
+                            DisplayOption(title: display.title, selected: settings.display == display,
                                           preview: preview(display, state: .discharging)) {
                                 settings.display = display
                             }
@@ -27,8 +27,14 @@ struct SettingsV2MenuBarPage: View {
                     }
                 } else {
                     // 桌上型 Mac 也看這個設定（AppDelegate.updateDesktopStatusItem 依「只有圖示」「只有百分比」決定顯示什麼）
-                    SettingsPicker("顯示方式", selection: Binding(get: { settings.display }, set: { settings.display = $0 }),
-                                   options: MenuBarDisplay.allCases.map { ($0, $0.title) })
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 8) {
+                        ForEach(MenuBarDisplay.desktopChoices) { display in
+                            DisplayOption(title: display.desktopTitle, selected: settings.display.desktopEquivalent == display,
+                                          preview: desktopPreview(display)) {
+                                settings.display = display
+                            }
+                        }
+                    }
                     Text("沒有電池的 Mac 在選單列顯示系統耗電瓦數。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -67,6 +73,18 @@ struct SettingsV2MenuBarPage: View {
                     .monospacedDigit()
             }
             if !inlinePercent, let icon { Image(nsImage: icon) }
+        }
+    }
+
+    /// 桌上型的選單列：和 AppDelegate.updateDesktopStatusItem 一樣，瓦數在電腦圖示左邊
+    @ViewBuilder private func desktopPreview(_ display: MenuBarDisplay) -> some View {
+        HStack(spacing: 4) {
+            if display != .iconOnly {
+                Text("12 W").font(.system(size: 13, weight: .medium)).monospacedDigit()
+            }
+            if display != .percentOnly {
+                Image(systemName: "desktopcomputer").font(.system(size: 13))
+            }
         }
     }
 
@@ -122,7 +140,7 @@ struct SettingsV2MenuBarPage: View {
 
 /// 一個顯示方式：上面是選單列的樣子，下面是名稱；選到的有框
 private struct DisplayOption<Preview: View>: View {
-    let display: MenuBarDisplay
+    let title: String
     let selected: Bool
     let preview: Preview
     let select: () -> Void
@@ -131,7 +149,7 @@ private struct DisplayOption<Preview: View>: View {
         Button(action: select) {
             VStack(spacing: 8) {
                 MenuBarSample { preview }
-                Text(display.title)
+                Text(title)
                     .font(.caption)
                     .foregroundStyle(selected ? .primary : .secondary)
                     .multilineTextAlignment(.center)
@@ -146,7 +164,7 @@ private struct DisplayOption<Preview: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("選單列顯示方式：\(display.title)")
+        .accessibilityLabel("選單列顯示方式：\(title)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

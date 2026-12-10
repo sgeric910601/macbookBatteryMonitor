@@ -10,6 +10,8 @@ struct SettingsV2XDRPage: View {
     let ui: PanelState
     let state: SettingsV2State
     private let control = XDRBrightnessController.shared
+    /// 螢幕清單不會通知 SwiftUI：出現時和螢幕設定變動時重新檢查（和功能管理頁一樣）
+    @State private var supported = true
     @Environment(\.settingsV2Tint) private var tint
 
     private typealias SwitchRow = SettingsView.SwitchRow
@@ -40,12 +42,17 @@ struct SettingsV2XDRPage: View {
                     V2Switch(title: "啟用內建螢幕增亮",
                              isOn: Binding(get: { installed && control.enabled }, set: setBoost),
                              tint: tint ?? .accentColor)
-                        .disabled(!installed || !control.supported || control.preparing)
+                        .disabled(!installed || !supported || control.preparing)
+                }
+                if !supported {
+                    Label("沒有支援的內建 XDR 螢幕（筆電闔上時也無法使用）", systemImage: "exclamationmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
                 if !installed {
                     V2Note("啟用後會監聽亮度鍵（亮度鍵到頂後自動增亮時），並增加耗電。")
                     Button("啟用\(ExtensionFeature.xdrBrightness.title)") { settings.setInstalled(.xdrBrightness, true) }
-                        .disabled(!control.supported)
+                        .disabled(!supported)
                 } else {
                     Divider()
                     statusRow
@@ -69,7 +76,7 @@ struct SettingsV2XDRPage: View {
                         get: { settings.xdrAutomaticActivation },
                         set: { settings.xdrAutomaticActivation = $0 }
                     ))
-                    .disabled(!control.supported)
+                    .disabled(!supported)
                     if settings.xdrAutomaticActivation { keysRow }
                     HStack {
                         Button("還原亮度") { _ = control.disable() }
@@ -88,12 +95,16 @@ struct SettingsV2XDRPage: View {
                 }
             }
         }
+        .onAppear { supported = control.checkSupport() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+            supported = control.checkSupport()
+        }
     }
 
-    /// 增亮中：綠色「運作中」；否則顯示控制器回報的原因（例如不支援的螢幕、30 分鐘已到）
+    /// 增亮中：綠色，附控制器回報的目前狀態（例如「增亮設定 115%…」）；否則顯示原因（例如不支援的螢幕、30 分鐘已到）
     @ViewBuilder private var statusRow: some View {
         if control.enabled {
-            Label("增亮中", systemImage: "checkmark.circle.fill")
+            Label(control.status.isEmpty ? "增亮中" : "增亮中・\(control.status)", systemImage: "checkmark.circle.fill")
                 .font(.caption)
                 .foregroundStyle(.green)
         } else if !control.status.isEmpty {

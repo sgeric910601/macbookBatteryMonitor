@@ -802,8 +802,12 @@ private struct UsageBar: View {
         Capsule()
             .fill(Color.secondary.opacity(0.2))
             .overlay(alignment: .leading) {
-                Capsule().fill(tint).scaleEffect(x: max(0, min(1, fraction)), anchor: .leading)
+                // 改寬度不縮放（縮放會壓扁圓角），再用整條的膠囊形裁切：填色比高度還窄時，左端仍跟著軌道的圓角
+                GeometryReader { proxy in
+                    Capsule().fill(tint).frame(width: proxy.size.width * max(0, min(1, fraction)))
+                }
             }
+            .clipShape(Capsule())
             .frame(height: 6)
             .accessibilityElement()
             .accessibilityLabel("已使用")

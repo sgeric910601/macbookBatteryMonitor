@@ -62,7 +62,7 @@ enum StartupItemInspector {
         let valid = verifiedSigner.map { SecStaticCodeCheckValidity(staticCode, [], $0) == errSecSuccess } ?? false
         if let certs = dict[kSecCodeInfoCertificates as String] as? [SecCertificate], let leaf = certs.first,
            let summary = SecCertificateCopySubjectSummary(leaf) as String? {
-            info.signer = valid ? summary : summary + "（未驗證）"
+            info.signer = valid ? summary : String(localized: "\(summary)（未驗證）")
         }
         if let plist = dict[kSecCodeInfoPList as String] as? [String: Any] {
             if let id = plist["CFBundleIdentifier"] as? String { info.identifier = id }

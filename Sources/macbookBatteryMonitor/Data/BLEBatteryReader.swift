@@ -171,7 +171,7 @@ final class BLEBatteryReader: NSObject, CBCentralManagerDelegate, CBPeripheralDe
         guard error == nil, characteristic.uuid == Self.batteryLevel,
               let level = PeripheralParse.bluetoothLELevel(characteristic.value) else { return }
         let reading = Reading(id: "ble-" + peripheral.identifier.uuidString.lowercased(),
-                              name: peripheral.name ?? "藍牙設備", level: level, date: Date(),
+                              name: peripheral.name ?? String(localized: "藍牙設備"), level: level, date: Date(),
                               model: models[peripheral.identifier])
         let changed = readings[peripheral.identifier].map { $0.level != level || $0.name != reading.name || $0.model != reading.model } ?? true
         readings[peripheral.identifier] = reading

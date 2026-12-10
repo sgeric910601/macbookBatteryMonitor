@@ -10,9 +10,9 @@ struct MouseButtons: Equatable {
 
         var title: String {
             switch self {
-            case .none: return "不處理"
-            case .back: return "上一頁（⌘[）"
-            case .forward: return "下一頁（⌘]）"
+            case .none: return String(localized: "不處理")
+            case .back: return String(localized: "上一頁（⌘[）")
+            case .forward: return String(localized: "下一頁（⌘]）")
             case .missionControl: return "Mission Control"
             }
         }

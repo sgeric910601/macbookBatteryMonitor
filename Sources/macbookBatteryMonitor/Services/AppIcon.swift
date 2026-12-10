@@ -9,10 +9,10 @@ enum AppIconColor: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .mint: return "薄荷綠"
-        case .peach: return "暖杏色"
-        case .night: return "深夜藍"
-        case .sky: return "天空藍"
+        case .mint: return String(localized: "薄荷綠")
+        case .peach: return String(localized: "暖杏色")
+        case .night: return String(localized: "深夜藍")
+        case .sky: return String(localized: "天空藍")
         }
     }
 
@@ -57,11 +57,11 @@ enum AppIconChanger {
             image = nil
         } else {
             guard let url = Bundle.main.url(forResource: "icon-\(color.rawValue)", withExtension: "png"),
-                  let loaded = NSImage(contentsOf: url) else { return "找不到這個顏色的圖示檔" }
+                  let loaded = NSImage(contentsOf: url) else { return String(localized: "找不到這個顏色的圖示檔") }
             image = loaded
         }
         guard NSWorkspace.shared.setIcon(image, forFile: path, options: []) else {
-            return "無法更換圖示：App 所在位置沒有寫入權限"
+            return String(localized: "無法更換圖示：App 所在位置沒有寫入權限")
         }
         refreshCaches(path)
         return nil

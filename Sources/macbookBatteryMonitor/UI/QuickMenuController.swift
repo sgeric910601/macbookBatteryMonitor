@@ -28,8 +28,8 @@ final class QuickMenuController: NSObject, NSPopoverDelegate {
         guard item == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.image = Self.catIcon()
-        item.button?.toolTip = "快捷選單"
-        item.button?.setAccessibilityLabel("快捷選單")
+        item.button?.toolTip = String(localized: "快捷選單")
+        item.button?.setAccessibilityLabel(String(localized: "快捷選單"))
         item.button?.target = self
         item.button?.action = #selector(itemClicked)
         self.item = item
@@ -40,7 +40,7 @@ final class QuickMenuController: NSObject, NSPopoverDelegate {
         let height: CGFloat = 18
         guard let url = Bundle.main.url(forResource: "icon-cat", withExtension: "png"), let photo = NSImage(contentsOf: url),
               photo.size.height > 0 else {
-            let symbol = NSImage(systemSymbolName: "cat", accessibilityDescription: "快捷選單")
+            let symbol = NSImage(systemSymbolName: "cat", accessibilityDescription: String(localized: "快捷選單"))
             symbol?.isTemplate = true
             return symbol
         }

@@ -21,7 +21,7 @@ struct DesktopPanelView: View {
             DesktopPowerSection(breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive,
                                 hasBuiltInDisplay: desktop.hasBuiltInDisplay)
             Picker("", selection: ui.binding(\.tab)) {
-                ForEach(BottomTab.allCases, id: \.self) { Text($0.title(desktop: true)).tag($0) }
+                ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle(desktop: true)).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -118,19 +118,19 @@ private struct DesktopDetailsView: View {
 
     private var rows: [(String, String)] {
         var rows: [(String, String)] = [
-            ("系統耗電", Format.watts(desktop.systemWatts)),
-            ("近 3 分鐘", Format.watts(desktop.averageWatts)),
-            ("CPU 功耗", Format.watts(breakdown.cpuWatts)),
-            ("GPU 功耗", Format.watts(breakdown.gpuWatts)),
+            (String(localized: "系統耗電"), Format.watts(desktop.systemWatts)),
+            (String(localized: "近 3 分鐘"), Format.watts(desktop.averageWatts)),
+            (String(localized: "CPU 功耗"), Format.watts(breakdown.cpuWatts)),
+            (String(localized: "GPU 功耗"), Format.watts(breakdown.gpuWatts)),
         ]
-        if breakdown.aneAvailable { rows.append(("ANE 功耗", Format.watts(breakdown.aneWatts))) }
+        if breakdown.aneAvailable { rows.append((String(localized: "ANE 功耗"), Format.watts(breakdown.aneWatts))) }
         rows += [
-            ("晶片運算", Format.watts(breakdown.chipWatts)),
-            ("其他", Format.watts(breakdown.otherWatts)),
-            ("低耗電模式", desktop.lowPowerMode ? "開啟" : "關閉"),
-            ("已開機", uptimeText),
-            ("處理器", desktop.processor),
-            ("機型", desktop.model),
+            (String(localized: "晶片運算"), Format.watts(breakdown.chipWatts)),
+            (String(localized: "其他"), Format.watts(breakdown.otherWatts)),
+            (String(localized: "低耗電模式"), desktop.lowPowerMode ? String(localized: "開啟") : String(localized: "關閉")),
+            (String(localized: "已開機"), uptimeText),
+            (String(localized: "處理器"), desktop.processor),
+            (String(localized: "機型"), desktop.model),
         ]
         return rows
     }
@@ -138,7 +138,7 @@ private struct DesktopDetailsView: View {
     private var uptimeText: String {
         let minutes = Int(desktop.uptime / 60)
         guard minutes >= 24 * 60 else { return Format.duration(minutes) }
-        return "\(minutes / (24 * 60)) 天 \(minutes % (24 * 60) / 60) 小時"
+        return String(localized: "\(minutes / (24 * 60)) 天 \(minutes % (24 * 60) / 60) 小時")
     }
 
     private func cell(_ row: (String, String)) -> some View {

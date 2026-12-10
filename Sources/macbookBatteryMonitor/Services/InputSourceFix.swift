@@ -240,7 +240,7 @@ final class ShiftTap: @unchecked Sendable {
             ready.signal()
             CFRunLoopRun()
         }
-        thread.name = "Shift 半形"
+        thread.name = "Shift 半形"  // l10n-ignore: 執行緒名稱，只在除錯工具裡看得到
         thread.qualityOfService = .userInteractive
         thread.start()
         ready.wait()

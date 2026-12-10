@@ -4,7 +4,7 @@ import Observation
 
 @MainActor @Observable
 final class XDRBrightnessKeys {
-    private(set) var status = "未連動"
+    private(set) var status = String(localized: "未連動")
     @ObservationIgnored private var tap: CFMachPort?
     @ObservationIgnored private var sequence = XDRBrightnessKeySequence()
     private let adjust: (Bool) -> Bool
@@ -17,7 +17,7 @@ final class XDRBrightnessKeys {
     func start() {
         guard AXIsProcessTrusted(), !EventTapAccess.shared.isLost else {
             if tap != nil { stop() }
-            status = "亮度鍵需要輔助使用權限；滑桿仍可使用"
+            status = String(localized: "亮度鍵需要輔助使用權限；滑桿仍可使用")
             return
         }
         if let tap, CFMachPortIsValid(tap), CGEvent.tapIsEnabled(tap: tap) { return }
@@ -48,17 +48,17 @@ final class XDRBrightnessKeys {
                     if state == 0xB, owner.sequence.consumeUp(code: code) { return nil }
                     return Unmanaged.passUnretained(event)
                 }
-            }, userInfo: pointer, loop: CFRunLoopGetMain()) else { status = "無法連動亮度鍵；請使用滑桿"; return }
+            }, userInfo: pointer, loop: CFRunLoopGetMain()) else { status = String(localized: "無法連動亮度鍵；請使用滑桿"); return }
         self.tap = tap
         CGEvent.tapEnable(tap: tap, enable: true)
-        status = "亮度鍵已連動；每格調整 5%"
+        status = String(localized: "亮度鍵已連動；每格調整 5%")
     }
 
     func stop() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false); CFMachPortInvalidate(tap) }
         tap = nil
         sequence = XDRBrightnessKeySequence()
-        status = "未連動"
+        status = String(localized: "未連動")
     }
 
     static func nativeBrightness(_ display: CGDirectDisplayID?) -> Float? {

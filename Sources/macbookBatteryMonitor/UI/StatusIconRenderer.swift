@@ -68,7 +68,7 @@ enum StatusIconRenderer {
             }
             return true
         }
-        image.accessibilityDescription = "電池 \(percent)%"
+        image.accessibilityDescription = String(localized: "電池 \(percent)%")
         return image
     }
 

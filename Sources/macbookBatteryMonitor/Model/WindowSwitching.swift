@@ -28,10 +28,10 @@ struct SwitcherWindow: Equatable, Identifiable {
 
     /// 視窗目前的特別狀態（沒有視窗、縮到最小、隱藏、全螢幕、在別的 Space）；一般視窗為 nil
     var statusText: String? {
-        if isWindowless { return "沒有視窗" }
-        if isMinimized { return "已縮到最小" }
-        if isHidden { return "已隱藏" }
-        if isFullscreen { return "全螢幕" }
+        if isWindowless { return String(localized: "沒有視窗") }
+        if isMinimized { return String(localized: "已縮到最小") }
+        if isHidden { return String(localized: "已隱藏") }
+        if isFullscreen { return String(localized: "全螢幕") }
         if let spaceNumber { return "Space \(spaceNumber)" }
         return nil
     }
@@ -42,7 +42,7 @@ struct SwitcherWindow: Equatable, Identifiable {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty, trimmed != appName { parts.append(trimmed) }
         if let statusText { parts.append(statusText) }
-        return parts.joined(separator: "，")
+        return parts.joined(separator: Separator.comma)
     }
 
     /// 清單上顯示的名稱：沒有標題的視窗用 App 名稱
@@ -269,7 +269,7 @@ struct SwitcherShortcut: Equatable {
         if hold.contains(.control) { symbols += "⌃" }
         if hold.contains(.option) { symbols += "⌥" }
         if hold.contains(.command) { symbols += "⌘" }
-        return symbols + " " + (Self.keyNames[keyCode] ?? "按鍵 \(keyCode)")
+        return symbols + " " + (Self.keyNames[keyCode] ?? String(localized: "按鍵 \(Int(keyCode))"))
     }
 }
 

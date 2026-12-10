@@ -10,7 +10,7 @@ final class NetworkStatusMonitor {
     static let shared = NetworkStatusMonitor()
 
     private(set) var vpnConnections: [NetworkStatus.VPNConnection] = []
-    private(set) var notes: [String] = []
+    private(set) var notes: [NetworkStatus.Note] = []
     @ObservationIgnored private var monitor: NWPathMonitor?
     /// VPN 連上、斷線不一定會改變網路路徑：面板開著時每 30 秒重讀一次
     @ObservationIgnored private var timer: DispatchSourceTimer?
@@ -50,7 +50,7 @@ final class NetworkStatusMonitor {
         timer = nil
     }
 
-    private func update(notes: [String], vpn: [NetworkStatus.VPNConnection]) {
+    private func update(notes: [NetworkStatus.Note], vpn: [NetworkStatus.VPNConnection]) {
         // 面板已經關掉時，晚到的結果不用再寫入
         guard monitor != nil else { return }
         if self.notes != notes { self.notes = notes }

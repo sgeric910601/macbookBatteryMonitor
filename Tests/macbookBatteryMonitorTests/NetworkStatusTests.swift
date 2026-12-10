@@ -16,9 +16,13 @@ struct NetworkStatusTests {
 
     /// 面板上的說明：低數據模式、按流量計費、沒有網路
     func testSummary() {
-        XCTAssertEqual(NetworkStatus.notes(available: true, constrained: true, expensive: true), ["低數據模式：系統會減少背景網路用量", "按流量計費（例如手機熱點）：系統會減少背景下載"])
+        let saving = NetworkStatus.notes(available: true, constrained: true, expensive: true)
+        XCTAssertEqual(saving.map(\.text), ["低數據模式：系統會減少背景網路用量", "按流量計費（例如手機熱點）：系統會減少背景下載"])
+        XCTAssertEqual(saving.map(\.isWarning), [false, false])
         XCTAssertEqual(NetworkStatus.notes(available: true, constrained: false, expensive: false), [])
-        XCTAssertEqual(NetworkStatus.notes(available: false, constrained: false, expensive: false), ["系統判斷目前沒有可用的網路"])
+        let offline = NetworkStatus.notes(available: false, constrained: false, expensive: false)
+        XCTAssertEqual(offline.map(\.text), ["系統判斷目前沒有可用的網路"])
+        XCTAssertEqual(offline.map(\.isWarning), [true])
     }
 
     /// 系統 VPN 設定的名稱優先，它用掉的通道介面不重複列；沒登記的通道照樣列出介面名稱

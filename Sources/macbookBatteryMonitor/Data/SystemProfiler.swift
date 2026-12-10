@@ -9,14 +9,14 @@ struct SystemHealth: Codable, Equatable {
     var conditionText: String? {
         guard let condition else { return nil }
         switch condition {
-        case "Good": return "良好"
-        case "Normal": return "正常"
-        case "Fair": return "尚可"
-        case "Poor": return "不佳"
-        case "Service Recommended": return "建議維修"
-        case "Check Battery": return "請檢查電池"
-        case "Replace Soon": return "即將需要更換"
-        case "Replace Now": return "需要更換"
+        case "Good": return String(localized: "良好")
+        case "Normal": return String(localized: "正常")
+        case "Fair": return String(localized: "尚可")
+        case "Poor": return String(localized: "不佳")
+        case "Service Recommended": return String(localized: "建議維修")
+        case "Check Battery": return String(localized: "請檢查電池")
+        case "Replace Soon": return String(localized: "即將需要更換")
+        case "Replace Now": return String(localized: "需要更換")
         default: return condition
         }
     }

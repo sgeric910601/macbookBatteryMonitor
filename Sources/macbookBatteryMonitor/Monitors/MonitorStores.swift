@@ -318,8 +318,8 @@ private func previewHistory(count: Int = MonitorHistory.capacity, now: Date, _ v
 }
 
 private func previewApps(_ values: [Double]) -> [TopProcess] {
-    let apps = [("Safari", "/Applications/Safari.app"), ("照片", "/System/Applications/Photos.app"),
-                ("音樂", "/System/Applications/Music.app"), ("郵件", "/System/Applications/Mail.app"),
+    let apps = [("Safari", "/Applications/Safari.app"), (String(localized: "照片"), "/System/Applications/Photos.app"),
+                (String(localized: "音樂"), "/System/Applications/Music.app"), (String(localized: "郵件"), "/System/Applications/Mail.app"),
                 ("Finder", "/System/Library/CoreServices/Finder.app")]
     return zip(apps, values).map { TopProcess(id: $0.0.1, name: $0.0.0, value: $0.1, appPath: $0.0.1) }
 }
@@ -338,8 +338,8 @@ extension CPUMonitor {
         history = previewHistory(now: now) { (0.25 + 0.08 * sin($0 / 7) + 0.04 * sin($0 / 2.3), 0.10 + 0.05 * sin($0 / 11)) }
         topProcesses = previewApps([34.5, 12.2, 8.1, 3.4, 1.6])
         topLoaded = true
-        fans = [FanReading(id: 0, name: "左側風扇", rpm: 2323, minRPM: 2317, maxRPM: 6800),
-                FanReading(id: 1, name: "右側風扇", rpm: 2509, minRPM: 2317, maxRPM: 6800)]
+        fans = [FanReading(id: 0, name: String(localized: "左側風扇"), rpm: 2323, minRPM: 2317, maxRPM: 6800),
+                FanReading(id: 1, name: String(localized: "右側風扇"), rpm: 2509, minRPM: 2317, maxRPM: 6800)]
         temperatures = TemperatureSummary(cpu: .init(average: 52.0, maximum: 54.7), gpu: .init(average: 50.7, maximum: 51.3),
                                           soc: .init(average: 47.5, maximum: 49.2), battery: .init(average: 34.5, maximum: 34.5),
                                           storage: .init(average: 38.9, maximum: 38.9))

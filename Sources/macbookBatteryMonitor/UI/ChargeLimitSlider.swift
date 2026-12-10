@@ -9,7 +9,7 @@ struct ChargeLimitSlider: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                CardTitle("充電上限", systemImage: "battery.100percent.bolt")
+                CardTitle(String(localized: "card.chargeLimit", defaultValue: "充電上限"), systemImage: "battery.100percent.bolt")
                     .fixedSize()
                 Slider(value: position, in: 0...Double(max(1, control.options.count - 1)), step: 1) { editing in
                     control.setEditing(editing)
@@ -40,7 +40,7 @@ struct ChargeLimitSlider: View {
 
     private var note: (text: String, warning: Bool)? {
         if case .failed(let message) = control.status { return (message, true) }
-        if !control.enabled, control.limit < 100 { return ("macOS 目前暫時沒有套用這個上限。", false) }
+        if !control.enabled, control.limit < 100 { return (String(localized: "macOS 目前暫時沒有套用這個上限。"), false) }
         return nil
     }
 }

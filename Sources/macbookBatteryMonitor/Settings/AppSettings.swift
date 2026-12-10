@@ -343,7 +343,7 @@ final class AppSettings {
     /// 介面上顯示的更新頻率
     var updateText: String { Self.updateText(seconds: Int(sampleInterval)) }
 
-    static func updateText(seconds: Int) -> String { seconds <= 1 ? "每秒更新" : "每 \(seconds) 秒更新" }
+    static func updateText(seconds: Int) -> String { seconds <= 1 ? String(localized: "每秒更新") : String(localized: "每 \(seconds) 秒更新") }
 
     /// 每個系統監控模組是否在選單列顯示（並依取樣間隔更新）
     var monitorCPU: Bool {

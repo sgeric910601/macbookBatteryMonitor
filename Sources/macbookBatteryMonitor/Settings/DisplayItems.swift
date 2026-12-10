@@ -9,9 +9,9 @@ enum FlowItem: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .backlight: return "螢幕背光"
-        case .chip: return "晶片運算"
-        case .other: return "其他（估算）"
+        case .backlight: return String(localized: "螢幕背光")
+        case .chip: return String(localized: "晶片運算")
+        case .other: return String(localized: "其他（估算）")
         case .cpu: return "CPU"
         case .gpu: return "GPU"
         case .ane: return "ANE"
@@ -48,24 +48,24 @@ enum DetailField: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .voltage: return "電池電壓"
-        case .current: return "電池電流"
-        case .batteryPower: return "電池功率"
-        case .systemPower: return "系統耗電"
-        case .systemEstimate: return "系統預估"
-        case .temperature: return "電池溫度"
-        case .health: return "健康度"
-        case .computedHealth: return "容量推算"
-        case .cycles: return "循環次數"
-        case .condition: return "電池狀況"
-        case .remaining: return "剩餘容量"
-        case .fullCharge: return "滿充容量"
-        case .design: return "設計容量"
-        case .lowPower: return "低耗電模式"
-        case .adapter: return "變壓器"
-        case .chargeLimit: return "充電上限"
-        case .adapterVoltage: return "變壓器電壓"
-        case .adapterCurrent: return "變壓器電流"
+        case .voltage: return String(localized: "電池電壓")
+        case .current: return String(localized: "電池電流")
+        case .batteryPower: return String(localized: "電池功率")
+        case .systemPower: return String(localized: "系統耗電")
+        case .systemEstimate: return String(localized: "系統預估")
+        case .temperature: return String(localized: "電池溫度")
+        case .health: return String(localized: "健康度")
+        case .computedHealth: return String(localized: "容量推算")
+        case .cycles: return String(localized: "循環次數")
+        case .condition: return String(localized: "電池狀況")
+        case .remaining: return String(localized: "剩餘容量")
+        case .fullCharge: return String(localized: "滿充容量")
+        case .design: return String(localized: "設計容量")
+        case .lowPower: return String(localized: "低耗電模式")
+        case .adapter: return String(localized: "變壓器")
+        case .chargeLimit: return String(localized: "充電上限")
+        case .adapterVoltage: return String(localized: "變壓器電壓")
+        case .adapterCurrent: return String(localized: "變壓器電流")
         }
     }
 }

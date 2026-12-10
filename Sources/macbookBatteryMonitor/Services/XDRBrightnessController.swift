@@ -26,7 +26,7 @@ final class XDRBrightnessController {
     private(set) var gain = 1.0
     private(set) var maximumGain = 1.6
     private(set) var targetNits: Int?
-    private(set) var status = "未開啟"
+    private(set) var status = String(localized: "未開啟")
     var automaticActivation: Bool { AppSettings.shared.xdrAutomaticActivation }
     private static let log = Logger(subsystem: "com.kuan.batterymonitor", category: "XDR")
     @ObservationIgnored private var displayID: CGDirectDisplayID?
@@ -85,7 +85,7 @@ final class XDRBrightnessController {
     var renderingStatus: String {
         "visible=\(surface?.visible ?? false), submitted=\(surface?.renderedFrames ?? 0), completed=\(surface?.completedFrames ?? 0), presented=\(surface?.presentedFrames ?? 0), revealed=\(surface?.revealed ?? false), drawable=\(surface?.drawableStatus ?? "none"), HUD \(hud.geometryStatus)"
     }
-    var keysStatus: String { keys?.status ?? "亮度鍵自動啟用已關閉" }
+    var keysStatus: String { keys?.status ?? String(localized: "亮度鍵自動啟用已關閉") }
 
     func start() {
         guard !started, Bundle.main.bundleIdentifier == "com.kuan.batterymonitor",
@@ -99,13 +99,13 @@ final class XDRBrightnessController {
         observers.append(DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name("com.apple.screenIsLocked"), object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.suspend(reason: "螢幕已鎖定，已還原亮度") }
+            MainActor.assumeIsolated { self?.suspend(reason: String(localized: "螢幕已鎖定，已還原亮度")) }
         })
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
             observers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.suspend(reason: "睡眠或鎖定，已還原亮度") }
+                MainActor.assumeIsolated { self?.suspend(reason: String(localized: "睡眠或鎖定，已還原亮度")) }
             })
         }
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification,
@@ -158,7 +158,7 @@ final class XDRBrightnessController {
         snapshotPending = false
         nativeRefreshTask?.cancel(); nativeRefreshTask = nil
         safetyTimer?.invalidate(); safetyTimer = nil
-        disable(reason: "功能未加入")
+        disable(reason: String(localized: "功能未加入"))
         for observer in observers {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
             DistributedNotificationCenter.default().removeObserver(observer)
@@ -257,12 +257,12 @@ final class XDRBrightnessController {
     private func reconcileActiveState() {
         guard enabled else { return }
         if let reason = unavailableReason { disable(reason: reason) }
-        else if let deadline, Date() >= deadline { disable(reason: "30 分鐘已到，已還原亮度") }
+        else if let deadline, Date() >= deadline { disable(reason: String(localized: "30 分鐘已到，已還原亮度")) }
         else if let id = displayID,
                 screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID != id {
-            disable(reason: "顯示器已變更，已還原亮度")
+            disable(reason: String(localized: "顯示器已變更，已還原亮度"))
         } else if screen?.frame != screenFrame {
-            disable(reason: "顯示尺寸已變更，已還原亮度")
+            disable(reason: String(localized: "顯示尺寸已變更，已還原亮度"))
         } else if Self.captureUIOnScreen() {
             // 截圖快捷鍵被系統攔走、截圖程式又早就在背景時收不到任何事件：每秒檢查與調整亮度時看畫面上有沒有選取框
             pauseForCapture()
@@ -282,7 +282,7 @@ final class XDRBrightnessController {
         capturePaused = false
         guard Bundle.main.bundleIdentifier == "com.kuan.batterymonitor",
               !CommandLine.arguments.contains(where: { $0.hasPrefix("--snapshot") || $0.hasPrefix("--screenshots") }) else {
-            status = "僅在正式打包 App 中開啟"; return
+            status = String(localized: "僅在正式打包 App 中開啟"); return
         }
         refreshDisplayLimits()
         // 平常不取樣時快照是舊的：按下開啟這一刻同步讀一次（只查鎖定狀態與目前亮度，很快）
@@ -293,17 +293,17 @@ final class XDRBrightnessController {
         if let reason = unavailableReason { status = reason; return }
         let conflicts = ["fyi.lunar.Lunar", "com.niklasr22.BrightIntosh", "me.guillaumeb.CosmicNitor"]
         if captureRecent || Self.captureUIOnScreen() {
-            status = "請先完成截圖／錄影，再啟用 XDR"
+            status = String(localized: "請先完成截圖／錄影，再啟用 XDR")
             return
         }
         if NSWorkspace.shared.runningApplications.contains(where: { conflicts.contains($0.bundleIdentifier ?? "") }) {
-            status = "請先退出其他亮度／色彩增強工具"; return
+            status = String(localized: "請先退出其他亮度／色彩增強工具"); return
         }
         let requestedGain = XDRBrightnessPolicy.clamp(initialGain, maximum: maximumGain)
         guard let screen,
               let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
               let surface = XDRSurface(screen: screen, gain: requestedGain) else {
-            status = "無法建立 EDR 畫面"; return
+            status = String(localized: "無法建立 EDR 畫面"); return
         }
         displayID = id
         screenFrame = screen.frame
@@ -317,7 +317,7 @@ final class XDRBrightnessController {
         generation = token
         surface.start()
         installCaptureMonitor()
-        status = "正在啟動 EDR…"
+        status = String(localized: "正在啟動 EDR…")
         Task { [self] in
             for _ in 0..<20 {
                 try? await Task.sleep(for: .milliseconds(100))
@@ -332,7 +332,7 @@ final class XDRBrightnessController {
                     return
                 }
             }
-            disable(reason: "系統未完成 EDR 呈現，已還原")
+            disable(reason: String(localized: "系統未完成 EDR 呈現，已還原"))
         }
     }
 
@@ -341,7 +341,7 @@ final class XDRBrightnessController {
         guard enabled, !preparing, surface != nil else { return }
         let requested = XDRBrightnessPolicy.clamp(value, maximum: maximumGain)
         guard XDRBrightnessPolicy.needsOverlay(gain: requested) else {
-            disable(reason: "一般亮度；到頂後可再按亮度增加鍵")
+            disable(reason: String(localized: "一般亮度；到頂後可再按亮度增加鍵"))
             return
         }
         surface?.setGain(requested)
@@ -352,7 +352,7 @@ final class XDRBrightnessController {
                 headroom: screen.maximumExtendedDynamicRangeColorComponentValue)
             hud.show(screen: screen, gain: requested, maximumGain: maximumGain, nits: nits)
         }
-        status = requested > 1 ? "增亮設定 \(Int((requested * 100).rounded()))%（實際效果由系統限制）" : "一般亮度；到頂後可再按亮度增加鍵"
+        status = requested > 1 ? String(localized: "增亮設定 \(Int((requested * 100).rounded()))%（實際效果由系統限制）") : String(localized: "一般亮度；到頂後可再按亮度增加鍵")
     }
 
     /// 會擋輸入的回呼只讀取記憶體快取；系統查詢、視窗與呈現都排到回呼結束後。
@@ -438,11 +438,11 @@ final class XDRBrightnessController {
         captureStartedAt = ProcessInfo.processInfo.systemUptime
         guard enabled || preparing else { return }
         capturePaused = true
-        disable(reason: "截圖／錄影時已還原亮度；完成後再按亮度鍵或重新啟用即可")
+        disable(reason: String(localized: "截圖／錄影時已還原亮度；完成後再按亮度鍵或重新啟用即可"))
     }
 
     @discardableResult
-    func disable(reason: String = "已還原一般亮度") -> Bool {
+    func disable(reason: String = String(localized: "已還原一般亮度")) -> Bool {
         generation = UUID()
         keyTask?.cancel(); keyTask = nil
         hud.hide()

@@ -25,7 +25,7 @@ struct HistoryChartView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Picker("", selection: ui.binding(\.historyRange)) {
-                    ForEach(HistoryRange.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(HistoryRange.allCases) { Text($0.localizedTitle).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -196,7 +196,8 @@ struct HistoryChartView: View {
         .foregroundStyle(.secondary)
     }
 
-    private func legendItem(_ color: Color, _ text: String) -> some View {
+    /// 圖例都是字面值，用 LocalizedStringKey 讓 SwiftUI 直接翻譯
+    private func legendItem(_ color: Color, _ text: LocalizedStringKey) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text(text)
@@ -239,16 +240,17 @@ struct HistoryChartView: View {
     private func desktopSummary(_ points: [ChartPoint]) -> String {
         let watts = points.compactMap(\.watts)
         let average = watts.reduce(0, +) / Double(max(1, watts.count))
-        return "平均耗電 \(Format.watts(average)) · 最高 \(Format.watts(watts.max()))"
+        return String(localized: "平均耗電 \(Format.watts(average)) · 最高 \(Format.watts(watts.max()))")
     }
 
     private func summary(_ points: [ChartPoint]) -> String {
         let watts = points.compactMap(\.watts)
         let minPct = Int(points.map(\.pct).min() ?? 0)
         let maxPct = Int(points.map(\.pct).max() ?? 0)
-        let range = "電量範圍 \(minPct)%–\(maxPct)%"
-        guard !watts.isEmpty else { return range + " · 耗電資料收集中" }
-        return "平均耗電 \(Format.watts(watts.reduce(0, +) / Double(watts.count))) · 最高 \(Format.watts(watts.max())) · " + range
+        let range = String(localized: "電量範圍 \(minPct)%–\(maxPct)%")
+        guard !watts.isEmpty else { return String(localized: "\(range) · 耗電資料收集中") }
+        let average = Format.watts(watts.reduce(0, +) / Double(watts.count))
+        return String(localized: "平均耗電 \(average) · 最高 \(Format.watts(watts.max())) · \(range)")
     }
 }
 

@@ -62,7 +62,7 @@ private struct XDRBrightnessHUDView: View {
     }
 
     private var nitsText: String {
-        if let nits = state.nits { return "估算 \(nits) nits" }
+        if let nits = state.nits { return String(localized: "估算 \(nits) nits") }
         return "XDR \(Int((state.gain * 100).rounded()))%"
     }
 }

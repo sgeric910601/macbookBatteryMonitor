@@ -47,7 +47,7 @@ final class StartupItemsManager {
             // 檔案可能在外面被刪掉或新增，詳細資訊的快取一起作廢
             details = [:]
             reloadCount += 1
-            message = found.loginItemsFailed ? "讀不到登入項目。請到系統設定 > 隱私權與安全性 > 自動化，允許本 App 控制 System Events。" : nil
+            message = found.loginItemsFailed ? String(localized: "讀不到登入項目。請到系統設定 > 隱私權與安全性 > 自動化，允許本 App 控制 System Events。") : nil
             loading = false
             // 等使用者在系統授權視窗操作時，設定視窗會被擠到後面；讀完把它帶回來
             if Date().timeIntervalSince(started) > 1.5 { bringSettingsToFront() }
@@ -67,16 +67,16 @@ final class StartupItemsManager {
                 _ = Self.run("/bin/launchctl", ["bootout", "\(domain)/\(label)"])
                 return disabled
             }.value
-            message = ok ? nil : "無法變更這個項目。"
+            message = ok ? nil : String(localized: "無法變更這個項目。")
             reloadAfterChange()
         }
     }
 
     func addLoginItem(path: String) {
-        guard StartupItemLogic.isValidAppPath(path) else { message = "只能新增 .app 應用程式。"; return }
+        guard StartupItemLogic.isValidAppPath(path) else { message = String(localized: "只能新增 .app 應用程式。"); return }
         Task {
             let ok = await Task.detached { Self.run("/usr/bin/osascript", ["-e", Self.addScript, path]).status == 0 }.value
-            message = ok ? nil : "無法新增登入項目。請確認已允許控制 System Events。"
+            message = ok ? nil : String(localized: "無法新增登入項目。請確認已允許控制 System Events。")
             reloadAfterChange()
         }
     }
@@ -91,7 +91,7 @@ final class StartupItemsManager {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         guard item.kind == .userAgent, let plist = item.plistPath, let label = item.label, StartupItemLogic.isValidLabel(label),
               StartupItemLogic.isRemovablePlistPath(plist, home: home) else {
-            message = "無法移除這個項目。"
+            message = String(localized: "無法移除這個項目。")
             return
         }
         let uid = getuid()
@@ -100,11 +100,11 @@ final class StartupItemsManager {
                 // 確認之後檔案可能已經變了：重新讀一次，跟使用者看到的一致才動手
                 guard let current = Self.readAgent(at: plist, kind: item.kind, disabled: []),
                       current.label == label, current.path == item.path, current.missing else {
-                    return "這個項目剛剛已經變動，請重新整理後再試。"
+                    return String(localized: "這個項目剛剛已經變動，請重新整理後再試。")
                 }
                 _ = Self.run("/bin/launchctl", ["bootout", "gui/\(uid)/\(label)"])
                 return (try? FileManager.default.trashItem(at: URL(fileURLWithPath: plist), resultingItemURL: nil)) != nil
-                    ? nil : "無法移除這個項目。"
+                    ? nil : String(localized: "無法移除這個項目。")
             }.value
             message = result
             // 不管成功與否都重讀，用實際的檔案狀態更新畫面
@@ -116,7 +116,7 @@ final class StartupItemsManager {
         guard item.canRemove, StartupItemLogic.isValidAppPath(item.path) else { return }
         Task {
             let ok = await Task.detached { Self.run("/usr/bin/osascript", ["-e", Self.removeScript, item.path]).status == 0 }.value
-            message = ok ? nil : "無法移除登入項目。"
+            message = ok ? nil : String(localized: "無法移除登入項目。")
             reloadAfterChange()
         }
     }
@@ -147,6 +147,7 @@ final class StartupItemsManager {
 
     private func bringSettingsToFront() {
         NSApp.activate()
+        // l10n-ignore: 設定視窗的標題「設定」還沒翻譯，先用它找視窗；設定視窗翻譯時改用視窗識別碼
         NSApp.windows.first { $0.title == "設定" }?.makeKeyAndOrderFront(nil)
     }
 

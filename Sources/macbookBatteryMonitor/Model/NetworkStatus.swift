@@ -46,20 +46,26 @@ enum NetworkStatus {
         // 系統回報的時間是外部資料：NaN、無限大或超大值轉 Int 會讓 App 崩潰
         guard seconds.isFinite, abs(seconds) < 1e12 else { return "—" }
         let minutes = max(0, Int(seconds / 60))
-        if minutes < 60 { return "\(minutes) 分鐘" }
+        if minutes < 60 { return String(localized: "\(minutes) 分鐘") }
         let hours = minutes / 60
-        if hours < 24 { return minutes % 60 == 0 ? "\(hours) 小時" : "\(hours) 小時 \(minutes % 60) 分" }
-        return hours % 24 == 0 ? "\(hours / 24) 天" : "\(hours / 24) 天 \(hours % 24) 小時"
+        if hours < 24 {
+            return minutes % 60 == 0 ? String(localized: "\(hours) 小時") : String(localized: "\(hours) 小時 \(minutes % 60) 分")
+        }
+        return hours % 24 == 0 ? String(localized: "\(hours / 24) 天") : String(localized: "\(hours / 24) 天 \(hours % 24) 小時")
     }
 
-    /// 真的有問題，畫面用警告色；其他說明只是告訴你系統正在省流量
-    static let unavailableNote = "系統判斷目前沒有可用的網路"
+    /// 面板下方的一則說明。isWarning：真的有問題，畫面用警告色；其他說明只是告訴你系統正在省流量。
+    /// 是不是警告另外記，不要拿顯示的文字比對（文字會跟著介面語言翻譯）
+    struct Note: Hashable {
+        let text: String
+        let isWarning: Bool
+    }
 
-    static func notes(available: Bool, constrained: Bool, expensive: Bool) -> [String] {
-        guard available else { return [unavailableNote] }
-        var notes: [String] = []
-        if constrained { notes.append("低數據模式：系統會減少背景網路用量") }
-        if expensive { notes.append("按流量計費（例如手機熱點）：系統會減少背景下載") }
+    static func notes(available: Bool, constrained: Bool, expensive: Bool) -> [Note] {
+        guard available else { return [Note(text: String(localized: "系統判斷目前沒有可用的網路"), isWarning: true)] }
+        var notes: [Note] = []
+        if constrained { notes.append(Note(text: String(localized: "低數據模式：系統會減少背景網路用量"), isWarning: false)) }
+        if expensive { notes.append(Note(text: String(localized: "按流量計費（例如手機熱點）：系統會減少背景下載"), isWarning: false)) }
         return notes
     }
 }

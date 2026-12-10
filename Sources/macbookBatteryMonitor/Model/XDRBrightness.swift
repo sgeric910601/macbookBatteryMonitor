@@ -36,10 +36,10 @@ enum XDRBrightnessPolicy {
     }
 
     static func blockReason(supported: Bool, lowPower: Bool, hot: Bool, locked: Bool = false) -> String? {
-        if locked { return "解鎖並開啟螢幕後才能啟用增亮" }
-        if !supported { return "需要支援 EDR 的內建 XDR 螢幕" }
-        if lowPower { return "省電模式中不啟用增亮" }
-        if hot { return "系統溫度偏高，已還原亮度" }
+        if locked { return String(localized: "解鎖並開啟螢幕後才能啟用增亮") }
+        if !supported { return String(localized: "需要支援 EDR 的內建 XDR 螢幕") }
+        if lowPower { return String(localized: "省電模式中不啟用增亮") }
+        if hot { return String(localized: "系統溫度偏高，已還原亮度") }
         return nil
     }
 

@@ -465,7 +465,7 @@ enum NetworkReader {
         guard let match = interfaces.first(where: { SCNetworkInterfaceGetBSDName($0) as String? == interface }),
               let type = SCNetworkInterfaceGetInterfaceType(match) as String? else { return interface }
         if type == kSCNetworkInterfaceTypeIEEE80211 as String { return "Wi-Fi" }
-        if type == kSCNetworkInterfaceTypeEthernet as String { return "乙太網路" }
+        if type == kSCNetworkInterfaceTypeEthernet as String { return String(localized: "乙太網路") }
         return (SCNetworkInterfaceGetLocalizedDisplayName(match) as String?) ?? interface
     }
 }

@@ -6,7 +6,7 @@ struct DetailsGridView: View {
     let health: SystemHealth?
     /// 主面板有充電上限滑桿
     var limitSlider = false
-    /// 打開設定視窗的「選單列」（顯示項目在那一頁）
+    /// 打開設定視窗的「電源顯示」（顯示項目在那一頁）
     var openDisplayItems: () -> Void = {}
 
     private var settings: AppSettings { .shared }
@@ -23,7 +23,7 @@ struct DetailsGridView: View {
                     Text("所有表格欄位都已隱藏。")
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                    Button("在設定 → 選單列調整…", action: openDisplayItems)
+                    Button("在設定 → 電源顯示調整…", action: openDisplayItems)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {

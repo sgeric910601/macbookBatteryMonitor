@@ -72,8 +72,8 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 ### Menu bar
 
 - **Left click** the icon to open the panel; clicking anywhere else closes it. This also works while another app is in full screen (green button). **Right click**: open the panel, Settings, Quit
-- **Display styles** (Settings → 選單列 (Menu bar)): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "已充飽" (full), "接電" (plugged in) or "已達上限" (limit reached) when full, plugged in without charging, or at the charge limit
-- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the 「百分比文字」 (percentage text) colour from Settings → 選單列 (Menu bar), white by default
+- **Display styles** (Settings → 電源顯示 (Power display)): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "已充飽" (full), "接電" (plugged in) or "已達上限" (limit reached) when full, plugged in without charging, or at the charge limit
+- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the 「百分比文字」 (percentage text) colour from Settings → 電源顯示 (Power display), white by default
 - **System monitors**: one menu bar icon each. Left click opens that monitor's panel, right click opens Settings or quits; hold ⌘ and drag to reorder the icons
 - **Plain labels** (「標籤樣式」 (label style) in Settings → 系統監控 (System monitors), off by default): CPU, GPU, MEM and DISK show a small label above the value instead of a coloured badge, and the network shows coloured dots with units instead of arrows. The memory value still turns orange or red under memory pressure. CPU, GPU, memory and disk each get their own icon (memory and disk are never merged), and the GPU icon opens a GPU-only panel. With "merge into one icon" on, the second status bar shows CPU and GPU as two columns of one item
 - **Memory and disk in one icon** (「記憶體與磁碟放在同一個圖示」 under 「進階」 (Advanced) in Settings → 系統監控 (System monitors), off by default): two lines like CPU/GPU, memory on top and disk below; the memory value still turns orange or red under memory pressure. Its panel shows memory, then disk. Available only while both the memory and disk monitors are on; with plain labels on it is not applied (the switch is greyed out)
@@ -93,7 +93,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
   - recap (today, yesterday or 近 7 天 — the last 7 days, meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The 「度」 after the total (1 度 = 1 kWh) is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
-- Every power flow item, every details field and the charger specifications can be hidden in Settings → 選單列 (Menu bar); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
+- Every power flow item, every details field and the charger specifications can be hidden in Settings → 電源顯示 (Power display); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
 ![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; the recap (today) on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
@@ -111,6 +111,7 @@ Pick "battery plus system monitors" on the first launch, or turn on the master s
   - NVMe drives keep their own record of how much of their rated life is used and how much has been read and written since they were made. Every Apple silicon Mac's internal drive is NVMe, as are most Intel Macs from 2016 on and Thunderbolt enclosures. Health is 100% minus the life used (3% used means 97%), the totals are the drive's lifetime totals, and power-on time is listed too, with an extra line if there are media errors. When the drive reports a critical warning or its spare blocks fall below the threshold, health shows a red "異常，建議立即備份" (failing, back up now)
   - Drives without that record (internal drives that aren't NVMe, such as a 2015 MacBook Air's, and most USB enclosures) show the SMART "正常／異常" (OK / failing) status, and totals since boot (since connected for external disks)
   - With external disks connected it shows one disk at a time: click ◀ ▶ or a dot at the top to switch (past the last disk it wraps to the first), or swipe left or right with two fingers on the trackpad (one finger on a Magic Mouse); unplugging the disk on screen goes back to the startup disk. With Reduce Motion on, pages switch without sliding
+  - While an external disk is shown, an eject button (⏏) appears next to the settings gear in the footer; like Finder it does not force, and other partitions of the same disk are ejected too. While ejecting, the bottom of the disk page (or the footer, when the page has no spare line) shows "正在退出…" (Ejecting…); if it fails, it shows why instead (in use, or the reason the system reports; hover for the full text)
 - **Network**: the menu bar shows upload and download speed; the panel shows the current interface (Wi-Fi, Ethernet) and IP, a speed chart and totals since boot
   - **Connection status**: whether a VPN is connected. VPNs listed in System Settings → VPN (Tailscale, WireGuard, most commercial VPNs, built-in IKEv2/L2TP) show their name, plus how long they have been connected when the system reports it (like System Settings, time asleep is not counted); other VPNs that open their own tunnel (for example Tunnelblick) show the interface name (a tunnel interface with a usable address; the system's own utun interfaces do not count). It also explains the system's Low Data Mode and metered network flags (for example a phone hotspot), when the system cuts back on background downloads. It only looks at local interfaces and the system network path, watches only while the panel is open, and contacts no outside server
   - **Speed test**: off by default so it isn't started by accident; after turning on 「網路測速」 (network speed test) in Settings → 網路與螢幕 (Network & display), press 「開始測速」 (start test) at the bottom of the network panel (the network monitor has to be on) to run macOS's built-in `networkQuality` against Apple's test servers, which takes about 20–30 seconds. During the test the card shows live download and upload rates (all traffic on the interface, including other apps); afterwards it shows download, upload, responsiveness (RPM, round trips per minute while the network is busy; higher means less lag) and idle latency. You can stop it at any time; it keeps running when the panel closes, and the result is still there next time. A test uses several hundred MB, so mind your data plan on a mobile connection
@@ -144,7 +145,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 | Group | Section | Contents |
 |---|---|---|
 | 基本 (Basic) | 一般 (General) | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
-| | 選單列 (Menu bar) | Menu bar style, charging icon customization, power flow items, details fields |
+| | 電源顯示 (Power display) | Menu bar style, charging icon customization, power flow items, details fields (desktop: icon and watts, icon only or watts only, plus power flow items) |
 | | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
 | | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
 | 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
@@ -160,7 +161,7 @@ Click the gear at the bottom right of the panel, or "設定…" (Settings…) in
 
 Extension pages are always listed; each feature's card has its own on/off switch in its title bar. Desktop Macs have no Charging or Charging companion sections. The panel's gear reopens the section you last viewed, "有新版本" (new version available) opens General, and the gear in a monitor panel opens System monitors.
 
-![Settings window: sections on the left, Menu bar on the right (menu bar style, power flow items, details fields)](docs/screenshots/settings.png)
+![Settings window: sections on the left, Power display on the right (menu bar style, power flow items, details fields)](docs/screenshots/settings.png)
 
 ## Smart charging
 
@@ -481,7 +482,7 @@ Settings → 一般 (General) → "更新" (Update) checks GitHub for new versio
 Macs without a battery show a computer icon with whole-system power in the menu bar. The panel has:
 - whole-system power with a 3-minute average;
 - a power breakdown: chip, CPU/GPU/ANE, other;
-- power history, the most energy-hungry apps and peripherals.
+- power history, the most energy-hungry apps, peripherals and a recap. The recap switches between today, yesterday and the last 7 days, showing how much energy the Mac used (Wh and kWh), its average power and time running (time with power readings; each stretch of sleep or of the app not running counts at most 3 minutes); today and yesterday also show the highest and lowest power, and the last 7 days show a bar per day. Energy and time running are counted the same way as the whole-Mac energy in the laptop recap, and average power is energy divided by time running. The kWh is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall.
 
 The Settings window has no Charging or Charging companion sections and no battery notifications.
 
@@ -493,6 +494,8 @@ The app checks three things to recognize a desktop:
 Apple silicon desktops also have an empty battery entry in the system, so v1.7.3 and earlier treated the M1 Mac mini as a laptop and showed 0%.
 
 ![Desktop Mac: system power in the menu bar and the power breakdown panel](docs/screenshots/desktop.png)
+
+![Desktop Mac: the recap tab with whole-Mac energy, average power and time running](docs/screenshots/desktop-recap.png)
 
 ## Intel Macs
 
@@ -586,7 +589,7 @@ CPU usage measured on an M1 MacBook Air:
 | Smart charging speed | Average current while charging; otherwise the median charging speed over the past seven days of charge history |
 | Smart charging precise wake | The admin service schedules a `wake` event with IOKit `IOPMSchedulePowerEvent` |
 | Writes before sleep | IOKit system power notifications (`IORegisterForSystemPower`), registered only while a smart charging plan is active, delaying sleep by at most 5 seconds |
-| Recap | Charge history (one sample a minute) |
+| Recap | Charge history (one sample a minute); power history on desktop Macs |
 | CPU usage, per core | Tick deltas from `host_processor_info`; core types from `hw.perflevel0/1` |
 | Load average | `getloadavg` |
 | GPU usage, GPU memory | `PerformanceStatistics` of IORegistry `IOAccelerator` (`inUseSysMemoryBytes` for Intel integrated graphics) |

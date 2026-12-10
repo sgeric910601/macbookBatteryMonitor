@@ -20,6 +20,22 @@ enum MenuBarDisplay: String, CaseIterable, Identifiable {
         case .iconPercentAndTime: return "圖示內百分比 + 剩餘時間"
         }
     }
+
+    /// 桌上型 Mac 選單列顯示瓦數，只分三種：其他選項的結果和「圖示 + 百分比」一樣
+    static let desktopChoices: [MenuBarDisplay] = [.iconAndPercent, .iconOnly, .percentOnly]
+
+    var desktopTitle: String {
+        switch self {
+        case .iconOnly: return "只有圖示"
+        case .percentOnly: return "只有瓦數"
+        default: return "圖示 + 瓦數"
+        }
+    }
+
+    /// 桌上型 Mac 實際的顯示結果對應到哪一個選項
+    var desktopEquivalent: MenuBarDisplay {
+        Self.desktopChoices.contains(self) ? self : .iconAndPercent
+    }
 }
 
 @MainActor
@@ -169,6 +185,12 @@ final class AppSettings {
         if let legacy = values.removeValue(forKey: Keys.networkSpeedTest) as? Bool, values[ExtensionFeature.speedTest.installedKey] == nil {
             values[ExtensionFeature.speedTest.installedKey] = legacy
         }
+        // 和啟動時同樣的轉換：舊備份裡視窗切換只加入沒打開的算沒加入，匯入的提示才不會列出一個不會作用的功能
+        let switcherKey = ExtensionFeature.windowSwitcher.installedKey
+        if let stored = values[switcherKey] as? Bool {
+            values[switcherKey] = ExtensionFeature.windowSwitcher.isInstalled(
+                stored: stored, switchedOn: values[Keys.windowSwitcher] as? Bool ?? defaults.bool(forKey: Keys.windowSwitcher))
+        }
         var turnsOn = ExtensionFeature.allCases.filter { values[$0.installedKey] as? Bool == true && !isInstalled($0) }.map(\.title)
         // 功能自己的開關：加入了但開關關著時，匯入一樣會讓它開始攔截按鍵或滑鼠
         let switches: [(String, String)] = [
@@ -211,15 +233,21 @@ final class AppSettings {
     }
 
     func setInstalled(_ feature: ExtensionFeature, _ installed: Bool) {
-        guard isInstalled(feature) != installed else { return }
+        guard isInstalled(feature) != installed else {
+            // 已加入但開關關著時，按卡片也要能打開，不會按了沒反應
+            if feature.switcherOn(afterSettingInstalled: installed, current: windowSwitcher) != windowSwitcher { windowSwitcher = true }
+            return
+        }
         if installed { installedFeatures.insert(feature) } else { installedFeatures.remove(feature) }
         if installed, !isGroupEnabled(feature.group) {
             enabledFeatureGroups.insert(feature.group)
             saveFeatureGroups()
         }
-        // 只改加入狀態，功能自己的設定都不動，重新加入時照舊
+        // 只改加入狀態，功能自己的設定都不動（視窗切換的開關例外，見下），重新加入時照舊
         defaults.set(installed, forKey: feature.installedKey)
         onFeatureInstallChange?(feature)
+        // 卡片和貓咪快捷選單面板都走這裡；順序和原本卡片的一樣，先通知加入、再打開開關
+        if feature.switcherOn(afterSettingInstalled: installed, current: windowSwitcher) != windowSwitcher { windowSwitcher = true }
     }
 
     /// 可選的更新頻率（秒）
@@ -730,8 +758,8 @@ final class AppSettings {
             let stored = defaults.object(forKey: feature.installedKey) as? Bool
             let isInstalled = feature.isInstalled(stored: stored, switchedOn: switchedOn[feature] ?? false)
             if isInstalled { installed.insert(feature) }
-            // 第一次推算完就存起來：之後關掉功能自己的開關（例如視窗切換）再重開 App，頁面不會因為重新推算而消失
-            if stored == nil { defaults.set(isInstalled, forKey: feature.installedKey) }
+            // 推算結果和存的不同就存起來（第一次推算、視窗切換只加入沒打開的轉換），之後不會再變
+            if stored != isInstalled { defaults.set(isInstalled, forKey: feature.installedKey) }
         }
         installedFeatures = installed
         let groups = ExtensionFeature.enabledGroups(stored: defaults.stringArray(forKey: Keys.enabledFeatureGroups), installed: installed)

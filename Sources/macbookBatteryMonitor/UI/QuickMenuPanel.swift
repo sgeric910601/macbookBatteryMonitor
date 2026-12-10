@@ -19,7 +19,7 @@ struct QuickMenuPanel: View {
     let awake: KeepAwakeController
     let audio: AudioSwitchController
     var close: () -> Void
-    var openSettings: (SettingsSection?) -> Void
+    var openSettings: (SettingsV2Page?) -> Void
 
     /// 剪貼簿歷史最高多高（四列，一列 34、列距 4），再多就捲動
     static let clipboardMaxHeight: CGFloat = 4 * 34 + 3 * 4
@@ -104,7 +104,7 @@ struct QuickMenuPanel: View {
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.secondary)
                                 ForEach(panelFeatures.filter { $0.group == group }) { feature in
-                                    FeatureRow(feature: feature, settings: settings, openPermissions: { openSettings(.permissions) })
+                                    FeatureRow(feature: feature, settings: settings, openPermissions: { openSettings(.system) })
                                 }
                             }
                         }
@@ -116,7 +116,7 @@ struct QuickMenuPanel: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("更多設定…") { openSettings(.features) }
+                Button("更多設定…") { openSettings(.quickMenu) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
@@ -155,7 +155,7 @@ struct QuickMenuPanel: View {
             // 沒有「輔助使用」權限：跳出系統的詢問，並打開設定的權限頁，不要什麼都沒發生
             guard !KeyboardCleaningController.shared.start(seconds: settings.keyboardCleaningSeconds) else { return }
             ScrollDirection.requestTrust()
-            openSettings(.permissions)
+            openSettings(.system)
         }
         .help("鎖住鍵盤 \(settings.keyboardCleaningSeconds) 秒，方便擦鍵盤")
     }

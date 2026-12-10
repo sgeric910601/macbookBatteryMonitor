@@ -16,6 +16,7 @@ struct SettingsV2GeneralPage: View {
         notifications
         startup
         UpdateCard(updater: updater, settings: settings, notificationsBlocked: ui.notificationsBlocked, ui: ui)
+            .id(SettingsV2State.updateCardID)
         appIcon
         backup
     }

@@ -397,6 +397,51 @@ final class ChargingPlanTests {
         XCTAssertNil(DailyBatteryRecap.make(samples: [sample(-60, 60), sample(2, 60)], day: midnight, calendar: calendar).energyWh)
     }
 
+    func testDesktopEnergyRecap() {
+        let midnight = date("2026-10-13 00:00")
+        // 桌上型 Mac 的紀錄沒有電量（pct = -1）
+        func sample(_ minutes: Int, _ watts: Double?, day: Int = 0) -> HistorySample {
+            HistorySample(t: midnight.addingTimeInterval(Double(day * 1440 + minutes) * 60), pct: -1, watts: watts, plugged: true, charging: false)
+        }
+        // 0:00–1:00 每分鐘 30 W → 30 Wh；睡 5 小時只算 3 分鐘 30 W = 1.5 Wh；6:00–6:30 15 W → 7.5 Wh
+        var samples = (0...60).map { sample($0, 30) }
+        samples += (360...390).map { sample($0, 15) }
+        let today = DailyEnergyRecap.make(samples: samples, day: midnight, calendar: calendar)
+        XCTAssertTrue(abs((today.energyWh ?? -1) - 39) < 0.001)
+        XCTAssertEqual(today.activeMinutes, 60 + 3 + 30)
+        XCTAssertTrue(abs((today.averageWatts ?? -1) - 39 * 60 / 93) < 0.001)
+        XCTAssertEqual(today.peakWatts, 30)
+        XCTAssertEqual(today.lowestWatts, 15)
+        // 筆電的電量回顧不會把桌上型的紀錄算進去
+        XCTAssertNil(DailyBatteryRecap.make(samples: samples, day: midnight, calendar: calendar).energyWh)
+        // 沒有功率或只有 0 W：用電、平均都是 nil，不顯示成 0
+        let empty = DailyEnergyRecap.make(samples: (0...10).map { sample($0, 0) }, day: midnight, calendar: calendar)
+        XCTAssertNil(empty.energyWh)
+        XCTAssertNil(empty.averageWatts)
+        XCTAssertNil(empty.peakWatts)
+        XCTAssertEqual(empty.activeMinutes, 0)
+        // 隔天 0:00–0:20 60 W → 20 Wh；近 7 天合計
+        samples += (0...20).map { sample($0, 60, day: 1) }
+        let week = DailyEnergyRecap.days(samples: samples, endingOn: midnight.addingTimeInterval(86400 + 3600), calendar: calendar)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertNil(week[0].recap.energyWh)
+        let total = DailyEnergyRecap.total(week.map(\.recap))
+        XCTAssertTrue(abs((total.energyWh ?? -1) - 59) < 0.001)
+        XCTAssertEqual(total.activeMinutes, 93 + 20)
+        XCTAssertEqual(total.peakWatts, 60)
+        XCTAssertEqual(total.lowestWatts, 15)
+        XCTAssertNil(DailyEnergyRecap.total([DailyEnergyRecap(), DailyEnergyRecap()]).energyWh)
+        // 午夜前一筆 100 W 延續到 0:02：用電算進今天，但最高耗電只看今天自己的紀錄
+        let carried = DailyEnergyRecap.make(samples: [sample(-1, 100), sample(2, 30), sample(3, 30)], day: midnight, calendar: calendar)
+        XCTAssertTrue(abs((carried.energyWh ?? -1) - (100 * 2 + 30) / 60) < 0.001)
+        XCTAssertEqual(carried.peakWatts, 30)
+        // 只有一筆紀錄：沒有用電，最高／最低也是 nil
+        let single = DailyEnergyRecap.make(samples: [sample(600, 40)], day: midnight, calendar: calendar)
+        XCTAssertNil(single.energyWh)
+        XCTAssertNil(single.peakWatts)
+        XCTAssertNil(single.lowestWatts)
+    }
+
     func testWakePolicy() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertTrue(ChargingWakePolicy.isAllowed(now.timeIntervalSince1970 + 61, now: now))

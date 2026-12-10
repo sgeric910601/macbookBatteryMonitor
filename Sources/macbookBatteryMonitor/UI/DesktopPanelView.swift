@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 桌上型 Mac（沒有電池）的主面板：整機耗電、硬體細項、耗電歷史、耗電排行與周邊設備
+/// 桌上型 Mac（沒有電池）的主面板：整機耗電、硬體細項、耗電歷史、耗電排行、周邊設備與用電回顧
 struct DesktopPanelView: View {
     let store: BatteryStore
     let desktop: DesktopPower
@@ -21,7 +21,7 @@ struct DesktopPanelView: View {
             DesktopPowerSection(breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive,
                                 hasBuiltInDisplay: desktop.hasBuiltInDisplay)
             Picker("", selection: ui.binding(\.tab)) {
-                ForEach(BottomTab.tabs(desktop: true), id: \.self) { Text($0.localizedTitle(desktop: true)).tag($0) }
+                ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle(desktop: true)).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -30,7 +30,8 @@ struct DesktopPanelView: View {
                 case .details: DesktopDetailsView(desktop: desktop, breakdown: store.breakdown)
                 case .history: HistoryChartView(history: store.history, ui: ui, desktop: true)
                 case .processes: TopProcessesView(store: store)
-                case .peripherals, .today: PeripheralsView(store: store.peripherals, settings: settings)
+                case .peripherals: PeripheralsView(store: store.peripherals, settings: settings)
+                case .today: DailyRecapView(samples: store.history.samples, now: desktop.date, ui: ui, desktop: true)
                 }
             }
             .frame(height: 231, alignment: .top)

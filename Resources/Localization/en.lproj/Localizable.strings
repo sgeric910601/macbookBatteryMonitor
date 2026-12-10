@@ -84,7 +84,7 @@
 
 /* 詳細資訊 */
 "所有表格欄位都已隱藏。" = "All table fields are hidden.";
-"在設定 → 選單列調整…" = "Change in Settings → Menu Bar…";
+"在設定 → 電源顯示調整…" = "Change in Settings → Power Display…";
 "到 %lld%% %@" = "%lld%% in %@";
 "充滿 %@" = "Full in %@";
 "接電中" = "Plugged in";
@@ -120,6 +120,19 @@
 "沒有紀錄" = "No records";
 "%.2f 度" = "%.2f kWh";
 "今天用掉 %lld%%，補回 %lld%%" = "Used %lld%% today, charged %lld%%";
+"用電回顧" = "Energy Recap";
+"平均耗電" = "Average power";
+"運作時間" = "Running time";
+"最高耗電" = "Peak power";
+"最低耗電" = "Lowest power";
+"換算度數" = "In kWh";
+"依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）" = "Based on power history (sleep and app-off gaps count as at most 3 min each)";
+"今天沒有耗電紀錄" = "No power records today";
+"昨天沒有耗電紀錄" = "No power records yesterday";
+"近 7 天沒有耗電紀錄" = "No power records in the last 7 days";
+"今天整機用電 %@（%@）" = "Today: %@ used (%@)";
+"昨天整機用電 %@（%@）" = "Yesterday: %@ used (%@)";
+"近 7 天整機用電 %@（%@）" = "Last 7 days: %@ used (%@)";
 
 /* 系統監控面板 */
 "%@・%@" = "%@ · %@";
@@ -171,6 +184,11 @@
 "上一顆磁碟" = "Previous disk";
 "下一顆磁碟" = "Next disk";
 "本機磁碟" = "Internal disk";
+"正在退出…" = "Ejecting…";
+"退出「%@」（同一顆磁碟的其他分割區也會一起退出）" = "Eject “%@” (other partitions on the same disk are ejected too)";
+"退出%@" = "Eject %@";
+"無法退出：磁碟可能使用中，請先關閉相關的檔案或 App" = "Can't eject: the disk may be in use. Close any files or apps using it first.";
+"無法退出：%@" = "Can't eject: %@";
 "可用 %@・共 %@" = "%@ available · %@ total";
 "總容量" = "Capacity";
 "檔案系統" = "File system";
@@ -588,7 +606,7 @@
 "晶片合計" = "Chip total";
 "已取得合計" = "Measured total";
 "項目都已隱藏\n點這裡到設定調整" = "All items are hidden\nClick to change in Settings";
-"打開設定 → 選單列" = "Open Settings → Menu Bar";
+"打開設定 → 電源顯示" = "Open Settings → Power Display";
 "展開 %@ 功耗" = "Show %@ power";
 "晶片運算，%@，展開細項" = "Chip, %@, show details";
 "%@，%@" = "%@, %@";

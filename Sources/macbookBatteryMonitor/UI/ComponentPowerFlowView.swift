@@ -62,12 +62,12 @@ struct ComponentPowerFlowView: View {
                     .accessibilityHidden(true)
                 VStack(spacing: 6) {
                     if rows.isEmpty {
-                        Button { ui.openSettings(.display) } label: {
+                        Button { ui.openSettings(.menuBar) } label: {
                             Text("項目都已隱藏\n點這裡到設定調整")
                                 .font(.system(size: 9)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }
                         .buttonStyle(.plain)
-                        .help("打開設定 → 選單列")
+                        .help("打開設定 → 電源顯示")
                     }
                     ForEach(rows, id: \.item) { row in
                         if row.item == .chip {

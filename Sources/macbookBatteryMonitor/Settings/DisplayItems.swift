@@ -35,7 +35,7 @@ enum DetailField: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// 數字已在電力流向、頂部或充電器規格顯示：全新安裝預設隱藏，仍可在設定 → 選單列打開
+    /// 數字已在電力流向、頂部或充電器規格顯示：全新安裝預設隱藏，仍可在設定 → 電源顯示打開
     static let hiddenOnFreshInstall: Set<DetailField> = [.batteryPower, .systemPower, .systemEstimate,
                                                          .adapter, .adapterVoltage, .adapterCurrent]
 

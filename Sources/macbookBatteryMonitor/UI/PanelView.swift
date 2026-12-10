@@ -60,7 +60,7 @@ struct PanelView: View {
                          openPlan: { ui.page = .chargingPlan })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
-                    ForEach(BottomTab.tabs(desktop: false), id: \.self) { Text($0.localizedTitle()).tag($0) }
+                    ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle()).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -68,7 +68,7 @@ struct PanelView: View {
                     switch ui.tab {
                     case .details:
                         DetailsGridView(s: s, e: e, health: store.systemHealth, limitSlider: store.chargeLimit.supported,
-                                        openDisplayItems: { ui.openSettings(.display) })
+                                        openDisplayItems: { ui.openSettings(.menuBar) })
                     case .history: HistoryChartView(history: store.history, ui: ui)
                     case .processes: TopProcessesView(store: store)
                     case .peripherals: PeripheralsView(store: store.peripherals, settings: settings)
@@ -103,7 +103,7 @@ struct PanelView: View {
             // Beta 是使用者手動找到的，不在面板上提示
             if let release = store.updater.available, !release.isBeta {
                 Button {
-                    ui.openSettings(.update)
+                    ui.openUpdateSettings()
                 } label: {
                     Label("有新版本 v\(release.versionText)", systemImage: "arrow.down.circle.fill")
                         .font(.caption)

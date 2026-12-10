@@ -32,4 +32,5 @@ Sources/macbookBatteryMonitor/UI/SettingsV2Extensions.swift
 Sources/macbookBatteryMonitor/UI/SettingsV2General.swift
 Sources/macbookBatteryMonitor/UI/SettingsV2MenuBar.swift
 Sources/macbookBatteryMonitor/UI/SettingsV2MonitorPower.swift
+Sources/macbookBatteryMonitor/UI/SettingsV2Page.swift
 Sources/macbookBatteryMonitor/UI/SettingsV2Style.swift

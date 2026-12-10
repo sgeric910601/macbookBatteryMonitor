@@ -2,135 +2,6 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// 設定視窗的頁面
-enum SettingsV2Page: String, CaseIterable, Identifiable {
-    case general, menuBar, monitor, power
-    case charging, companion, peripherals
-    case keyboard, mouse, windows, quickMenu, network, features
-    case system
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .general: return "一般"
-        case .menuBar: return "選單列"
-        case .monitor: return "系統監控"
-        case .power: return "省電與睡眠"
-        case .charging: return "充電"
-        case .companion: return "充電夥伴"
-        case .peripherals: return "周邊設備"
-        case .keyboard: return "鍵盤"
-        case .mouse: return "滑鼠與觸控板"
-        case .windows: return "視窗與 Dock"
-        case .quickMenu: return "貓咪快捷選單"
-        case .network: return "網路與螢幕"
-        case .features: return "功能管理"
-        case .system: return "權限與登入項目"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .general: return "gearshape"
-        case .menuBar: return "menubar.rectangle"
-        case .monitor: return "cpu"
-        case .power: return "moon.zzz"
-        case .charging: return "battery.100.bolt"
-        case .companion: return "pawprint"
-        case .peripherals: return "headphones"
-        case .keyboard: return "keyboard"
-        case .mouse: return "computermouse"
-        case .windows: return "dock.rectangle"
-        case .quickMenu: return "cat"
-        case .network: return "sun.max.fill"
-        case .features: return "square.grid.2x2"
-        case .system: return "lock.shield"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .general: return .gray
-        case .menuBar: return .blue
-        case .monitor: return .orange
-        // 黃色上的白字看不清楚：用深一點的琥珀色
-        case .power, .network: return Color(red: 0.86, green: 0.6, blue: 0.1)
-        case .charging: return .green
-        case .companion: return .pink
-        case .peripherals: return .purple
-        case .keyboard, .mouse: return .cyan
-        case .windows: return .mint
-        case .quickMenu: return .pink
-        case .features: return .indigo
-        case .system: return .teal
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .general: return "App 圖示、通知、開機啟動、更新與設定備份"
-        case .menuBar: return "選單列的電池圖示與面板裡的項目"
-        case .monitor: return "選單列的系統監控與警示"
-        case .power: return "更新頻率、省電與睡眠"
-        case .charging: return "充電上限與智慧充電"
-        case .companion: return "充電夥伴的外觀與桌面寵物"
-        case .peripherals: return "藍牙設備的低電量通知與目前連著的裝置"
-        case .keyboard: return "中文輸入法、防誤觸與鍵盤清潔"
-        case .mouse: return "捲動方向與滑鼠側鍵"
-        case .windows: return "視窗切換、吸附、綠色按鈕、Finder 加強、Dock 點擊"
-        case .quickMenu: return "選單列的貓咪圖示，以及面板上要放哪些項目"
-        case .network: return "Port 管理、網路測速與內建 XDR 螢幕的額外增亮"
-        case .features: return "啟用或停用擴充功能"
-        case .system: return "用到的系統權限與登入時自動啟動的項目"
-        }
-    }
-
-    /// 這頁的擴充功能（每個一張卡，標題列直接開關）
-    var features: [ExtensionFeature] {
-        switch self {
-        case .keyboard: return [.inputMethod, .quitGuard, .keyboardCleaning]
-        case .mouse: return [.scrollDirection, .mouseButtons]
-        case .windows: return [.windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys]
-        case .quickMenu: return [.quickMenu, .audioSwitch, .clipboardHistory]
-        case .network: return [.portManager, .speedTest, .xdrBrightness]
-        default: return []
-        }
-    }
-
-    /// 這頁屬於哪個大項（功能管理）；不是擴充功能頁時為 nil
-    var featureGroup: FeatureGroup? { features.first?.group }
-
-    /// 側邊欄：基本、電池（沒有電池時只剩周邊設備）、擴充功能、最下面的權限與登入項目。
-    /// 擴充功能的頁面要先在功能管理打開大項才出現，功能管理一直都在
-    static func sidebar(hasBattery: Bool, enabledGroups: Set<FeatureGroup>) -> [(title: String, pages: [SettingsV2Page])] {
-        let extensions: [SettingsV2Page] = [.keyboard, .mouse, .windows, .quickMenu, .network]
-        return [
-            ("基本", [.general, .menuBar, .monitor, .power]),
-            ("電池", hasBattery ? [.charging, .companion, .peripherals] : [.peripherals]),
-            ("擴充功能", extensions.filter { $0.featureGroup.map(enabledGroups.contains) ?? true } + [.features]),
-            ("系統", [.system]),
-        ]
-    }
-
-    /// 從 SettingsSection 打開（例如貓咪面板的「更多設定…」、權限提示）
-    init(_ old: SettingsSection) {
-        switch old {
-        case .general, .update: self = .general
-        case .display: self = .menuBar
-        case .monitors: self = .monitor
-        case .charging: self = .charging
-        case .companion: self = .companion
-        case .peripherals: self = .peripherals
-        case .input: self = .keyboard
-        case .windowSwitcher, .windows: self = .windows
-        case .startup, .permissions: self = .system
-        case .features: self = .features
-        case .xdrBrightness: self = .network
-        }
-    }
-}
-
 /// 只裝 Command Line Tools 時 @State 不一定可用：目前的頁面放在控制器持有的物件裡
 @MainActor
 @Observable
@@ -140,6 +11,9 @@ final class SettingsV2State {
     var expanded: Set<String> = []
     /// 「權限與登入項目」頁的登入項目區塊
     static let startupItemsID = "system.startupItems"
+    /// 打開後要捲到的卡片（例如 updateCardID）；捲完清掉
+    var scrollTarget: String?
+    static let updateCardID = "general.update"
 }
 
 struct SettingsV2WindowView: View {
@@ -162,6 +36,7 @@ struct SettingsV2WindowView: View {
         HStack(spacing: 0) {
             sidebar
             Divider()
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header
@@ -181,6 +56,15 @@ struct SettingsV2WindowView: View {
                 .padding(.vertical, 22)
                 .frame(maxWidth: 600, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // 從「有新版本」打開時捲到更新卡片：記住的視窗高度可能放不下前兩張卡片
+            .onChange(of: state.scrollTarget, initial: true) { _, target in
+                guard let target else { return }
+                DispatchQueue.main.async {
+                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    state.scrollTarget = nil
+                }
+            }
             }
             .id(current)
             .environment(\.settingsV2Tint, current.tint)
@@ -242,7 +126,9 @@ struct SettingsV2WindowView: View {
             IconTile(symbol: current.systemImage, tint: current.tint, size: 38)
             VStack(alignment: .leading, spacing: 2) {
                 Text(current.title).font(.title2.weight(.semibold))
-                Text(current.subtitle).font(.callout).foregroundStyle(.secondary)
+                // 「系統」大項沒打開時這頁沒有登入項目區塊，副標題不提它
+                Text(current == .system && !settings.isGroupEnabled(.system) ? "用到的系統權限" : current.subtitle(hasBattery: hasBattery))
+                    .font(.callout).foregroundStyle(.secondary)
             }
         }
         .padding(.bottom, 4)
@@ -252,7 +138,8 @@ struct SettingsV2WindowView: View {
         switch current {
         case .menuBar:
             SettingsV2MenuBarPage(settings: settings, hasBattery: hasBattery, state: state)
-            DisplayItemsView(settings: settings, limitSlider: store.chargeLimit.supported)
+            // 桌上型的面板沒有詳細資訊欄位，只有電力流向
+            DisplayItemsView(settings: settings, limitSlider: store.chargeLimit.supported, showsDetailFields: hasBattery)
         case .general:
             SettingsV2GeneralPage(settings: settings, ui: ui, updater: store.updater, hasBattery: hasBattery, state: state)
         case .monitor:
@@ -276,10 +163,10 @@ struct SettingsV2WindowView: View {
         case .quickMenu:
             SettingsV2QuickMenuPage(settings: settings)
         case .network:
-            V2FeatureCard(feature: .portManager, subtitle: "網路面板列出監聽中的連接埠，可以結束對應的程式", listens: "不需要權限", settings: settings) {
+            V2FeatureCard(feature: .portManager, subtitle: "網路面板列出監聽中的連接埠，可以結束對應的程式", settings: settings) {
                 V2Note("CPU、記憶體清單也可以右鍵結束 App。")
             }
-            V2FeatureCard(feature: .speedTest, subtitle: "網路面板多一個測速卡片，按下才測", listens: "按下才連網", settings: settings) {
+            V2FeatureCard(feature: .speedTest, subtitle: "網路面板多一個測速卡片，按下才測", settings: settings) {
                 V2Note("測一次約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器。要在「系統監控」開著網路模組才會顯示。")
             }
             SettingsV2XDRPage(settings: settings, ui: ui, state: state)

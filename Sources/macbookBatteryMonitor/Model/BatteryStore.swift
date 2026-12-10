@@ -420,9 +420,10 @@ final class BatteryStore {
         componentPower = sample
         breakdown = PowerBreakdown.make(systemWatts: 38.4, components: sample, now: uptime)
         var samples: [HistorySample] = []
-        for minute in stride(from: 24 * 60, through: 0, by: -10) {
+        // 7 天、每 2 分鐘一筆（間隔超過 3 分鐘會被當成睡眠，回顧算不到用電）
+        for minute in stride(from: 7 * 24 * 60, through: 0, by: -2) {
             let t = now.addingTimeInterval(-Double(minute) * 60)
-            let busy = (9 * 60...18 * 60).contains((24 * 60 - minute + 8 * 60) % (24 * 60))
+            let busy = (9 * 60...18 * 60).contains((7 * 24 * 60 - minute + 8 * 60) % (24 * 60))
             let watts = (busy ? 42 : 24) + 6 * sin(Double(minute) / 23)
             samples.append(HistorySample(t: t, pct: -1, watts: watts, plugged: true, charging: false))
         }

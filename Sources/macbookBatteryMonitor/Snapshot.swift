@@ -113,14 +113,31 @@ enum SnapshotCommand {
         let ui = PanelState()
         ui.isVisible = true
         store.loadDesktopPreview()
-        for (name, tab, level) in [("details", BottomTab.details, PowerFlowLevel.overview), ("history", .history, .chip)] {
+        let pages: [(String, BottomTab, PowerFlowLevel, RecapRange)] = [
+            ("details", .details, .overview, .today), ("history", .history, .chip, .today),
+            ("recap-today", .today, .overview, .today), ("recap-week", .today, .overview, .week),
+        ]
+        for (name, tab, level, range) in pages {
             ui.tab = tab
             ui.powerFlowLevel = level
-            let view = RootView(store: store, settings: .shared, ui: ui)
-                .background(Color(nsColor: .windowBackgroundColor))
-                .environment(\.colorScheme, .dark)
-            render(view, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("panel-desktop-\(name)-dark.png"))
+            ui.recapRange = range
+            for (suffix, appearance, scheme) in [("dark", NSAppearance.Name.darkAqua, ColorScheme.dark),
+                                                 ("light", .aqua, .light)] {
+                let view = RootView(store: store, settings: .shared, ui: ui)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .environment(\.colorScheme, scheme)
+                render(view, appearance: appearance, settle: 0.4,
+                       to: dir.appendingPathComponent("panel-desktop-\(name)-\(suffix).png"))
+            }
         }
+        // 設定的電源顯示頁：沒有電池時改成三張預覽卡（圖示＋瓦數／只有圖示／只有瓦數）
+        let state = SettingsV2State()
+        state.page = .menuBar
+        let settingsView = SettingsV2WindowView(store: store, settings: .shared, ui: ui, state: state, startupItems: StartupItemsManager())
+            .frame(width: 720, height: 780)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .environment(\.colorScheme, .dark)
+        render(settingsView, appearance: .darkAqua, settle: 0.4, to: dir.appendingPathComponent("settings-desktop-menuBar-dark.png"))
     }
 
     /// 設定視窗的每個分類；一般另外畫一張 macOS 關閉了 App 通知時的提醒

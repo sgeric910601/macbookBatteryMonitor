@@ -6,6 +6,55 @@ final class ExternalDiskTests {
         ExternalMountTraits(mountPoint: mount, deviceNode: node, isInternal: isInternal, protocolName: proto, isRemovable: removable)
     }
 
+    /// 退出按鈕只對 /Volumes 底下一層的掛載點動作
+    func testOnlyVolumesCanBeEjected() {
+        XCTAssertTrue(ExternalDisk.canEject("/Volumes/Backup"))
+        XCTAssertTrue(ExternalDisk.canEject("/Volumes/My Disk"))
+        XCTAssertTrue(!ExternalDisk.canEject("/"))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/"))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/.."))
+        XCTAssertTrue(!ExternalDisk.canEject("/Volumes/a/b"))
+        XCTAssertTrue(!ExternalDisk.canEject("/System/Volumes/Data"))
+    }
+
+    /// 使用中（實測 macOS 回報 OSStatus -47）才叫使用者關檔案；其他錯誤（例如已經拔掉的 -36）附系統說明
+    func testEjectFailureMessage() {
+        let busy = "無法退出：磁碟可能使用中，請先關閉相關的檔案或 App"
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSOSStatusErrorDomain, code: -47)) == busy)
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(NSError(domain: NSPOSIXErrorDomain, code: Int(EBUSY))) == busy)
+        let gone = NSError(domain: NSOSStatusErrorDomain, code: -36)
+        XCTAssertTrue(ExternalDisk.ejectFailureMessage(gone) == "無法退出：\(gone.localizedDescription)")
+    }
+
+    /// 分割區的裝置名稱換成整顆磁碟；本身就是整顆磁碟或格式不對時是 nil
+    func testWholeDisk() {
+        XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk11s2"), "/dev/disk11")
+        XCTAssertEqual(ExternalDisk.wholeDisk("/dev/disk4s10"), "/dev/disk4")
+        XCTAssertNil(ExternalDisk.wholeDisk("/dev/disk11"))
+        XCTAssertNil(ExternalDisk.wholeDisk("disk11s2"))
+        XCTAssertNil(ExternalDisk.wholeDisk(""))
+    }
+
+    /// 按下 A、系統先卸載 A 再因 B 使用中失敗：說明改掛在 B；A 還在就掛在 A；都不在（拔掉）就不掛
+    func testFailureTargets() {
+        let a = "/Volumes/A", b = "/Volumes/B", c = "/Volumes/C"
+        let before = [a: "1:1", b: "2:1", c: "3:1"]
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: before), [a])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: [b: "2:1"]), [b])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b, c], before: before, after: [:]), [])
+        // 同一路徑換成別的檔案系統：不算還在
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [b], before: before, after: [a: "9:9", b: "8:8"]), [])
+        XCTAssertEqual(ExternalDisk.failureTargets(a, siblings: [], before: [:], after: [:]), [])
+    }
+
+    /// 只有真的掛載點才有 ID：一般資料夾、不存在的路徑都是 nil
+    func testMountedIDOnlyForMountPoints() {
+        XCTAssertTrue(ExternalDisk.mountedID("/") != nil)
+        XCTAssertTrue(ExternalDisk.mountedID("/") == ExternalDisk.mountedID("/"))
+        XCTAssertTrue(ExternalDisk.mountedID(NSTemporaryDirectory()) == nil)
+        XCTAssertTrue(ExternalDisk.mountedID("/Volumes/NoSuchVolume-\(UUID().uuidString)") == nil)
+    }
+
     func testExternalDriveIsListed() {
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/Backup")))
         XCTAssertTrue(ExternalDisk.isExternal(traits("/Volumes/SD", proto: "Secure Digital")))

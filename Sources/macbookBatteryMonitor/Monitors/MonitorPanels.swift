@@ -18,6 +18,10 @@ struct MonitorPanel: View {
     var showsSpeedTest = false
     var onSettings: () -> Void
 
+    /// 磁碟頁目前顯示的外接磁碟，記憶體與磁碟合併的面板也算（本機磁碟或沒有磁碟頁時是 nil）
+    @State private var ejectTarget: ExternalVolume?
+    private let ejector = DiskEjector.shared
+
     var body: some View {
         VStack(spacing: 10) {
             // 內容比螢幕高時改成可捲動；太高的 popover 會被系統挪到圖示旁邊，不再置中在圖示下方
@@ -39,6 +43,7 @@ struct MonitorPanel: View {
             }
             footer
         }
+        .onPreferenceChange(DiskEjectTargetKey.self) { ejectTarget = $0 }
         .padding(Self.padding)
         // 磁碟切換列放在最上面：上方內距縮小，讓它貼近面板頂端
         .padding(.top, showsDiskPager ? -8 : 0)
@@ -69,12 +74,25 @@ struct MonitorPanel: View {
 
     private var footer: some View {
         HStack(spacing: 12) {
-            if let updated {
+            if let volume = ejectTarget, !DiskEjectStatus.fitsInPage(volume.id, disk: disk),
+               ejector.ejecting == volume.id || ejector.errors[volume.id] != nil {
+                DiskEjectStatus(id: volume.id)
+            } else if let updated {
                 Text("\(AppSettings.shared.updateText)・\(updated.formatted(date: .omitted, time: .standard))")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
             Spacer()
+            if let volume = ejectTarget, ExternalDisk.canEject(volume.mountPoint) {
+                Button { ejector.eject(volume, among: disk.externalVolumes) } label: {
+                    Image(systemName: "eject")
+                }
+                .buttonStyle(.borderless)
+                .disabled(ejector.ejecting != nil)
+                // 系統以整顆實體磁碟為單位退出：同一顆磁碟的其他分割區也會一起退出
+                .help(ejector.ejecting == volume.id ? "正在退出…" : "退出「\(volume.name)」（同一顆磁碟的其他分割區也會一起退出）")
+                .accessibilityLabel("退出\(volume.name)")
+            }
             Button(action: onSettings) {
                 Image(systemName: "gearshape")
             }
@@ -555,6 +573,7 @@ private struct DiskPanel: View {
     /// 每頁的水平位置（key 是掛載點，本機是空字串）：切換時新頁先放到進場那側，再和舊頁一起滑動
     @State private var offsets: [String: CGFloat] = [:]
     @State private var swipe = DiskSwipeMonitor()
+    private let ejector = DiskEjector.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -577,8 +596,18 @@ private struct DiskPanel: View {
             }
             .frame(width: width)
             .clipped()
+            // 退出的過程與失敗原因放在外接磁碟頁底部的空位（本機磁碟多一列通電時間，外接磁碟頁比較矮），不增加面板高度；
+            // 沒有這個空位時（見 DiskEjectStatus.fitsInPage）改由頁尾顯示
+            .overlay(alignment: .bottomLeading) {
+                if let id = selected, DiskEjectStatus.fitsInPage(id, disk: disk) {
+                    DiskEjectStatus(id: id)
+                }
+            }
         }
         .background(DiskSwipeAnchor(monitor: swipe))
+        // 目前顯示的外接磁碟交給頁尾，頁尾才知道要不要顯示退出按鈕
+        .preference(key: DiskEjectTargetKey.self,
+                    value: selected.flatMap { id in disk.externalVolumes.first { $0.id == id } })
         .onAppear { swipe.start() }
         .onDisappear { swipe.stop() }
         .onChange(of: pages, initial: true) { _, pages in
@@ -587,10 +616,20 @@ private struct DiskPanel: View {
                 selected = nil
                 offsets = [:]
             }
+            // 已經拔掉的磁碟不留退出失敗的說明，之後掛在同一路徑的磁碟才不會看到舊訊息
+            ejector.forgetErrors(except: Set(pages.compactMap { $0 }))
             swipe.onSwipe = { delta in
                 if delta < 0 { leftTaps += 1 } else { rightTaps += 1 }
                 step(pages, by: delta)
             }
+        }
+        // 說明掛到別頁時（按下的分割區已被卸載，改掛在同一顆磁碟還在的分割區上）切過去，使用者才看得到原因
+        .onChange(of: ejector.errors) { old, new in
+            // 依頁面順序找，切到哪頁才固定；目前這頁也有新說明就留在原地
+            let fresh = pages.compactMap { $0 }.filter { new[$0] != nil && old[$0] == nil }
+            guard let id = fresh.first, !fresh.contains(where: { $0 == selected }),
+                  let target = pages.firstIndex(of: id) else { return }
+            select(pages, to: target, forward: target > index)
         }
     }
 
@@ -1034,4 +1073,96 @@ private struct DiskSwipeAnchor: NSViewRepresentable {
         return view
     }
     func updateNSView(_ nsView: NSView, context: Context) { monitor.view = nsView }
+}
+
+/// 外接磁碟的退出：和 Finder 一樣不強制，有程式在用時失敗並記下原因。頁尾的按鈕和磁碟頁共用這份狀態
+@MainActor
+@Observable
+final class DiskEjector {
+    static let shared = DiskEjector()
+    /// 正在退出的掛載點
+    private(set) var ejecting: String?
+    /// 退出失敗的原因（key 是掛載點）
+    private(set) var errors: [String: String] = [:]
+
+    func forgetErrors(except mountPoints: Set<String>) {
+        if errors.keys.contains(where: { !mountPoints.contains($0) }) {
+            errors = errors.filter { mountPoints.contains($0.key) }
+        }
+    }
+
+    /// volumes：目前所有外接磁碟，用來找同一顆磁碟的其他分割區
+    func eject(_ volume: ExternalVolume, among volumes: [ExternalVolume]) {
+        guard ejecting == nil, ExternalDisk.canEject(volume.mountPoint) else { return }
+        ejecting = volume.id
+        let url = URL(fileURLWithPath: volume.mountPoint, isDirectory: true)
+        let whole = ExternalDisk.wholeDisk(volume.deviceNode)
+        let siblings = volumes.filter { $0.id != volume.id && whole != nil && ExternalDisk.wholeDisk($0.deviceNode) == whole }
+            .map(\.mountPoint)
+        // 整顆磁碟的舊說明一起清掉：再次失敗時說明才算新出現，面板才會切過去
+        for point in [volume.mountPoint] + siblings { errors[point] = nil }
+        // 退出要等磁碟寫完、可能要好幾秒：放到背景，不卡住面板（statfs 遇到卡住的磁碟也可能等很久，一起放到背景）
+        DispatchQueue.global(qos: .userInitiated).async {
+            let points = [volume.mountPoint] + siblings
+            let ids = { points.reduce(into: [String: String]()) { $0[$1] = ExternalDisk.mountedID($1) } }
+            let before = ids()
+            var targets: [String] = []
+            var message: String?
+            do {
+                try NSWorkspace.shared.unmountAndEjectDevice(at: url)
+            } catch {
+                // 退出途中被拔掉（或掛載點已換成別的檔案系統）就不留說明，免得出現在之後插上的磁碟上
+                targets = ExternalDisk.failureTargets(volume.mountPoint, siblings: siblings, before: before, after: ids())
+                if !targets.isEmpty { message = ExternalDisk.ejectFailureMessage(error) }
+            }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self.ejecting = nil
+                    self.errors[volume.id] = nil
+                    for target in targets { self.errors[target] = message }
+                    // 說明只顯示在那顆磁碟的頁面，VoiceOver 使用者可能沒停在那裡，所以另外唸出來
+                    if let message {
+                        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                                             userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// 退出中顯示「正在退出…」，失敗時顯示原因；只佔一行，完整內容在提示與 VoiceOver
+private struct DiskEjectStatus: View {
+    let id: String
+    private let ejector = DiskEjector.shared
+
+    /// 外接磁碟頁底部有空位：本機磁碟有通電時間這一列、這顆外接磁碟沒有，外接頁才比本機頁矮一列
+    static func fitsInPage(_ id: String, disk: DiskMonitor) -> Bool {
+        disk.volumeLifetime != nil && disk.externalStats[id]?.lifetime == nil
+    }
+
+    var body: some View {
+        Group {
+            if ejector.ejecting == id {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text("正在退出…")
+                }
+                .foregroundStyle(.secondary)
+            } else if let error = ejector.errors[id] {
+                Text(error)
+                    .foregroundStyle(.orange)
+                    .truncationMode(.tail)
+                    .help(error)
+            }
+        }
+        .font(.caption2)
+        .lineLimit(1)
+    }
+}
+
+/// 磁碟面板目前顯示的外接磁碟，交給頁尾的退出按鈕
+private struct DiskEjectTargetKey: PreferenceKey {
+    static let defaultValue: ExternalVolume? = nil
+    static func reduce(value: inout ExternalVolume?, nextValue: () -> ExternalVolume?) { value = value ?? nextValue() }
 }

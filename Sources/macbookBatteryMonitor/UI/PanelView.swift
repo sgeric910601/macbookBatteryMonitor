@@ -60,7 +60,7 @@ struct PanelView: View {
                          openPlan: { ui.page = .chargingPlan })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
-                    ForEach(BottomTab.tabs(desktop: false), id: \.self) { Text($0.title(desktop: false)).tag($0) }
+                    ForEach(BottomTab.allCases, id: \.self) { Text($0.title(desktop: false)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()

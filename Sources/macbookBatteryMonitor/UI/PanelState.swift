@@ -23,11 +23,6 @@ enum BottomTab: String, CaseIterable {
         case .today: return "回顧"
         }
     }
-
-    /// 桌上型 Mac 沒有電量，沒有「回顧」
-    static func tabs(desktop: Bool) -> [BottomTab] {
-        desktop ? allCases.filter { $0 != .today } : allCases
-    }
 }
 
 enum HistoryRange: String, CaseIterable, Identifiable {

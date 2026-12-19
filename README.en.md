@@ -659,7 +659,7 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 
 ## Language
 
-The interface follows the macOS system language: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
+The interface follows the macOS system language by default: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
 - macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
 - On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
 - To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications

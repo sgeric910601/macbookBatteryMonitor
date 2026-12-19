@@ -53,6 +53,20 @@ enum SettingsActions {
         if (try? AppLocation.reopenAfterExit(Bundle.main.bundleURL)) != nil { NSApp.terminate(nil) }
     }
 
+    /// 存下介面語言；語言要重新啟動才會換，所以問要不要現在重新開啟
+    static func setInterfaceLanguage(_ language: InterfaceLanguage) {
+        let changed = language != InterfaceLanguage.current()
+        language.save() // 即使看起來沒變也寫入：選「跟隨系統」要能清掉系統設定留下的覆寫
+        guard changed else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "要重新開啟才會換語言")
+        alert.informativeText = String(localized: "重新開啟\(AppEdition.appName)後，介面會改用新的語言。")
+        alert.addButton(withTitle: String(localized: "立即重新開啟"))
+        alert.addButton(withTitle: String(localized: "稍後"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        if (try? AppLocation.reopenAfterExit(Bundle.main.bundleURL)) != nil { NSApp.terminate(nil) }
+    }
+
     private static func showAlert(_ title: String, _ message: String) {
         let alert = NSAlert()
         alert.messageText = title

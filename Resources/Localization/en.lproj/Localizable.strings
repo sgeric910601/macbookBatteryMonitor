@@ -1288,3 +1288,9 @@
 "增亮中・%@" = "Boosting · %@";
 "需要允許「輔助使用」才能用亮度鍵增亮" = "Allow Accessibility to boost with the brightness keys";
 
+/* 介面語言 */
+"跟隨系統" = "Follow System";
+"介面語言" = "Language";
+"更改後需要重新開啟才會生效。" = "Changes take effect after you reopen the app.";
+"要重新開啟才會換語言" = "Reopen to Change the Language";
+"重新開啟%@後，介面會改用新的語言。" = "After %@ reopens, the interface will use the new language.";

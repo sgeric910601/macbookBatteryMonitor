@@ -12,7 +12,7 @@ struct DisplayItemsView: View {
         VStack(alignment: .leading, spacing: 12) {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    CardTitle("電力流向細項", systemImage: "arrow.triangle.branch")
+                    CardTitle(String(localized: "電力流向細項"), systemImage: "arrow.triangle.branch")
                     checkboxes(FlowItem.systemLevel)
                     Text("晶片運算展開後").font(.caption).foregroundStyle(.secondary)
                     checkboxes(FlowItem.chipLevel)
@@ -28,7 +28,7 @@ struct DisplayItemsView: View {
             if showsDetailFields {
                 Card {
                     VStack(alignment: .leading, spacing: 8) {
-                        CardTitle("詳細資訊欄位", systemImage: "list.bullet.rectangle")
+                        CardTitle(String(localized: "詳細資訊欄位"), systemImage: "list.bullet.rectangle")
                         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                             let fields = DetailField.available(limitSlider: limitSlider)
                             ForEach(Array(stride(from: 0, to: fields.count, by: 2)), id: \.self) { index in

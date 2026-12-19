@@ -11,8 +11,16 @@ struct ChargingPlanView: View {
     /// 新版設定視窗：版面較寬，快速設定排成三格、每週排程的時間與按鈕排成一列
     @Environment(\.settingsV2Tint) private var v2Tint
 
-    /// 星期一排到星期日（Calendar 的 weekday：1 = 星期日）
-    private let weekdays = [(2, "一"), (3, "二"), (4, "三"), (5, "四"), (6, "五"), (7, "六"), (1, "日")]
+    /// 星期一排到星期日（Calendar 的 weekday：1 = 星期日）：(weekday, 簡稱, 全名)
+    private let weekdays = [
+        (2, String(localized: "weekday.mon", defaultValue: "一"), String(localized: "weekday.mon.full", defaultValue: "星期一")),
+        (3, String(localized: "weekday.tue", defaultValue: "二"), String(localized: "weekday.tue.full", defaultValue: "星期二")),
+        (4, String(localized: "weekday.wed", defaultValue: "三"), String(localized: "weekday.wed.full", defaultValue: "星期三")),
+        (5, String(localized: "weekday.thu", defaultValue: "四"), String(localized: "weekday.thu.full", defaultValue: "星期四")),
+        (6, String(localized: "weekday.fri", defaultValue: "五"), String(localized: "weekday.fri.full", defaultValue: "星期五")),
+        (7, String(localized: "weekday.sat", defaultValue: "六"), String(localized: "weekday.sat.full", defaultValue: "星期六")),
+        (1, String(localized: "weekday.sun", defaultValue: "日"), String(localized: "weekday.sun.full", defaultValue: "星期日")),
+    ]
 
     private var controller: ChargingPlanController { store.chargingPlan }
     private var supported: Bool { store.chargeLimit.supported }
@@ -20,7 +28,7 @@ struct ChargingPlanView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if embedded {
-                CardTitle("智慧充電", systemImage: "bolt.badge.clock")
+                CardTitle(String(localized: "智慧充電"), systemImage: "bolt.badge.clock")
             } else {
                 ZStack {
                     Text("智慧充電").font(.headline)
@@ -41,7 +49,7 @@ struct ChargingPlanView: View {
             if !embedded {
                 HStack(spacing: 8) {
                     Text(supported ? "滑桿旁顯示" : "面板上方顯示").font(.callout)
-                    SettingsPicker("外觀", selection: Binding(get: { settings.chargingAppearance },
+                    SettingsPicker(String(localized: "外觀"), selection: Binding(get: { settings.chargingAppearance },
                                                             set: { settings.selectAppearance($0) }),
                                    options: ChargingAppearance.allCases.map { ($0, $0.shortTitle) }, segmented: true, hidesTitle: true)
                     .labelsHidden()
@@ -79,9 +87,9 @@ struct ChargingPlanView: View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    CardTitle(plan.schedule.isWeekly ? "目前排程（每週）" : "目前排程", systemImage: phaseSymbol)
+                    CardTitle(plan.schedule.isWeekly ? String(localized: "目前排程（每週）") : String(localized: "目前排程"), systemImage: phaseSymbol)
                     Spacer()
-                    Text(plan.restoring ? "還原中" : controller.decision?.phase.title ?? "判斷中")
+                    Text(plan.restoring ? String(localized: "還原中") : controller.decision?.phase.title ?? String(localized: "判斷中"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(phaseColor)
                 }
@@ -95,7 +103,7 @@ struct ChargingPlanView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if case .weekly(let days, _) = plan.schedule {
-                    Text("每週" + weekdays.filter { days.contains($0.0) }.map(\.1).joined(separator: "、"))
+                    Text(String(localized: "每週\(weekdays.filter { days.contains($0.0) }.map(\.1).joined(separator: String(localized: "weekday.separator", defaultValue: "、")))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -125,7 +133,7 @@ struct ChargingPlanView: View {
     private var wideQuickCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                CardTitle(controller.plan == nil ? "多久後要用" : "改成新的排程", systemImage: "timer")
+                CardTitle(controller.plan == nil ? String(localized: "多久後要用") : String(localized: "改成新的排程"), systemImage: "timer")
                 HStack(alignment: .top, spacing: 10) {
                     ForEach([1, 2, 3], id: \.self) { hours in
                         Button {
@@ -154,7 +162,7 @@ struct ChargingPlanView: View {
                 Divider()
                 HStack(spacing: 10) {
                     Text("指定時間")
-                    V2DateTimePicker(title: "指定時間", selection: ui.binding(\.chargingCustomDeadline))
+                    V2DateTimePicker(title: String(localized: "指定時間"), selection: ui.binding(\.chargingCustomDeadline))
                     Spacer(minLength: 8)
                     Button("在這個時間前充好") {
                         store.startChargingPlan(.once(ui.chargingCustomDeadline))
@@ -171,7 +179,7 @@ struct ChargingPlanView: View {
     private var narrowQuickCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle(controller.plan == nil ? "多久後要用" : "改成新的排程", systemImage: "timer")
+                CardTitle(controller.plan == nil ? String(localized: "多久後要用") : String(localized: "改成新的排程"), systemImage: "timer")
                 ForEach([1, 2, 3], id: \.self) { hours in
                     let deadline = Date().addingTimeInterval(Double(hours) * 3600)
                     HStack(spacing: 10) {
@@ -203,7 +211,7 @@ struct ChargingPlanView: View {
     @ViewBuilder private func forecastLabel(until deadline: Date) -> some View {
         let target = store.chargingTarget
         if let forecast = store.chargingForecast(until: deadline, target: target), let percent = store.snapshot?.percent {
-            let plugged = store.snapshot?.externalConnected == true ? "" : "接上電源的話，"
+            let plugged = store.snapshot?.externalConnected == true
             if percent >= target {
                 Text("已達 \(target)%").font(.caption).foregroundStyle(.secondary)
             } else if forecast.onTime {
@@ -211,16 +219,24 @@ struct ChargingPlanView: View {
                 let start = deadline.addingTimeInterval(-Double(forecast.neededMinutes + ChargingPlanEngine.bufferMinutes) * 60)
                 // 和排程相同：電量已高於保養上限時維持目前的電量（進位到 5%），不先放電
                 let hold = min(target, max(min(settings.chargingHoldPercent, target), Int((Double(percent) / 5).rounded(.up)) * 5))
-                Text(hold >= target
-                     ? "\(plugged)會直接充到 \(target)%（約需 \(ChargingJourneyPresentation.duration(forecast.neededMinutes))）"
-                     : start.timeIntervalSinceNow > 60
-                     ? "\(plugged)可準時充到 \(target)%：先維持 \(hold)%，約 \(ChargingJourneyPresentation.time(start, now: Date())) 開始充"
-                     : "\(plugged)可準時充到 \(target)%，會立刻開始充（約需 \(ChargingJourneyPresentation.duration(forecast.neededMinutes))）")
+                let needed = ChargingJourneyPresentation.duration(forecast.neededMinutes)
+                let message: String = hold >= target
+                    ? (plugged ? String(localized: "會直接充到 \(target)%（約需 \(needed)）")
+                       : String(localized: "接上電源的話，會直接充到 \(target)%（約需 \(needed)）"))
+                    : start.timeIntervalSinceNow > 60
+                    ? (plugged ? String(localized: "可準時充到 \(target)%：先維持 \(hold)%，約 \(ChargingJourneyPresentation.time(start, now: Date())) 開始充")
+                       : String(localized: "接上電源的話，可準時充到 \(target)%：先維持 \(hold)%，約 \(ChargingJourneyPresentation.time(start, now: Date())) 開始充"))
+                    : (plugged ? String(localized: "可準時充到 \(target)%，會立刻開始充（約需 \(needed)）")
+                       : String(localized: "接上電源的話，可準時充到 \(target)%，會立刻開始充（約需 \(needed)）"))
+                Text(message)
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Label("\(plugged)來不及充到 \(target)%，預計最多約 \(forecast.reachablePercent)%（約需 \(ChargingJourneyPresentation.duration(forecast.neededMinutes))）",
-                      systemImage: "exclamationmark.triangle.fill")
+                let needed = ChargingJourneyPresentation.duration(forecast.neededMinutes)
+                let message: String = plugged
+                    ? String(localized: "來不及充到 \(target)%，預計最多約 \(forecast.reachablePercent)%（約需 \(needed)）")
+                    : String(localized: "接上電源的話，來不及充到 \(target)%，預計最多約 \(forecast.reachablePercent)%（約需 \(needed)）")
+                Label(message, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -232,9 +248,9 @@ struct ChargingPlanView: View {
     private var weeklyCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle(controller.plan?.schedule.isWeekly == true ? "改成新的每週排程" : "每週排程", systemImage: "calendar")
+                CardTitle(controller.plan?.schedule.isWeekly == true ? String(localized: "改成新的每週排程") : String(localized: "每週排程"), systemImage: "calendar")
                 HStack(spacing: 6) {
-                    ForEach(weekdays, id: \.0) { day, label in
+                    ForEach(weekdays, id: \.0) { day, label, fullName in
                         let selected = ui.chargingWeekdays.contains(day)
                         Button {
                             if selected { ui.chargingWeekdays.remove(day) } else { ui.chargingWeekdays.insert(day) }
@@ -247,14 +263,14 @@ struct ChargingPlanView: View {
                                 .foregroundStyle(selected ? Color.white : Color.secondary)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("星期\(label)")
+                        .accessibilityLabel(fullName)
                         .accessibilityValue(selected ? "已選取" : "未選取")
                     }
                 }
                 if v2Tint != nil {
                     HStack(spacing: 10) {
                         Text("完成時間")
-                        V2TimePicker(title: "完成時間", selection: ui.binding(\.chargingWeeklyTime))
+                        V2TimePicker(title: String(localized: "完成時間"), selection: ui.binding(\.chargingWeeklyTime))
                         Spacer(minLength: 8)
                         saveWeeklyButton
                     }
@@ -285,16 +301,16 @@ struct ChargingPlanView: View {
     private var strategyCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle("目標與保養上限", systemImage: "slider.horizontal.3")
-                SettingsPicker("完成目標", selection: targetBinding,
-                               options: [(AppSettings.originalLimitTarget, "原本的上限（\(originalLimit)%）")] + options.map { ($0, "\($0)%") })
-                SettingsPicker("保養上限", selection: holdBinding,
+                CardTitle(String(localized: "目標與保養上限"), systemImage: "slider.horizontal.3")
+                SettingsPicker(String(localized: "完成目標"), selection: targetBinding,
+                               options: [(AppSettings.originalLimitTarget, String(localized: "原本的上限（\(originalLimit)%）"))] + options.map { ($0, "\($0)%") })
+                SettingsPicker(String(localized: "保養上限"), selection: holdBinding,
                                options: options.filter { $0 <= store.chargingTarget }.map { ($0, "\($0)%") })
                 Text("套用到之後建立的排程。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Divider()
-                SettingsPicker("睡眠時", selection: strategyBinding,
+                SettingsPicker(String(localized: "睡眠時"), selection: strategyBinding,
                                options: ChargingSleepStrategy.allCases.map { ($0, $0.title) },
                                symbol: { $0 == .preciseWake ? "alarm" : "moon.zzz" })
                 Text(settings.chargingSleepStrategy == .preciseWake

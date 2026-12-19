@@ -2,7 +2,6 @@ import Foundation
 
 // 面板分頁與歷史範圍的顯示名稱（會翻譯）。
 // HistoryRange 的原始值是中文，也是程式裡辨認範圍的身分，不能拿去翻譯；
-// BottomTab.title(desktop:) 在還沒翻譯的 PanelState.swift 裡，畫面先用這裡的名稱，之後再合併成一個
 extension BottomTab {
     /// 桌上型 Mac 沒有電量，歷史分頁改叫「耗電歷史」
     func localizedTitle(desktop: Bool = false) -> String {
@@ -27,7 +26,7 @@ extension HistoryRange {
 }
 
 extension RecapRange {
-    /// RecapRange.title 在還沒翻譯的 PanelState.swift 裡，畫面先用這裡的名稱
+    /// 「近 7 天」是 6 個整天加上今天到目前，不是最近 168 小時
     var localizedTitle: String {
         switch self {
         case .today: return String(localized: "今天")

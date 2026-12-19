@@ -9,8 +9,8 @@ struct SettingsView: View {
     var planActive = false
 
     private var limitText: String {
-        if chargeLimit.supported { return chargeLimit.limit >= 100 ? "不限制（100%）" : "\(chargeLimit.limit)%" }
-        return ChargeLimitReader.lastKnown().map { "\($0.limit)%" } ?? "未設定"
+        if chargeLimit.supported { return chargeLimit.limit >= 100 ? String(localized: "不限制（100%）") : "\(chargeLimit.limit)%" }
+        return ChargeLimitReader.lastKnown().map { "\($0.limit)%" } ?? String(localized: "未設定")
     }
 
     var body: some View {
@@ -25,7 +25,7 @@ struct SettingsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        CardTitle("充電上限", systemImage: "checkmark.shield")
+                        CardTitle(String(localized: "card.chargeLimit", defaultValue: "充電上限"), systemImage: "checkmark.shield")
                         HStack {
                             Text("系統充電上限")
                             Spacer()

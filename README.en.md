@@ -140,7 +140,7 @@ The bell to the right of each device sets its low-battery notification: off, or 
 
 ### Settings window
 
-Click the gear at the bottom right of the panel, or "設定…" (Settings…) in the menu bar icon's right-click menu. While it's open the app shows up in the Dock and ⌘Tab, so you can find it again after visiting System Settings; ⌘W closes it. The sections on the left:
+Click the gear at the bottom right of the panel, or "Settings…" in the menu bar icon's right-click menu. While it's open the app shows up in the Dock and ⌘Tab, so you can find it again after visiting System Settings; ⌘W closes it. The sections on the left:
 
 | Group | Section | Contents |
 |---|---|---|
@@ -253,7 +253,7 @@ See the [XDR design and local verification notes](docs/design/xdr-brightness.md)
 
 ## Settings backup and permissions
 
-- **Settings backup**: Settings → 一般 → "設定備份" (settings backup) exports the settings to a file you can import on another Mac or after reinstalling. Only known settings with the right types are read and the file size is limited; admin CPU sampling, precise wake (turn them on again on the new Mac), your own photo and the peripherals' low-battery thresholds are not included. If importing would turn on anything that is off now (extension features, Bluetooth off during sleep, keeping awake for chosen apps), it lists those first and asks you to confirm. Imported settings take effect after the app reopens
+- **Settings backup**: Settings → General → "Settings Backup" exports the settings to a file you can import on another Mac or after reinstalling. Only known settings with the right types are read and the file size is limited; admin CPU sampling, precise wake (turn them on again on the new Mac), your own photo and the peripherals' low-battery thresholds are not included. If importing would turn on anything that is off now (extension features, Bluetooth off during sleep, keeping awake for chosen apps), it lists those first and asks you to confirm. Imported settings take effect after the app reopens
 - **Permissions**: Settings → 權限與登入項目 (permissions & login items) lists Accessibility, Screen Recording, Notifications, Bluetooth and Automation with whether each is granted, which features that are on use it, and a button to the matching System Settings pane. It refreshes every 2.5 seconds while open
 
 ## Monitor alerts
@@ -273,7 +273,7 @@ macOS's "natural scrolling" is one setting for both mouse and trackpad: if you l
 - **How it tells them apart**: scrolling with two or more fingers on the trackpad counts as trackpad, including the momentum after lifting your fingers; everything else (wheels, Magic Mouse one-finger scrolling) counts as mouse. Turning the wheel while trackpad momentum is still gliding follows the mouse setting for the wheel and keeps the trackpad setting for the rest of the momentum
 - **No bouncing back in web pages**: reversed trackpad and Magic Mouse scrolls are replaced with newly created events, so the raw deltas web pages use for momentum are reversed too
 - **Permission**: needs Accessibility. Turning a switch on asks you to enable "電池與系統監控" in System Settings → Privacy & Security → Accessibility; it starts working within seconds, no relaunch needed, and stays allowed after updates and reinstalls
-- **Status**: the settings page shows the real state. "運作中" (working) means scroll events are being intercepted, "啟動中…" (starting) means permission is there and it starts shortly; without permission it shows an orange note and "打開輔助使用設定" (open Accessibility settings)
+- **Status**: the settings page shows the real state. "Running" means scroll events are being intercepted, "Starting…" means permission is there and it starts shortly; without permission it shows an orange note and "Open Accessibility Settings"
 - **Power and reliability**: nothing is intercepted while both switches are off; when on, events are only handled at the moment you scroll. The interception runs on its own high-priority thread and is checked every 5 seconds: re-enabled if macOS paused it, rebuilt if it became invalid
 
 How it works in detail: [docs/design/scroll-direction.md](docs/design/scroll-direction.md) (Chinese).
@@ -282,7 +282,7 @@ How it works in detail: [docs/design/scroll-direction.md](docs/design/scroll-dir
 
 This usually happens after updating from v1.7.3 or earlier: the "電池與系統監控" entry in the list is the old version's approval, and although its switch looks on it does nothing for the new version. Allow it again:
 
-1. Open the app's Settings → Mouse & trackpad; it shows an orange note starting with "需要允許「輔助使用」" (Accessibility needed). Click "打開輔助使用設定" (open Accessibility settings)
+1. Open the app's Settings → Mouse & trackpad; it shows an orange note starting with "Accessibility access is required". Click "Open Accessibility Settings"
 2. Select "電池與系統監控" in the list and click "−" below it to remove it (even if its switch still looks on)
 3. Click "+", choose `macbookBatteryMonitor` in Applications, click Open and make sure its switch is on
 4. Back in the app's settings the status turns to "運作中" (working) within seconds, no relaunch needed
@@ -294,7 +294,7 @@ Turn on "視窗切換" (window switching) in Settings → 視窗與 Dock (Window
 - **Using it**: hold the modifier and press Tab for the next window, Shift to go back, release to switch; a quick tap goes straight back to the previous window. Arrow keys move, Esc cancels; on the selected window press W to close, M to minimize, F for full screen, H to hide the app, Q to quit it
 - **Settings**: up to 9 shortcuts, each with its own appearance (thumbnails, app icons, titles), size and which windows to list (Space, screen, minimized, hidden, full screen, apps without windows); optionally keep the switcher open after releasing the modifier and confirm with Return; apps on the exception list are never listed
 - **Windows on another Space**: picking one brings its app forward so macOS moves to a Space with the app's windows, then raises the window once it is on screen. This relies on "When switching to an application, switch to a Space with open windows for the application" in System Settings → Desktop & Dock (on by default); with it off, picking a window on another Space does not move there
-- **Accessibility (required)**: needed to intercept the shortcut, read window titles and perform window actions. Without it the settings page shows an orange note and "打開輔助使用設定" (open Accessibility settings); it starts working within seconds after you allow it. If the permission is revoked the interception stops and the status no longer shows "運作中" (working)
+- **Accessibility (required)**: needed to intercept the shortcut, read window titles and perform window actions. Without it the settings page shows an orange note and "Open Accessibility Settings"; it starts working within seconds after you allow it. If the permission is revoked the interception stops and the status no longer shows "Running"
 - **Screen Recording (optional)**: only used for window thumbnails and the preview. Without it you get app icons and titles only, everything else works; while capturing, macOS shows its screen capture indicator in the menu bar. Turning off "切換時更新視窗縮圖" (refresh thumbnails while switching) or picking the app icon or title appearance avoids capturing
 - **Privacy**: window titles are never logged or uploaded; with the switch off no keys are intercepted
 
@@ -662,7 +662,6 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 The interface follows the macOS system language: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
 - macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
 - On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
-- The Settings window and a few menus, prompts, labels and feature names are still Chinese only; they will be translated in a later version
 - To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications
 
 ## Build from source

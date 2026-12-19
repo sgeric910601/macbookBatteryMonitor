@@ -24,15 +24,15 @@ struct SettingsV2GeneralPage: View {
     private var notifications: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("通知", systemImage: "bell")
+                CardTitle(String(localized: "通知"), systemImage: "bell")
                 if hasBattery {
-                    thresholdRow("低電量提醒", isOn: binding(\.lowAlertEnabled), value: binding(\.lowThreshold),
-                                 range: 5...50, text: { "低於 \($0)%" })
-                    thresholdRow("充電完成提醒", isOn: binding(\.fullAlertEnabled), value: binding(\.fullThreshold),
-                                 range: 50...100, text: { "充到 \($0)%" })
+                    thresholdRow(String(localized: "低電量提醒"), isOn: binding(\.lowAlertEnabled), value: binding(\.lowThreshold),
+                                 range: 5...50, text: { String(localized: "低於 \($0)%") })
+                    thresholdRow(String(localized: "充電完成提醒"), isOn: binding(\.fullAlertEnabled), value: binding(\.fullThreshold),
+                                 range: 50...100, text: { String(localized: "充到 \($0)%") })
                 }
-                shortcut("系統監控警示", detail: monitorAlertsText, to: .monitor)
-                shortcut("周邊設備低電量", detail: "每個裝置分別設定", to: .peripherals)
+                shortcut(String(localized: "系統監控警示"), detail: monitorAlertsText, to: .monitor)
+                shortcut(String(localized: "周邊設備低電量"), detail: String(localized: "每個裝置分別設定"), to: .peripherals)
                 Divider()
                 if ui.notificationsBlocked {
                     Text("macOS 已關閉這個 App 的通知。請到系統設定 → 通知 →「\(AppEdition.appName)」打開「允許通知」。")
@@ -49,7 +49,7 @@ struct SettingsV2GeneralPage: View {
 
     private var monitorAlertsText: String {
         let on = [settings.alertCPU, settings.alertMemory, settings.alertDisk].filter { $0 }.count
-        return on == 0 ? "全部關閉" : "開啟 \(on) 項"
+        return on == 0 ? String(localized: "全部關閉") : String(localized: "開啟 \(on) 項")
     }
 
     /// 開關＋門檻：關掉時門檻變灰
@@ -58,7 +58,7 @@ struct SettingsV2GeneralPage: View {
         HStack {
             Text(title)
             Spacer(minLength: 12)
-            V2Stepper(title: "\(title)的門檻", text: text(value.wrappedValue), value: value, range: range, step: 5)
+            V2Stepper(title: String(localized: "\(title)的門檻"), text: text(value.wrappedValue), value: value, range: range, step: 5)
                 .disabled(!isOn.wrappedValue)
                 .opacity(isOn.wrappedValue ? 1 : 0.5)
             Toggle(title, isOn: isOn)
@@ -87,8 +87,8 @@ struct SettingsV2GeneralPage: View {
     private var startup: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("啟動", systemImage: "power")
-                SwitchRow("開機時自動啟動", isOn: Binding(get: { ui.loginStatus != .disabled },
+                CardTitle(String(localized: "啟動"), systemImage: "power")
+                SwitchRow(String(localized: "開機時自動啟動"), isOn: Binding(get: { ui.loginStatus != .disabled },
                                                    set: { SettingsActions.setLoginItem($0, ui: ui) }))
                 if ui.loginStatus == .requiresApproval {
                     HStack {
@@ -109,7 +109,7 @@ struct SettingsV2GeneralPage: View {
     private var appIcon: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle("App 圖示", systemImage: "app.badge")
+                CardTitle(String(localized: "App 圖示"), systemImage: "app.badge")
                 HStack(spacing: 16) {
                     AppIconPreview(color: settings.appIconColor, size: 72)
                     VStack(alignment: .leading, spacing: 8) {
@@ -121,7 +121,7 @@ struct SettingsV2GeneralPage: View {
                         Text(settings.appIconColor.title).font(.callout)
                     }
                 }
-                Text(settings.appIconError ?? "應用程式資料夾、Finder、Launchpad 裡的圖示；通知與登入項目仍顯示內建的薄荷綠。")
+                Text(settings.appIconError ?? String(localized: "應用程式資料夾、Finder、Launchpad 裡的圖示；通知與登入項目仍顯示內建的薄荷綠。"))
                     .font(.caption)
                     .foregroundStyle(settings.appIconError == nil ? Color.secondary : Color.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -148,7 +148,7 @@ struct SettingsV2GeneralPage: View {
         Card {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    CardTitle("設定備份", systemImage: "square.and.arrow.up.on.square")
+                    CardTitle(String(localized: "設定備份"), systemImage: "square.and.arrow.up.on.square")
                     Text("換 Mac 或重灌時，把設定存成一個檔案帶過去。不含管理員 CPU 取樣、精準喚醒（要在新的 Mac 重新開啟）、自己的照片與周邊設備的低電量門檻。")
                         .font(.caption)
                         .foregroundStyle(.secondary)

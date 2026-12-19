@@ -39,7 +39,7 @@ struct StartupItemsView: View {
         .onAppear { manager.reload() }
         // 回到設定視窗（例如從 Finder 刪完檔案回來）時重新讀取
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
-            if (note.object as? NSWindow)?.title == "設定" { manager.reload() }
+            if (note.object as? NSWindow)?.identifier?.rawValue == "settingsWindow" { manager.reload() }
         }
         .confirmationDialog("移除登入項目？", isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })) {
             Button("移除", role: .destructive) { if let item = pendingRemoval { manager.remove(item) }; pendingRemoval = nil }
@@ -60,6 +60,17 @@ struct StartupItemsView: View {
         } message: { Text("「\(pendingToggle?.item.name ?? "")」") }
     }
 
+    /// 種類加上「已停用」「程式已不存在」的小標；整句翻譯，不拼接
+    private func subtitle(_ item: StartupItem) -> String {
+        let kind = item.kind.title
+        switch (item.enabled, item.missing) {
+        case (true, false): return kind
+        case (false, false): return String(localized: "\(kind)・已停用")
+        case (true, true): return String(localized: "\(kind)・程式已不存在")
+        case (false, true): return String(localized: "\(kind)・已停用・程式已不存在")
+        }
+    }
+
     private func detailPage(_ item: StartupItem) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -74,7 +85,7 @@ struct StartupItemsView: View {
                         Image(nsImage: icon(for: item)).resizable().frame(width: 40, height: 40).opacity(item.missing ? 0.5 : 1)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).font(.headline)
-                            Text(item.kind.title + (item.enabled ? "" : "・已停用") + (item.missing ? "・程式已不存在" : ""))
+                            Text(subtitle(item))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -135,7 +146,7 @@ struct StartupItemsView: View {
                 .opacity(item.missing ? 0.5 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name).lineLimit(1)
-                Text(item.kind.title + (item.enabled ? "" : "・已停用") + (item.missing ? "・程式已不存在" : ""))
+                Text(subtitle(item))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -155,20 +166,22 @@ struct StartupItemsView: View {
     @ViewBuilder private func detailsBody(_ item: StartupItem) -> some View {
         if let info = manager.details[item.id] {
             VStack(alignment: .leading, spacing: 4) {
-                if !item.path.isEmpty { field("程式", item.path) }
-                if let label = item.label { field("識別名稱", label) }
-                if let signer = info.signer { field("簽署者", signer) }
-                else if info.programExists { field("簽署者", "沒有簽章或讀不到") }
-                if let vendor = info.vendorHint { field("可能的開發者", vendor) }
+                if !item.path.isEmpty { field(String(localized: "程式"), item.path) }
+                if let label = item.label { field(String(localized: "識別名稱"), label) }
+                if let signer = info.signer { field(String(localized: "簽署者"), signer) }
+                else if info.programExists { field(String(localized: "簽署者"), String(localized: "沒有簽章或讀不到")) }
+                if let vendor = info.vendorHint { field(String(localized: "可能的開發者"), vendor) }
                 if !info.relatedBundleIDs.isEmpty {
-                    field("相關的 App", info.relatedBundleIDs.map { id in
-                        (info.appNames[id] ?? id) + (info.installedRelatedIDs.contains(id) ? "（已安裝）" : "（找不到）")
-                    }.joined(separator: "、"))
+                    field(String(localized: "相關的 App"), info.relatedBundleIDs.map { id in
+                        let name = info.appNames[id] ?? id
+                        return info.installedRelatedIDs.contains(id) ? String(localized: "\(name)（已安裝）") : String(localized: "\(name)（找不到）")
+                    }.joined(separator: String(localized: "separator.list", defaultValue: "、")))
                 }
                 if !info.inferredAppIDs.isEmpty {
-                    field("推測的 App", info.inferredAppIDs.map { id in
-                        (info.appNames[id] ?? id) + (info.installedInferredIDs.contains(id) ? "（已安裝）" : "（找不到）")
-                    }.joined(separator: "、"))
+                    field(String(localized: "推測的 App"), info.inferredAppIDs.map { id in
+                        let name = info.appNames[id] ?? id
+                        return info.installedInferredIDs.contains(id) ? String(localized: "\(name)（已安裝）") : String(localized: "\(name)（找不到）")
+                    }.joined(separator: String(localized: "separator.list", defaultValue: "、")))
                     Text("從殘留的偏好設定等檔名推測，不一定正確。").foregroundStyle(.secondary)
                 }
                 if !info.programExists { Text("這個項目指向的程式已經不存在。").foregroundStyle(.orange) }

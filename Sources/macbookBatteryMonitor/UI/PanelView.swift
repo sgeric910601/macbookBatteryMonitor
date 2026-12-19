@@ -57,7 +57,7 @@ struct PanelView: View {
                          journey: store.companionPresentation(s, e),
                          appearance: settings.chargingAppearance,
                          animated: ui.isVisible && !settings.powerSavingActive,
-                         openPlan: { ui.page = .chargingPlan })
+                         openPlan: { ui.openSettings(.charging) })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
                     ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle()).tag($0) }

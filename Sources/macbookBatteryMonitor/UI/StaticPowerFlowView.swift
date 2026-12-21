@@ -15,6 +15,8 @@ struct StaticPowerFlowView: View {
                  tint: batteryCharging ? .green : .orange)
         }
         .padding(.vertical, 12)
+        // 外層給固定高度時卡片填滿，不在上下留空
+        .frame(maxHeight: .infinity)
         .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 15))
     }
 

@@ -1,5 +1,17 @@
 import SwiftUI
 
+/// 電力總覽與系統細項共用的尺寸：兩頁同高，切換時面板不跳
+enum FlowSize {
+    static let height: CGFloat = 120
+    static let gap: CGFloat = 6
+    /// 右側卡片的高度：不論幾張（桌上型沒有螢幕背光只有兩張）都剛好填滿圖高，不在上下留空
+    static func card(count: Int) -> CGFloat {
+        let n = CGFloat(max(1, count))
+        return (height - (n - 1) * gap) / n
+    }
+    static let source: CGFloat = 88
+}
+
 struct ComponentPowerFlowView: View {
     let breakdown: PowerBreakdown
     let ui: PanelState
@@ -54,13 +66,13 @@ struct ComponentPowerFlowView: View {
                         .font(.system(size: 10, weight: .semibold)).monospacedDigit()
                     Text(!chip ? "系統負載" : chipComplete ? "晶片合計" : "已取得合計").font(.system(size: 9)).foregroundStyle(.secondary)
                 }
-                .frame(width: 58, height: 92)
+                .frame(width: 58, height: FlowSize.source)
                 .background(Color.primary.opacity(0.055), in: UnevenRoundedRectangle(topLeadingRadius: 13, bottomLeadingRadius: 13))
                 ComponentRibbons(values: rows.map(\.watts), total: chip ? breakdown.chipWatts : breakdown.systemWatts,
                                  animated: animated && !reduceMotion, dark: scheme == .dark)
-                    .frame(maxWidth: .infinity).frame(height: 126)
+                    .frame(maxWidth: .infinity).frame(height: FlowSize.height)
                     .accessibilityHidden(true)
-                VStack(spacing: 6) {
+                VStack(spacing: FlowSize.gap) {
                     if rows.isEmpty {
                         Button { ui.openSettings(.menuBar) } label: {
                             Text("項目都已隱藏\n點這裡到設定調整")
@@ -86,23 +98,19 @@ struct ComponentPowerFlowView: View {
                 }
                 .frame(width: 72)
             }
-            Text(breakdown.message)
-                .font(.system(size: 9))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .help("總功耗與背光來自感測器，\(chipItemsText)為系統估算；「其他」是差值，只是近似值。")
         }
     }
 
     private func endpoint(_ row: ComponentRow, expandable: Bool) -> some View {
-        VStack(spacing: 2) {
-            Image(systemName: row.symbol).font(.system(size: 14))
+        // 圖示小一點、行距收緊，卡片上下才有留白
+        VStack(spacing: 1) {
+            Image(systemName: row.symbol).font(.system(size: 12))
             HStack(spacing: 2) {
                 Text(row.name).font(.system(size: 9))
                 if expandable { Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold)) }
             }
         }
-        .frame(maxWidth: .infinity).frame(height: 38)
+        .frame(maxWidth: .infinity).frame(height: FlowSize.card(count: rows.count))
         .background(Color.primary.opacity(expandable ? 0.085 : 0.055),
                     in: UnevenRoundedRectangle(bottomTrailingRadius: 11, topTrailingRadius: 11))
     }
@@ -147,21 +155,26 @@ private final class ComponentRibbonView: NSView {
         CATransaction.setDisableActions(true)
         layer.sublayers?.filter { !(($0.name ?? "").hasPrefix("flow-")) }.forEach { $0.removeFromSuperlayer() }
         flows.begin(in: layer)
-        // Match the source card (92 pt) and destination cards (38 pt).
+        // Match the source card and destination cards (FlowSize).
         // Only measured positive branches participate in the source split.
         let active = c.values.map { $0.map { $0.isFinite && $0 > 0 } ?? false }
         let count = active.filter { $0 }.count
-        let sourceWidth: CGFloat = count > 0 ? 92 / CGFloat(count) : 0
-        var source: CGFloat = (bounds.height - 92) / 2
-        // 右側卡片（高 38、間距 6）垂直置中；項目被隱藏時卡片變少，流帶終點跟著卡片位置
-        let top = max(0, (bounds.height - (CGFloat(c.values.count) * 44 - 6)) / 2)
+        let sourceWidth: CGFloat = count > 0 ? FlowSize.source / CGFloat(count) : 0
+        var source: CGFloat = (bounds.height - FlowSize.source) / 2
+        // 右側卡片依張數填滿高度（見 FlowSize.card）；項目被隱藏時卡片變少，流帶終點跟著卡片位置
+        let card = FlowSize.card(count: c.values.count)
+        let pitch = card + FlowSize.gap
+        let top = max(0, (bounds.height - (CGFloat(c.values.count) * pitch - FlowSize.gap)) / 2)
         let start: CGFloat = 4
         let end = bounds.width - 4
         let ink = c.dark ? NSColor(white: 0.95, alpha: 1) : NSColor(white: 0.24, alpha: 1)
         for index in c.values.indices {
-            let center = top + CGFloat(index) * 44 + 19
-            let width: CGFloat = 38
+            let center = top + CGFloat(index) * pitch + card / 2
+            let width = card
+            // 標籤在圖的水平正中央；那裡流帶的中線是起點與終點中線的平均（貝茲曲線 t = 0.5）
+            var labelY = center
             if active[index] {
+                labelY = (source + sourceWidth / 2 + center) / 2
                 let path = CGMutablePath()
                 path.move(to: CGPoint(x: start, y: source))
                 path.addCurve(to: CGPoint(x: end, y: center - width / 2),
@@ -180,9 +193,11 @@ private final class ComponentRibbonView: NSView {
                              dark: c.dark, startX: start, endX: end)
                 source += sourceWidth
             }
+            // 沒在運作（量到 0 W）不標數字；讀不到（nil）仍顯示「—」
+            if let value = c.values[index], value.isFinite, value <= 0 { continue }
             let label = CATextLayer()
             label.contentsScale = window?.backingScaleFactor ?? 2
-            label.frame = CGRect(x: 4, y: center - 8, width: bounds.width - 8, height: 20)
+            label.frame = CGRect(x: 4, y: labelY - 8, width: bounds.width - 8, height: 20)
             label.alignmentMode = .center
             label.string = NSAttributedString(string: Format.watts(c.values[index]), attributes: [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold), .foregroundColor: ink])

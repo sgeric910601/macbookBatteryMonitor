@@ -106,10 +106,17 @@ private struct DesktopDetailsView: View {
         Card(expand: true) {
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 9) {
                 ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { index in
+                    // 名稱、數值各佔一欄，和筆電的詳細資訊一樣上下對齊
                     GridRow {
                         cell(rows[index])
-                        if index + 1 < rows.count { cell(rows[index + 1]) }
+                        if index + 1 < rows.count {
+                            cell(rows[index + 1])
+                        } else {
+                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                        }
                     }
+                    .lineLimit(1)
                 }
             }
             .font(.callout)
@@ -141,11 +148,9 @@ private struct DesktopDetailsView: View {
         return String(localized: "\(minutes / (24 * 60)) 天 \(minutes % (24 * 60) / 60) 小時")
     }
 
-    private func cell(_ row: (String, String)) -> some View {
-        HStack(spacing: 10) {
-            Text(row.0).foregroundStyle(.secondary).lineLimit(1)
-            Text(row.1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .gridCellColumns(1)
+    @ViewBuilder private func cell(_ row: (String, String)) -> some View {
+        Text(row.0).foregroundStyle(.secondary)
+        Text(row.1).monospacedDigit().minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

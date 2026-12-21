@@ -341,7 +341,7 @@ final class BatteryStore {
             let arguments = ["-l", "0", "-s", "\(interval)", "-o", "power", "-stats", "pid,command,power", "-n", "20"]
             processStream = TopStream(arguments: arguments) { [weak self] text in
                 // 第一段取樣的 POWER 全是 0（還沒有差值），解析結果為空時保留上一次的排行
-                let result = ProcessEnergy.parse(text, limit: 5)
+                let result = ProcessEnergy.parse(text, limit: 7)
                 guard !result.isEmpty else { return }
                 MainActor.assumeIsolated {
                     self?.topProcesses = result

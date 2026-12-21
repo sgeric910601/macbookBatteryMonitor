@@ -95,6 +95,8 @@ struct HistoryChartView: View {
                 Text(summary(points))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    // 和上方耗電圖的 0W 刻度拉開，卡片高度不變（由上方電量圖讓出空間）
+                    .padding(.top, 4)
             }
         }
         }

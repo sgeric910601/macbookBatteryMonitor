@@ -11,7 +11,7 @@ extension BottomTab {
         case .history: return desktop ? String(localized: "耗電歷史") : String(localized: "電量歷史")
         case .processes: return String(localized: "耗電排行")
         case .peripherals: return String(localized: "周邊設備")
-        case .today: return String(localized: "回顧")
+        case .today: return desktop ? String(localized: "用電回顧") : String(localized: "電量回顧")
         }
     }
 }

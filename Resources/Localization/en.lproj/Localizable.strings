@@ -31,7 +31,6 @@
 "耗電歷史" = "History";
 "耗電排行" = "Energy";
 "周邊設備" = "Devices";
-"回顧" = "Recap";
 "1 小時" = "1 Hour";
 "24 小時" = "24 Hours";
 "7 天" = "7 Days";
@@ -107,12 +106,6 @@
 "使用電池" = "On battery";
 "最長一次" = "Longest stretch";
 "依電量歷史計算（App 沒在執行的時段不列入）" = "Based on battery history (times when the app wasn't running are not counted)";
-"今天沒有紀錄" = "No records today";
-"昨天沒有紀錄" = "No records yesterday";
-"近 7 天沒有紀錄" = "No records in the last 7 days";
-"今天用掉 %lld%%，補回 %lld%%，淨變化 %@%%" = "Today: used %lld%%, charged %lld%%, net %@%%";
-"昨天用掉 %lld%%，補回 %lld%%，淨變化 %@%%" = "Yesterday: used %lld%%, charged %lld%%, net %@%%";
-"近 7 天用掉 %lld%%，補回 %lld%%" = "Last 7 days: used %lld%%, charged %lld%%";
 "整機用電" = "Energy used";
 "使用電池 %@・最長一次 %@" = "On battery %@ · longest stretch %@";
 "每日整機用電 · 合計 %@（%@）" = "Daily energy use · total %@ (%@)";
@@ -127,12 +120,6 @@
 "最低耗電" = "Lowest power";
 "換算度數" = "In kWh";
 "依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）" = "Based on power history (sleep and app-off gaps count as at most 3 min each)";
-"今天沒有耗電紀錄" = "No power records today";
-"昨天沒有耗電紀錄" = "No power records yesterday";
-"近 7 天沒有耗電紀錄" = "No power records in the last 7 days";
-"今天整機用電 %@（%@）" = "Today: %@ used (%@)";
-"昨天整機用電 %@（%@）" = "Yesterday: %@ used (%@)";
-"近 7 天整機用電 %@（%@）" = "Last 7 days: %@ used (%@)";
 
 /* 系統監控面板 */
 "%@・%@" = "%@ · %@";
@@ -668,3 +655,9 @@
 "喚醒時間超出允許範圍" = "The wake time is outside the allowed range";
 "服務移除失敗：%@" = "Couldn't remove the service: %@";
 "macOS 沒有接受喚醒排程（%@）" = "macOS didn't accept the wake schedule (%@)";
+"起始電量" = "Start";
+"結束電量" = "End";
+"淨變化" = "Net change";
+"%lld分" = "%lldm";
+"%lld時%lld分" = "%lldh %lldm";
+"%lld天%lld時" = "%lldd %lldh";

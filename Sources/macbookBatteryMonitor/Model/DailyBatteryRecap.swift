@@ -45,11 +45,13 @@ struct DailyBatteryRecap: Equatable {
             if segmentPlugged { recap.chargedPercent += max(0, net) } else { recap.usedPercent += max(0, -net) }
         }
         for (left, right) in zip(points, points.dropFirst()) {
-            // 中間斷了很久（睡眠、App 沒開）最多算 30 分鐘
+            // 中間斷了很久（睡眠、App 沒開）接電／電量段落最多算 30 分鐘
             let dt = min(max(0, right.t.timeIntervalSince(left.t)), 30 * 60)
+            // 用電池的時間只算取樣有連續的部分；睡眠醒來常把電源誤報成電池，空檔超過 12 分鐘不算，否則一直插電也會累積出幾十小時
+            let batteryDt = dt <= 12 * 60 ? dt : 0
             if !left.plugged {
-                unplugged += dt
-                stretch += dt
+                unplugged += batteryDt
+                stretch += batteryDt
                 longest = max(longest, stretch)
             }
             guard left.plugged != right.plugged else { continue }

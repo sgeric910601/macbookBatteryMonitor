@@ -16,24 +16,26 @@ struct DailyRecapView: View {
         // 每次畫面更新只算一次：7 天模式的合計直接用這 7 天的結果，不再重算
         let days = ui.recapRange == .week ? DailyBatteryRecap.days(samples: samples, endingOn: now) : []
         let recap = recap(days)
+        // 沒有紀錄時顯示「—」，不要像是真的量到 0
+        let empty = recap.startPercent == nil
         return Card(expand: true) {
             VStack(alignment: .leading, spacing: ui.recapRange == .week ? 6 : 8) {
                 header(String(localized: "電量回顧"), "sun.max")
                 HStack(spacing: 8) {
-                    metric("用掉", "\(recap.usedPercent)%", "battery.25percent", .orange)
-                    metric("補回", "\(recap.chargedPercent)%", "bolt.fill", .green)
-                    metric("接電", String(localized: "\(recap.plugInCount) 次"), "powerplug.fill", .cyan)
+                    metric("用掉", empty ? "—" : "\(recap.usedPercent)%", "battery.25percent", .orange)
+                    metric("補回", empty ? "—" : "\(recap.chargedPercent)%", "bolt.fill", .green)
+                    metric("接電", empty ? "—" : String(localized: "\(recap.plugInCount) 次"), "powerplug.fill", .cyan)
                 }
                 if ui.recapRange == .week {
                     // 分頁高度固定：使用電池的時間（合計與最長一次）改成一行小字，長條才放得下
-                    Text("使用電池 \(duration(recap.unpluggedMinutes))・最長一次 \(duration(recap.longestUnpluggedMinutes))")
+                    Text("使用電池 \(empty ? "—" : duration(recap.unpluggedMinutes))・最長一次 \(empty ? "—" : duration(recap.longestUnpluggedMinutes))")
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                         .lineLimit(1).minimumScaleFactor(0.85)
                     weekBars(days.map { ($0.day, $0.recap.energyWh) }, total: recap.energyWh)
                 } else {
                     HStack(spacing: 8) {
-                        wide("使用電池", duration(recap.unpluggedMinutes))
-                        wide("最長一次", duration(recap.longestUnpluggedMinutes))
+                        wide("使用電池", empty ? "—" : duration(recap.unpluggedMinutes))
+                        wide("最長一次", empty ? "—" : duration(recap.longestUnpluggedMinutes))
                         wide("整機用電", recap.energyWh.map(Self.wattHours) ?? "—")
                     }
                     HStack(spacing: 8) {

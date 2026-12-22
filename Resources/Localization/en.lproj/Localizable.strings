@@ -120,12 +120,12 @@
 "%.2f 度" = "%.2f kWh";
 "今天用掉 %lld%%，補回 %lld%%" = "Used %lld%% today, charged %lld%%";
 "用電回顧" = "Energy Recap";
-"平均耗電" = "Average power";
-"運作時間" = "Running time";
+"平均耗電" = "Avg. power";
+"運作時間" = "Run time";
 "最高耗電" = "Peak power";
 "最低耗電" = "Lowest power";
 "換算度數" = "In kWh";
-"依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）" = "Based on power history (sleep and app-off gaps count as at most 3 min each)";
+"依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）" = "From power history; sleep and app-off gaps count as 3 min at most";
 
 /* 系統監控面板 */
 "%@・%@" = "%@ · %@";

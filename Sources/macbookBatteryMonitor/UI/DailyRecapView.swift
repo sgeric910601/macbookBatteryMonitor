@@ -163,7 +163,7 @@ struct DailyRecapView: View {
             Image(systemName: symbol).foregroundStyle(color).frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                Text(title).font(.caption2).foregroundStyle(.secondary)
+                Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -57,7 +57,8 @@ struct PanelView: View {
                          journey: store.companionPresentation(s, e),
                          appearance: settings.chargingAppearance,
                          animated: ui.isVisible && !settings.powerSavingActive,
-                         openPlan: { ui.openSettings(.charging) })
+                         // 不能調整充電上限的 Mac 沒有智慧充電，點夥伴是為了換外觀
+                         openPlan: { ui.openSettings(store.chargeLimit.supported ? .charging : .companion) })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
                     ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle()).tag($0) }

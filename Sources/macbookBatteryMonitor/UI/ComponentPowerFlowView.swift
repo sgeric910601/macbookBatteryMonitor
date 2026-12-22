@@ -12,6 +12,32 @@ enum FlowSize {
     static let source: CGFloat = 88
 }
 
+/// 細項標題列的 ⓘ：取樣狀態與估算說明（筆電與桌上型的面板共用）
+struct FlowNoteButton: View {
+    let breakdown: PowerBreakdown
+    @State private var showsNote = false
+
+    var body: some View {
+        // 面板不是前景視窗時滑鼠提示不會出現，改成點一下彈出說明
+        Button { showsNote.toggle() } label: {
+            Image(systemName: "info.circle").contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(breakdown.message)
+        .popover(isPresented: $showsNote, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(breakdown.message)
+                Text("總功耗與背光來自感測器，\(breakdown.aneAvailable ? String(localized: "CPU、GPU 與 ANE") : String(localized: "CPU 與 GPU"))為系統估算；「其他」是差值，只是近似值。")
+                    .foregroundStyle(.secondary)
+            }
+            .font(.caption)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: 240, alignment: .leading)
+            .padding(12)
+        }
+    }
+}
+
 struct ComponentPowerFlowView: View {
     let breakdown: PowerBreakdown
     let ui: PanelState
@@ -68,7 +94,7 @@ struct ComponentPowerFlowView: View {
                 }
                 .frame(width: 58, height: FlowSize.source)
                 .background(Color.primary.opacity(0.055), in: UnevenRoundedRectangle(topLeadingRadius: 13, bottomLeadingRadius: 13))
-                ComponentRibbons(values: rows.map(\.watts), total: chip ? breakdown.chipWatts : breakdown.systemWatts,
+                ComponentRibbons(values: rows.map(\.watts), zeroLabels: rows.map { $0.item == .cpu }, total: chip ? breakdown.chipWatts : breakdown.systemWatts,
                                  animated: animated && !reduceMotion, dark: scheme == .dark)
                     .frame(maxWidth: .infinity).frame(height: FlowSize.height)
                     .accessibilityHidden(true)
@@ -125,12 +151,14 @@ private struct ComponentRow {
 
 private struct ComponentRibbons: NSViewRepresentable {
     let values: [Double?]
+    /// 0 W 也要標數字的項目
+    let zeroLabels: [Bool]
     let total: Double?
     let animated: Bool
     let dark: Bool
     func makeNSView(context: Context) -> ComponentRibbonView { ComponentRibbonView() }
     func updateNSView(_ view: ComponentRibbonView, context: Context) {
-        let config = ComponentRibbonView.Configuration(values: values, total: total, animated: animated, dark: dark)
+        let config = ComponentRibbonView.Configuration(values: values, zeroLabels: zeroLabels, total: total, animated: animated, dark: dark)
         if view.configuration != config { view.configuration = config; view.needsLayout = true }
     }
 }
@@ -138,6 +166,7 @@ private struct ComponentRibbons: NSViewRepresentable {
 private final class ComponentRibbonView: NSView {
     struct Configuration: Equatable {
         var values: [Double?]
+        var zeroLabels: [Bool]
         var total: Double?
         var animated: Bool
         var dark: Bool
@@ -193,8 +222,8 @@ private final class ComponentRibbonView: NSView {
                              dark: c.dark, startX: start, endX: end)
                 source += sourceWidth
             }
-            // 沒在運作（量到 0 W）不標數字；讀不到（nil）仍顯示「—」
-            if let value = c.values[index], value.isFinite, value <= 0 { continue }
+            // 閒置（量到 0 W）不標數字；讀不到（nil）仍顯示「—」。CPU 的 0 W 是計數不更新（M1、M2 Pro），照樣標出來
+            if !c.zeroLabels[index], let value = c.values[index], value.isFinite, value <= 0 { continue }
             let label = CATextLayer()
             label.contentsScale = window?.backingScaleFactor ?? 2
             label.frame = CGRect(x: 4, y: labelY - 8, width: bounds.width - 8, height: 20)

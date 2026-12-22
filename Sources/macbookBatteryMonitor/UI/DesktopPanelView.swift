@@ -90,7 +90,11 @@ private struct DesktopPowerSection: View {
                     Text("耗電細項").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(AppSettings.shared.updateText).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(AppSettings.shared.updateText)
+                    FlowNoteButton(breakdown: breakdown)
+                }
+                .foregroundStyle(.secondary)
             }
             .font(.caption)
             ComponentPowerFlowView(breakdown: breakdown, ui: ui, animated: !powerSaving, desktopWithDisplay: hasBuiltInDisplay)

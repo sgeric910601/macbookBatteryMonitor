@@ -530,7 +530,7 @@ Optional, off by default. Some Apple silicon chips (such as M1 and M2 Pro) don't
 
 | Model | System power | Backlight | GPU | CPU | ANE |
 |---|---|---|---|---|---|
-| M2 Pro | ✓ | ✓ | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | 0 W when idle |
+| M2 Pro | ✓ | ✓ | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | 0 W when idle (no number shown) |
 | M1 MacBook Air | ✓ | No sensor, hidden (counted in "other, including display") | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | No channel, hidden |
 
 How the sample windows are aligned and when "other" isn't shown: [docs/design/hardware-power-flow.md](docs/design/hardware-power-flow.md) (Chinese).

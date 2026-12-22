@@ -9,7 +9,6 @@ struct PowerFlowView: View {
     var powerSaving = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-    @State private var showsNote = false
 
     var body: some View {
         // 標題列和圖之間不用留太寬
@@ -48,23 +47,7 @@ struct PowerFlowView: View {
                         // 細項的估算說明收進 ⓘ，圖才能和總覽同高，切換時面板不跳
                         HStack(spacing: 4) {
                             Text(AppSettings.shared.updateText)
-                            // 面板不是前景視窗時滑鼠提示不會出現，改成點一下彈出說明
-                            Button { showsNote.toggle() } label: {
-                                Image(systemName: "info.circle").contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(breakdown.message)
-                            .popover(isPresented: $showsNote, arrowEdge: .bottom) {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(breakdown.message)
-                                    Text("總功耗與背光來自感測器，\(breakdown.aneAvailable ? String(localized: "CPU、GPU 與 ANE") : String(localized: "CPU 與 GPU"))為系統估算；「其他」是差值，只是近似值。")
-                                        .foregroundStyle(.secondary)
-                                }
-                                .font(.caption)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(width: 240, alignment: .leading)
-                                .padding(12)
-                            }
+                            FlowNoteButton(breakdown: breakdown)
                         }
                         .foregroundStyle(.secondary)
                     }

@@ -276,7 +276,7 @@ private struct TimeCard: View {
                     Divider()
                 } else if let journey {
                     // 不能調整充電上限的 Mac：一樣有充電夥伴，只是沒有滑桿
-                    ChargingJourneyView(presentation: journey, appearance: appearance, animated: animated, open: openPlan) {
+                    ChargingJourneyView(presentation: journey, appearance: appearance, animated: animated, open: openPlan, opensCompanion: true) {
                         EmptyView()
                     }
                     Divider()

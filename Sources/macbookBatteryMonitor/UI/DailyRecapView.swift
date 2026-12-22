@@ -85,7 +85,7 @@ struct DailyRecapView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// 卡片標題、一句摘要與範圍切換；標題與摘要由呼叫處翻好再傳進來
+    /// 卡片標題與範圍切換；標題由呼叫處翻好再傳進來
     private func header(_ title: String, _ symbol: String) -> some View {
         HStack(alignment: .center) {
             CardTitle(title, systemImage: symbol)
@@ -109,10 +109,6 @@ struct DailyRecapView: View {
         case .week: return DailyBatteryRecap.total(days.map(\.recap))
         }
     }
-
-    /// 每個範圍各寫一整句（英文的語序和中文不同，不能把「今天」接在句子前面）
-
-    /// 桌上型的摘要：同樣每個範圍各寫一整句
 
     /// 近 7 天每天的整機用電，最後一根是今天
     private func weekBars(_ list: [(day: Date, wh: Double?)], total: Double?) -> some View {

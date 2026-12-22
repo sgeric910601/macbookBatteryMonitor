@@ -105,6 +105,12 @@
 "接電" = "Plugged in";
 "使用電池" = "On battery";
 "最長一次" = "Longest stretch";
+"起始電量" = "Start";
+"結束電量" = "End";
+"淨變化" = "Net change";
+"%lld分" = "%lldm";
+"%lld時%lld分" = "%lldh %lldm";
+"%lld天%lld時" = "%lldd %lldh";
 "依電量歷史計算（App 沒在執行的時段不列入）" = "Based on battery history (times when the app wasn't running are not counted)";
 "整機用電" = "Energy used";
 "使用電池 %@・最長一次 %@" = "On battery %@ · longest stretch %@";
@@ -655,9 +661,3 @@
 "喚醒時間超出允許範圍" = "The wake time is outside the allowed range";
 "服務移除失敗：%@" = "Couldn't remove the service: %@";
 "macOS 沒有接受喚醒排程（%@）" = "macOS didn't accept the wake schedule (%@)";
-"起始電量" = "Start";
-"結束電量" = "End";
-"淨變化" = "Net change";
-"%lld分" = "%lldm";
-"%lld時%lld分" = "%lldh %lldm";
-"%lld天%lld時" = "%lldd %lldh";

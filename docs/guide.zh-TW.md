@@ -590,7 +590,7 @@ M1 MacBook Air 實測 CPU 使用率：
 | 智慧充電的充電速度 | 正在充電時的平均電流；沒有時用最近七天電量歷史的充電速度中位數 |
 | 智慧充電的精準喚醒 | 管理員服務以 IOKit `IOPMSchedulePowerEvent` 排定 `wake` 事件 |
 | 睡眠前的寫入 | IOKit 系統電源通知（`IORegisterForSystemPower`），只在智慧充電計畫啟用時登記，最多延後睡眠 5 秒 |
-| 回顧 | 電量歷史（每分鐘一筆）；桌上型 Mac 用耗電歷史 |
+| 回顧 | 電量歷史（每分鐘一筆）；使用電池的時間不計紀錄中斷超過 12 分鐘的空檔（例如睡眠）；桌上型 Mac 用耗電歷史 |
 | CPU 使用率、各核心 | `host_processor_info` 的累計 tick 差值；核心類型來自 `hw.perflevel0／1` |
 | 平均負載 | `getloadavg` |
 | GPU 使用率、GPU 記憶體 | IORegistry `IOAccelerator` 的 `PerformanceStatistics`（Intel 內顯的記憶體是 `inUseSysMemoryBytes`） |

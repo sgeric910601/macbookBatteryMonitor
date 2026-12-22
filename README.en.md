@@ -589,7 +589,7 @@ CPU usage measured on an M1 MacBook Air:
 | Smart charging speed | Average current while charging; otherwise the median charging speed over the past seven days of charge history |
 | Smart charging precise wake | The admin service schedules a `wake` event with IOKit `IOPMSchedulePowerEvent` |
 | Writes before sleep | IOKit system power notifications (`IORegisterForSystemPower`), registered only while a smart charging plan is active, delaying sleep by at most 5 seconds |
-| Recap | Charge history (one sample a minute); power history on desktop Macs |
+| Recap | Charge history (one sample a minute); time on battery skips gaps of more than 12 minutes in the records, such as sleep; power history on desktop Macs |
 | CPU usage, per core | Tick deltas from `host_processor_info`; core types from `hw.perflevel0/1` |
 | Load average | `getloadavg` |
 | GPU usage, GPU memory | `PerformanceStatistics` of IORegistry `IOAccelerator` (`inUseSysMemoryBytes` for Intel integrated graphics) |

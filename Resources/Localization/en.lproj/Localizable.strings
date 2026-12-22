@@ -111,7 +111,7 @@
 "%lld分" = "%lldm";
 "%lld時%lld分" = "%lldh %lldm";
 "%lld天%lld時" = "%lldd %lldh";
-"依電量歷史計算（App 沒在執行的時段不列入）" = "Based on battery history (times when the app wasn't running are not counted)";
+"依電量歷史計算（App 沒在執行的時段不列入）" = "From battery history, excluding time the app wasn't running";
 "整機用電" = "Energy used";
 "使用電池 %@・最長一次 %@" = "On battery %@ · longest stretch %@";
 "每日整機用電 · 合計 %@（%@）" = "Daily energy use · total %@ (%@)";

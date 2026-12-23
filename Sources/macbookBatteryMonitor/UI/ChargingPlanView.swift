@@ -103,7 +103,7 @@ struct ChargingPlanView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if case .weekly(let days, _) = plan.schedule {
-                    Text(String(localized: "每週\(weekdays.filter { days.contains($0.0) }.map(\.1).joined(separator: String(localized: "weekday.separator", defaultValue: "、")))"))
+                    Text(String(localized: "每週\(weekdays.filter { days.contains($0.0) }.map(\.1).joined(separator: Separator.list))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -257,7 +257,9 @@ struct ChargingPlanView: View {
                         } label: {
                             Text(label)
                                 .font(.caption.weight(.semibold))
-                                .frame(width: v2Tint == nil ? 26 : 38, height: v2Tint == nil ? 22 : 30)
+                                // 最小寬度：中文一個字放得下；英文縮寫較寬時按鈕跟著變寬，不會被截斷
+                                .frame(minWidth: v2Tint == nil ? 26 : 38)
+                                .frame(height: v2Tint == nil ? 22 : 30)
                                 .background(selected ? (v2Tint == nil ? Color.accentColor : V2Theme.on) : Color.secondary.opacity(0.13),
                                             in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                                 .foregroundStyle(selected ? Color.white : Color.secondary)

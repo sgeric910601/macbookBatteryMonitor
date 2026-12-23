@@ -445,4 +445,3 @@ localization.testTablesParse()
 localization.testLookup()
 localization.testPlural()
 print("3 localization tests passed")
-

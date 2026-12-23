@@ -73,7 +73,7 @@ struct DisplayItemsView: View {
     }
 
     private func checkbox(_ field: DetailField) -> some View {
-        Toggle(field.title, isOn: Binding(get: { settings.isVisible(field) }, set: { settings.setVisible(field, $0) }))
+        Toggle(field.settingsTitle, isOn: Binding(get: { settings.isVisible(field) }, set: { settings.setVisible(field, $0) }))
             .toggleStyle(SettingsCheckboxStyle())
     }
 }

@@ -13,11 +13,11 @@ enum MenuBarDisplay: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .iconAndPercent: return "圖示 + 百分比"
-        case .iconOnly: return "只有圖示"
-        case .percentOnly: return "只有百分比"
-        case .iconAndTime: return "圖示 + 剩餘時間"
-        case .iconPercentAndTime: return "圖示內百分比 + 剩餘時間"
+        case .iconAndPercent: return String(localized: "圖示 + 百分比")
+        case .iconOnly: return String(localized: "只有圖示")
+        case .percentOnly: return String(localized: "只有百分比")
+        case .iconAndTime: return String(localized: "圖示 + 剩餘時間")
+        case .iconPercentAndTime: return String(localized: "圖示內百分比 + 剩餘時間")
         }
     }
 
@@ -26,9 +26,9 @@ enum MenuBarDisplay: String, CaseIterable, Identifiable {
 
     var desktopTitle: String {
         switch self {
-        case .iconOnly: return "只有圖示"
-        case .percentOnly: return "只有瓦數"
-        default: return "圖示 + 瓦數"
+        case .iconOnly: return String(localized: "只有圖示")
+        case .percentOnly: return String(localized: "只有瓦數")
+        default: return String(localized: "圖示 + 瓦數")
         }
     }
 
@@ -194,25 +194,25 @@ final class AppSettings {
         var turnsOn = ExtensionFeature.allCases.filter { values[$0.installedKey] as? Bool == true && !isInstalled($0) }.map(\.title)
         // 功能自己的開關：加入了但開關關著時，匯入一樣會讓它開始攔截按鍵或滑鼠
         let switches: [(String, String)] = [
-            (Keys.bluetoothOffDuringSleep, "睡眠時關閉藍牙"), (Keys.windowSwitcher, "視窗切換"),
-            (Keys.xdrAutomaticActivation, "XDR 亮度鍵自動啟用"),
-            (Keys.capsLockNoDelay, "Caps Lock 切換中英不延遲"), (Keys.shiftHalfWidth, "按住 Shift 打半形"),
-            (Keys.quitGuardQuit, "⌘Q 防誤觸"), (Keys.quitGuardClose, "⌘W 防誤觸"),
-            (Keys.scrollReverseMouse, "滑鼠滾輪反向"), (Keys.scrollReverseTrackpad, "觸控板反向"), (Keys.scrollSmooth, "滑鼠滾輪平滑捲動"),
+            (Keys.bluetoothOffDuringSleep, String(localized: "睡眠時關閉藍牙")), (Keys.windowSwitcher, String(localized: "視窗切換")),
+            (Keys.xdrAutomaticActivation, String(localized: "XDR 亮度鍵自動啟用")),
+            (Keys.capsLockNoDelay, String(localized: "Caps Lock 切換中英不延遲")), (Keys.shiftHalfWidth, String(localized: "按住 Shift 打半形")),
+            (Keys.quitGuardQuit, String(localized: "⌘Q 防誤觸")), (Keys.quitGuardClose, String(localized: "⌘W 防誤觸")),
+            (Keys.scrollReverseMouse, String(localized: "滑鼠滾輪反向")), (Keys.scrollReverseTrackpad, String(localized: "觸控板反向")), (Keys.scrollSmooth, String(localized: "滑鼠滾輪平滑捲動")),
         ]
         for (key, title) in switches where values[key] as? Bool == true && !defaults.bool(forKey: key) {
             turnsOn.append(title)
         }
         if let apps = values[Keys.keepAwakeApps] as? [String], !apps.isEmpty, apps != (defaults.stringArray(forKey: Keys.keepAwakeApps) ?? []) {
-            turnsOn.append("指定 App 執行時防止休眠（\(apps.count) 個 App）")
+            turnsOn.append(String(localized: "指定 App 執行時防止休眠（\(apps.count) 個 App）"))
         }
         // 不是開關的設定：從「不處理／關閉」變成有作用，一樣會開始攔截滑鼠。用和讀設定時同樣的解讀，無效的值算關閉。
         // 只有所屬的擴充功能匯入後是加入的才會作用
         let options: [(ExtensionFeature, String, String, (Any?) -> Bool)] = [
-            (.mouseButtons, Keys.mouseBackButton, "滑鼠第 4 鍵", { MouseButtons.Action(stored: $0 as? String) != .none }),
-            (.mouseButtons, Keys.mouseForwardButton, "滑鼠第 5 鍵", { MouseButtons.Action(stored: $0 as? String) != .none }),
-            (.scrollDirection, Keys.scrollLinearLines, "滑鼠滾輪固定捲動行數", { ScrollLinear.valid($0 as? Int ?? 0) != 0 }),
-            (.scrollDirection, Keys.scrollHorizontalKey, "按住修飾鍵左右捲動", { ScrollHorizontalKey(stored: $0 as? String) != .off }),
+            (.mouseButtons, Keys.mouseBackButton, String(localized: "滑鼠第 4 鍵"), { MouseButtons.Action(stored: $0 as? String) != .none }),
+            (.mouseButtons, Keys.mouseForwardButton, String(localized: "滑鼠第 5 鍵"), { MouseButtons.Action(stored: $0 as? String) != .none }),
+            (.scrollDirection, Keys.scrollLinearLines, String(localized: "滑鼠滾輪固定捲動行數"), { ScrollLinear.valid($0 as? Int ?? 0) != 0 }),
+            (.scrollDirection, Keys.scrollHorizontalKey, String(localized: "按住修飾鍵左右捲動"), { ScrollHorizontalKey(stored: $0 as? String) != .off }),
         ]
         for (feature, key, title, isOn) in options
         where values[feature.installedKey] as? Bool ?? isInstalled(feature)
@@ -876,22 +876,22 @@ enum ChargingAppearance: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .companion: return "充電夥伴（貓咪）"
-        case .mascot: return "電池夥伴"
-        case .energy: return "電力流動"
-        case .photo: return "貓咪大頭照"
-        case .customPhoto: return "我的照片"
+        case .companion: return String(localized: "充電夥伴（貓咪）")
+        case .mascot: return String(localized: "電池夥伴")
+        case .energy: return String(localized: "電力流動")
+        case .photo: return String(localized: "貓咪大頭照")
+        case .customPhoto: return String(localized: "我的照片")
         }
     }
 
     /// 智慧充電頁上方切換外觀用的短名稱
     var shortTitle: String {
         switch self {
-        case .companion: return "貓咪"
-        case .mascot: return "電池夥伴"
-        case .energy: return "電量條"
-        case .photo: return "大頭照"
-        case .customPhoto: return "我的照片"
+        case .companion: return String(localized: "貓咪")
+        case .mascot: return String(localized: "電池夥伴")
+        case .energy: return String(localized: "電量條")
+        case .photo: return String(localized: "大頭照")
+        case .customPhoto: return String(localized: "我的照片")
         }
     }
 }

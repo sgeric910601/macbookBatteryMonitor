@@ -12,9 +12,13 @@ struct SettingsV2GeneralPage: View {
 
     private typealias SwitchRow = SettingsView.SwitchRow
 
+    /// 選擇器的顯示值；選了「稍後」不重開時，要停在新選的項目
+    @State private var languageChoice = InterfaceLanguage.current()
+
     var body: some View {
         notifications
         startup
+        language
         UpdateCard(updater: updater, settings: settings, notificationsBlocked: ui.notificationsBlocked, ui: ui)
             .id(SettingsV2State.updateCardID)
         appIcon
@@ -102,6 +106,20 @@ struct SettingsV2GeneralPage: View {
                 if let loginError = ui.loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+            }
+        }
+    }
+
+    private var language: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                CardTitle(String(localized: "介面語言"), systemImage: "globe")
+                SettingsPicker(String(localized: "介面語言"),
+                               selection: Binding(get: { languageChoice },
+                                                  set: { languageChoice = $0; SettingsActions.setInterfaceLanguage($0) }),
+                               options: InterfaceLanguage.allCases.map { (value: $0, label: $0.title) },
+                               segmented: true, hidesTitle: true)
+                Text("更改後需要重新開啟才會生效。").font(.caption).foregroundStyle(.secondary)
             }
         }
     }

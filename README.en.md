@@ -10,7 +10,7 @@ A macOS menu bar app for battery and system information. On a MacBook the menu b
 
 Desktop Macs (Mac mini, iMac, Mac Studio, Mac Pro) show whole-system power instead. System monitors for CPU/GPU, memory, disks and network can be turned on or off.
 
-The app's interface is in Traditional Chinese. This README quotes the Chinese labels with an English translation in parentheses.
+The interface follows the macOS system language: Traditional Chinese on Chinese systems, English on every other system (see "[Language](#language)").
 
 ![Battery only: the menu bar battery icon and the battery panel, with the charging companion left of the charge limit slider and the smart charging status below it](docs/screenshots/edition-battery.png)
 
@@ -26,7 +26,7 @@ The app's interface is in Traditional Chinese. This README quotes the Chinese la
 - **Separate mouse and trackpad scroll directions**: for example natural scrolling on the trackpad and the traditional direction on the mouse wheel
 - **Login items**: lists the apps, agents and daemons that start at login, shows what each one is and where it comes from, and lets you clear the user-level config files an uninstalled app left behind; system-level items are view-only
 - **Light on power**: updates every second by default and uses about 0.2% CPU with the panel closed; slower update intervals and a power saving mode are available
-- **Keep awake**: the cup at the bottom right of the panel keeps the Mac awake for 30 minutes, 1 hour, 2 hours or until turned off, optionally with the display on too, and shows the time left. It stops by itself on battery at 10% or below. You can also list apps in Settings → 省電與睡眠 (power saving & sleep) that keep the system awake while any of them runs (the display still sleeps), released when they all quit; it only listens for apps launching and quitting, with no polling. Uses the public power management API; quitting the app releases it
+- **Keep awake**: the cup at the bottom right of the panel keeps the Mac awake for 30 minutes, 1 hour, 2 hours or until turned off, optionally with the display on too, and shows the time left. It stops by itself on battery at 10% or below. You can also list apps in Settings → Power & Sleep that keep the system awake while any of them runs (the display still sleeps), released when they all quit; it only listens for apps launching and quitting, with no polling. Uses the public power management API; quitting the app releases it
 - **Bluetooth off during sleep** (laptops only; on a desktop Mac idle Bluetooth keyboards and mice disconnect by themselves, so turning Bluetooth off would leave only the power button to wake it): turns Bluetooth off when the Mac sleeps and back on when it wakes, only if it was the one that turned it off. It stays on while a Bluetooth keyboard, mouse or trackpad is connected, and in clamshell mode (lid closed, running on an external display; simply closing the lid to sleep still turns it off), so the Mac can still be woken. After waking it checks that Bluetooth really came back on and retries if not (up to 5 times, then again on the next wake or launch). Uses private macOS functions (loaded at run time; the option is hidden if they are missing), tested on macOS 27 only
 - **One-click updates that keep permissions**: one click in Settings downloads, verifies and installs the new version; only versions carrying the publisher's update signature and signed with the same certificate are installed; Accessibility and Bluetooth permissions don't have to be granted again
 - **Never changes charging behind your back**: the charge limit only changes when you drag the slider or set up smart charging; macOS itself stops charging at the limit
@@ -41,13 +41,13 @@ The app's interface is in Traditional Chinese. This README quotes the Chinese la
 
 - The universal build's file name never changes, so its link above always downloads the latest version; other versions are on [Releases](https://github.com/sgeric910601/macbookBatteryMonitor/releases)
 - The older macOS build is for Macs on macOS 12 or 13 (for example 2015–2017 MacBooks, or older Macs upgraded with OpenCore Legacy Patcher). It stays at v1.7.7 for now, without the features added in v2.0.0. After the system is upgraded to macOS 14, one-click update switches to the universal build by itself
-- Already on v1.7.2 or later: no download needed, use Settings → 一般 (General) → "更新" (Update) → "一鍵更新" (one-click update)
+- Already on v1.7.2 or later: no download needed, use Settings → General → "Updates" → "One-Click Update"
 - Releases no longer include zips from v2.0.0: v1.7.1 first updates to v1.7.7 (v1.7.2 for the older macOS build) with one click, then one more click brings it to the latest version; one-click update in v1.5.0–v1.6.2 only understands zips, so download the DMG above and install it once
 
 ## Install
 
 1. Download the matching DMG above and open it
-2. Drag "電池與系統監控" (Battery & System Monitor) into Applications (the file is `macbookBatteryMonitor.app`), eject the DMG and open it from Applications. If you open it right inside the DMG, the app offers to open the copy in Applications instead; if it isn't there yet or is an older version, one click copies it over
+2. Drag "Battery & System Monitor" into Applications (the file is `macbookBatteryMonitor.app`), eject the DMG and open it from Applications. If you open it right inside the DMG, the app offers to open the copy in Applications instead; if it isn't there yet or is an older version, one click copies it over
 3. macOS blocks the first launch (the app isn't signed with an Apple developer certificate). Allow it either way:
    - In System Settings → Privacy & Security, find the app near the bottom and click "Open Anyway"
    - Or run in Terminal:
@@ -72,35 +72,35 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 ### Menu bar
 
 - **Left click** the icon to open the panel; clicking anywhere else closes it. This also works while another app is in full screen (green button). **Right click**: open the panel, Settings, Quit
-- **Display styles** (Settings → 電源顯示 (Power display)): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "已充飽" (full), "接電" (plugged in) or "已達上限" (limit reached) when full, plugged in without charging, or at the charge limit
-- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the 「百分比文字」 (percentage text) colour from Settings → 電源顯示 (Power display), white by default
+- **Display styles** (Settings → Power Display): icon and percentage, icon only, percentage only, icon and time remaining, or percentage inside the icon plus time remaining (the charge inside the battery icon, time remaining or time to full on the right). The last one shows "—" without time data and "Fully charged", "Plugged in" or "At limit" when full, plugged in without charging, or at the charge limit
+- A bolt while charging, a plug while plugged in without charging, red at low battery. The bolt uses the "Percentage Text" colour from Settings → Power Display, white by default
 - **System monitors**: one menu bar icon each. Left click opens that monitor's panel, right click opens Settings or quits; hold ⌘ and drag to reorder the icons
-- **Plain labels** (「標籤樣式」 (label style) in Settings → 系統監控 (System monitors), off by default): CPU, GPU, MEM and DISK show a small label above the value instead of a coloured badge, and the network shows coloured dots with units instead of arrows. The memory value still turns orange or red under memory pressure. CPU, GPU, memory and disk each get their own icon (memory and disk are never merged), and the GPU icon opens a GPU-only panel. With "merge into one icon" on, the second status bar shows CPU and GPU as two columns of one item
-- **Memory and disk in one icon** (「記憶體與磁碟放在同一個圖示」 under 「進階」 (Advanced) in Settings → 系統監控 (System monitors), off by default): two lines like CPU/GPU, memory on top and disk below; the memory value still turns orange or red under memory pressure. Its panel shows memory, then disk. Available only while both the memory and disk monitors are on; with plain labels on it is not applied (the switch is greyed out)
-- **Combine into one icon** (「進階」 (Advanced) in Settings → 系統監控 (System monitors)): when the menu bar is full, macOS hides the icons that don't fit (MacBooks with a notch are hit hardest). You can then keep just the battery icon (power on desktops). Clicking it opens a second status bar right below the menu bar with the battery and monitor icons, updated live. Click an icon there to open its panel (click again to collapse it); click anywhere else or press Esc to close the bar. The monitors only sample while the second bar is open. No screen recording or Accessibility permission is needed
-- If you only see the battery icon and no CPU or other icons, check that the system monitor master switch is on in Settings → 系統監控 (System monitors)
+- **Plain labels** ("Label style" in Settings → System Monitors, off by default): CPU, GPU, MEM and DISK show a small label above the value instead of a coloured badge, and the network shows coloured dots with units instead of arrows. The memory value still turns orange or red under memory pressure. CPU, GPU, memory and disk each get their own icon (memory and disk are never merged), and the GPU icon opens a GPU-only panel. With "Combine all monitors into one icon" on, the second status bar shows CPU and GPU as two columns of one item
+- **Memory and disk in one icon** ("Show memory and disk in one icon" under "Advanced" in Settings → System Monitors, off by default): two lines like CPU/GPU, memory on top and disk below; the memory value still turns orange or red under memory pressure. Its panel shows memory, then disk. Available only while both the memory and disk monitors are on; with plain labels on it is not applied (the switch is greyed out)
+- **Combine into one icon** ("Advanced" in Settings → System Monitors): when the menu bar is full, macOS hides the icons that don't fit (MacBooks with a notch are hit hardest). You can then keep just the battery icon (power on desktops). Clicking it opens a second status bar right below the menu bar with the battery and monitor icons, updated live. Click an icon there to open its panel (click again to collapse it); click anywhere else or press Esc to close the bar. The monitors only sample while the second bar is open. No screen recording or Accessibility permission is needed
+- If you only see the battery icon and no CPU or other icons, check that the system monitor master switch is on in Settings → System Monitors
 
 ### Battery panel
 
 - **Charge and time**: charge level, charging state, time remaining or time to full (to the charge limit when one is set); estimated time to 0% and to 10% (the system estimate, plus one from the 3-minute average draw); how long it has been on battery since you unplugged
 - **Charge limit slider**: 80–100% in 5% steps. It writes when you let go, reads the value back to confirm the system applied it and tells you if it didn't; changes made in System Settings show up immediately. 100% means no limit. Macs whose system can't change the charge limit don't show the slider
 - **Charging companion and smart charging**: the companion sits left of the slider and the smart charging status (waiting, charging, ready and so on) below it; click either to open the smart charging page (see "[Smart charging](#smart-charging)")
-- **Power flow**: watts between the power adapter, the system and the battery. Click "系統" (System) to split it into display backlight, chip, and other (estimated), then click the chip for CPU/GPU/ANE; items the model doesn't have are hidden (see "[How power flow is measured](#how-power-flow-is-measured)")
+- **Power flow**: watts between the power adapter, the system and the battery. Click "System Details" to split it into display backlight, chip, and other (estimated), then click the chip for CPU/GPU/ANE; items the model doesn't have are hidden (see "[How power flow is measured](#how-power-flow-is-measured)")
 - **Details**: battery voltage and current, battery temperature, health, computed health (full charge capacity ÷ design capacity), cycle count, battery condition, remaining, full charge and design capacity (mAh), Low Power Mode, charge limit (shown only on the slider on Macs that have one). Battery power, system power, system estimate, adapter rating and live adapter voltage and current can be shown too, but they already appear in the power flow, the header or the charger specifications, so they are hidden on a fresh install; updating from an older version keeps your previous choice
 - **Charger specifications**: while plugged in, a section below the fields on the Details tab lists what the system reports about the charger: name, maker, connection (MagSafe 3 or USB-C), rating, the negotiated voltage and current, every level the charger supports, and the voltage and current coming in right now. Without a reported name it says "Third-Party Charger" and never guesses the brand from the wattage or levels (macOS gives no vendor ID for third-party chargers, so different brands with the same levels look identical); the rating and negotiated values are not the power going into the battery right now. The connection isn't shown with more than one power source or when the port can't be told
 - **Tabs**:
   - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
-  - recap (today, yesterday or 近 7 天 — the last 7 days, meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The 「度」 after the total (1 度 = 1 kWh) is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
+  - recap (today, yesterday or "7 Days", meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The kWh after the total is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
   - top energy users: the top 5 apps, with child processes merged into their app;
   - peripherals.
-- Every power flow item, every details field and the charger specifications can be hidden in Settings → 電源顯示 (Power display); 「全部顯示」 (show all) turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
+- Every power flow item, every details field and the charger specifications can be hidden in Settings → Power Display; "Show All" turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off
 
 ![Smart charging: plugged in and held at the 80% care limit, charging to the original 95% limit by 7:30 tomorrow; the recap (today) on the left, the smart charging page on the right](docs/screenshots/smart-charging.png)
 
 ### System monitors
 
-Pick "battery plus system monitors" on the first launch, or turn on the master switch later in Settings → 系統監控 (System monitors); each of the four monitors has its own switch. With the master switch off nothing is sampled, just like battery only.
+Pick "battery plus system monitors" on the first launch, or turn on the master switch later in Settings → System Monitors; each of the four monitors has its own switch. With the master switch off nothing is sampled, just like battery only.
 
 - **CPU/GPU**: the menu bar shows CPU and GPU usage. The panel has:
   - the user/system split, a 2-minute chart, per-core usage (performance and efficiency cores), GPU memory, load average and the apps using the most CPU;
@@ -108,25 +108,25 @@ Pick "battery plus system monitors" on the first launch, or turn on the master s
   - With plain labels on and the icons not combined into one, the GPU has its own icon, which opens a GPU-only panel: the GPU usage chart, chip, GPU core count, usage, Renderer and Tiler usage, GPU memory, and fans and temperatures; the core count and Renderer/Tiler are Apple silicon only. The CPU panel then leaves out the GPU.
 - **Memory**: the menu bar shows usage, turning orange and red as memory pressure rises. The panel shows the breakdown into app memory, wired, compressed, cached files and free, plus a 2-minute chart, swap and the apps using the most memory
 - **Disks**: the menu bar shows how full the startup disk is. The panel lists the startup disk and mounted external disks (USB, Thunderbolt, SD cards, including cards in a Mac's built-in reader; not disk images or network volumes), each with used/free space, file system, connection type, health, read/write speed with charts and total reads/writes
-  - NVMe drives keep their own record of how much of their rated life is used and how much has been read and written since they were made. Every Apple silicon Mac's internal drive is NVMe, as are most Intel Macs from 2016 on and Thunderbolt enclosures. Health is 100% minus the life used (3% used means 97%), the totals are the drive's lifetime totals, and power-on time is listed too, with an extra line if there are media errors. When the drive reports a critical warning or its spare blocks fall below the threshold, health shows a red "異常，建議立即備份" (failing, back up now)
-  - Drives without that record (internal drives that aren't NVMe, such as a 2015 MacBook Air's, and most USB enclosures) show the SMART "正常／異常" (OK / failing) status, and totals since boot (since connected for external disks)
+  - NVMe drives keep their own record of how much of their rated life is used and how much has been read and written since they were made. Every Apple silicon Mac's internal drive is NVMe, as are most Intel Macs from 2016 on and Thunderbolt enclosures. Health is 100% minus the life used (3% used means 97%), the totals are the drive's lifetime totals, and power-on time is listed too, with an extra line if there are media errors. When the drive reports a critical warning or its spare blocks fall below the threshold, health shows a red "97% · The drive reports a problem; back up now"
+  - Drives without that record (internal drives that aren't NVMe, such as a 2015 MacBook Air's, and most USB enclosures) show the SMART status ("Normal" or "Failing; back up now"), and totals since boot (since connected for external disks)
   - With external disks connected it shows one disk at a time: click ◀ ▶ or a dot at the top to switch (past the last disk it wraps to the first), or swipe left or right with two fingers on the trackpad (one finger on a Magic Mouse); unplugging the disk on screen goes back to the startup disk. With Reduce Motion on, pages switch without sliding
-  - While an external disk is shown, an eject button (⏏) appears next to the settings gear in the footer; like Finder it does not force, and other partitions of the same disk are ejected too. While ejecting, the bottom of the disk page (or the footer, when the page has no spare line) shows "正在退出…" (Ejecting…); if it fails, it shows why instead (in use, or the reason the system reports; hover for the full text)
+  - While an external disk is shown, an eject button (⏏) appears next to the settings gear in the footer; like Finder it does not force, and other partitions of the same disk are ejected too. While ejecting, the bottom of the disk page (or the footer, when the page has no spare line) shows "Ejecting…"; if it fails, it shows why instead (in use, or the reason the system reports; hover for the full text)
 - **Network**: the menu bar shows upload and download speed; the panel shows the current interface (Wi-Fi, Ethernet) and IP, a speed chart and totals since boot
   - **Connection status**: whether a VPN is connected. VPNs listed in System Settings → VPN (Tailscale, WireGuard, most commercial VPNs, built-in IKEv2/L2TP) show their name, plus how long they have been connected when the system reports it (like System Settings, time asleep is not counted); other VPNs that open their own tunnel (for example Tunnelblick) show the interface name (a tunnel interface with a usable address; the system's own utun interfaces do not count). It also explains the system's Low Data Mode and metered network flags (for example a phone hotspot), when the system cuts back on background downloads. It only looks at local interfaces and the system network path, watches only while the panel is open, and contacts no outside server
-  - **Speed test**: off by default so it isn't started by accident; after turning on 「網路測速」 (network speed test) in Settings → 網路與螢幕 (Network & display), press 「開始測速」 (start test) at the bottom of the network panel (the network monitor has to be on) to run macOS's built-in `networkQuality` against Apple's test servers, which takes about 20–30 seconds. During the test the card shows live download and upload rates (all traffic on the interface, including other apps); afterwards it shows download, upload, responsiveness (RPM, round trips per minute while the network is busy; higher means less lag) and idle latency. You can stop it at any time; it keeps running when the panel closes, and the result is still there next time. A test uses several hundred MB, so mind your data plan on a mobile connection
+  - **Speed test**: off by default so it isn't started by accident; after turning on "Speed Test" in Settings → Network & Display, press "Start Test" at the bottom of the network panel (the network monitor has to be on) to run macOS's built-in `networkQuality` against Apple's test servers, which takes about 20–30 seconds. During the test the card shows live download and upload rates (all traffic on the interface, including other apps); afterwards it shows download, upload, responsiveness (RPM, round trips per minute while the network is busy; higher means less lag) and idle latency. You can stop it at any time; it keeps running when the panel closes, and the result is still there next time. A test uses several hundred MB, so mind your data plan on a mobile connection
 - Child processes (such as browser tabs) are merged into their app
 
 ![Battery plus system monitors: CPU/GPU, memory, disk and network icons in the menu bar and each monitor's panel, with fans, temperatures and external disks](docs/screenshots/edition-status.png)
 
 ### Peripherals
 
-The "周邊設備" (Peripherals) tab at the bottom of the panel lists the battery levels of connected Bluetooth keyboards, mice, trackpads and headphones:
-- AirPods and similar headphones show "左" (left), "右" (right) and "盒" (case) side by side on one line, and Apple headphones show their model under the name (for example AirPods Pro (2nd generation));
+The "Devices" tab at the bottom of the panel lists the battery levels of connected Bluetooth keyboards, mice, trackpads and headphones:
+- AirPods and similar headphones show "L", "R" and "Case" side by side on one line, and Apple headphones show their model under the name (for example AirPods Pro (2nd generation));
 - non-Apple Bluetooth LE mice and keyboards from Logitech, Razer and others show up too (Bluetooth permission required);
-- an iPhone signed in to the same Apple ID as this Mac, with Bluetooth on, usually shows up as well, with its model under the name (for example iPhone 13 Pro; models that are too new or not listed just say iPhone) and an icon matching its shape (Home button, notch or Dynamic Island). Its level comes over the Continuity Bluetooth link the system keeps with the phone (the same link that shows the phone's battery for Personal Hotspot in the Wi-Fi menu); without that link the phone does not show up, and a USB cable or Finder's Wi-Fi sync does not bring it in. To hide it, turn off "顯示 iPhone" (show iPhone) in Settings → Peripherals: the phone is no longer listed and sends no low-battery notifications. While it is off, a Bluetooth LE device that just connected is listed only once its model has been read (up to 10 seconds), and a phone whose model can't be read is shown like any other device.
+- an iPhone signed in to the same Apple ID as this Mac, with Bluetooth on, usually shows up as well, with its model under the name (for example iPhone 13 Pro; models that are too new or not listed just say iPhone) and an icon matching its shape (Home button, notch or Dynamic Island). Its level comes over the Continuity Bluetooth link the system keeps with the phone (the same link that shows the phone's battery for Personal Hotspot in the Wi-Fi menu); without that link the phone does not show up, and a USB cable or Finder's Wi-Fi sync does not bring it in. To hide it, turn off "Show iPhone" in Settings → Devices: the phone is no longer listed and sends no low-battery notifications. While it is off, a Bluetooth LE device that just connected is listed only once its model has been read (up to 10 seconds), and a phone whose model can't be read is shown like any other device.
 
-The bell to the right of each device sets its low-battery notification: off, or below 10%, 15%, 20%, 30% or 50% (20% by default). Settings → Peripherals sets them for all connected devices at once. Levels update every 60 seconds; the arrow at the bottom right refreshes them right away.
+The bell to the right of each device sets its low-battery notification: off, or below 10%, 15%, 20%, 30% or 50% (20% by default). Settings → Devices sets them for all connected devices at once. Levels update every 60 seconds; the arrow at the bottom right refreshes them right away.
 
 ![Peripherals: AirPods, keyboard and mouse battery levels with notification settings](docs/screenshots/peripherals.png)
 
@@ -136,99 +136,99 @@ The bell to the right of each device sets its low-battery notification: off, or 
 - **Smart charging**: once when charged before the finish time, and once if it may not make it at the current rate
 - **Peripherals**: once when a device drops below its own threshold, and again only after it has charged back above it
 - **New versions**: see "[One-click update](#one-click-update)"
-- When macOS has turned off notifications for the app, Settings → General → "通知" (Notifications) says so and can open the notification settings directly
+- When macOS has turned off notifications for the app, Settings → General → "Notifications" says so and can open the notification settings directly
 
 ### Settings window
 
-Click the gear at the bottom right of the panel, or "設定…" (Settings…) in the menu bar icon's right-click menu. While it's open the app shows up in the Dock and ⌘Tab, so you can find it again after visiting System Settings; ⌘W closes it. The sections on the left:
+Click the gear at the bottom right of the panel, or "Settings…" in the menu bar icon's right-click menu. While it's open the app shows up in the Dock and ⌘Tab, so you can find it again after visiting System Settings; ⌘W closes it. The sections on the left:
 
 | Group | Section | Contents |
 |---|---|---|
-| 基本 (Basic) | 一般 (General) | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
-| | 電源顯示 (Power display) | Menu bar style, charging icon customization, power flow items, details fields (desktop: icon and watts, icon only or watts only, plus power flow items) |
-| | 系統監控 (System monitors) | System monitor master switch and each monitor, label style, alerts; under 「進階」 (Advanced): memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
-| | 省電與睡眠 (Power saving & sleep) | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
-| 電池 (Battery) | 充電 (Charging) | Charge limit slider, smart charging |
-| | 充電夥伴 (Charging companion) | Appearance, my photo, the desktop pet's position, size and moving eyes |
-| | 周邊設備 (Peripherals) | Each device's low-battery notification, the "顯示 iPhone" (show iPhone) switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
-| 擴充功能 (Extensions) | 鍵盤 (Keyboard) | Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning |
-| | 滑鼠與觸控板 (Mouse & trackpad) | Scrolling direction, mouse side buttons |
-| | 視窗與 Dock (Windows & Dock) | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, Finder shortcuts |
-| | 貓咪快捷選單 (Cat quick menu) | The cat quick menu and which items its panel shows, audio switcher, clipboard history |
-| | 網路與螢幕 (Network & display) | Ports and quitting processes, network speed test, XDR brightness |
-| | 功能管理 (Feature management) | Turn groups of extension features on or off, which shows or hides their pages (see "[Extension features](#extension-features)") |
-| 系統 (System) | 權限與登入項目 (Permissions & login items) | The system permissions this app uses, whether each is granted, which features use it, and a button to the matching System Settings pane; what starts at login (listed once 登入項目管理 (login item management) is on; see "[Login items](#login-items)") |
+| Basics | General | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, interface language, app icon color, settings backup (export, import) |
+| | Power Display | Menu bar style, charging icon customization, power flow items, details fields (desktop: icon and watts, icon only or watts only, plus power flow items) |
+| | System Monitors | System monitor master switch and each monitor, label style, alerts; under "Advanced": memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
+| | Power & Sleep | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
+| Battery | Charging | Charge limit slider, smart charging |
+| | Charging companion | Appearance, my photo, the desktop pet's position, size and moving eyes |
+| | Devices | Each device's low-battery notification, the "Show iPhone" switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
+| Extension Features | Keyboard | Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning |
+| | Mouse & Trackpad | Scrolling direction, mouse side buttons |
+| | Windows & Dock | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, Finder shortcuts |
+| | Cat Quick Menu | The cat quick menu and which items its panel shows, audio switcher, clipboard history |
+| | Network & Display | Ports and quitting processes, network speed test, XDR brightness |
+| | Manage Features | Turn groups of extension features on or off, which shows or hides their pages (see "[Extension features](#extension-features)") |
+| System | Permissions | The system permissions this app uses, whether each is granted, which features use it, and a button to the matching System Settings pane; what starts at login (listed once "Login Items Manager" is on; see "[Login items](#login-items)") |
 
-Extension pages are always listed; each feature's card has its own on/off switch in its title bar. Desktop Macs have no Charging or Charging companion sections. The panel's gear reopens the section you last viewed, "有新版本" (new version available) opens General, and the gear in a monitor panel opens System monitors.
+Extension pages are always listed; each feature's card has its own on/off switch in its title bar. Desktop Macs have no Charging or Charging companion sections. The panel's gear reopens the section you last viewed, "vX.Y.Z Available" opens General, and the gear in a monitor panel opens System Monitors.
 
 ![Settings window: sections on the left, Power display on the right (menu bar style, power flow items, details fields)](docs/screenshots/settings.png)
 
 ## Smart charging
 
-Needs a Mac whose charge limit the app can change: an Apple silicon MacBook that has "充電上限" (Charge Limit) in System Settings → Battery. Other Macs have no smart charging; the panel shows only the charging companion at the top.
+Needs a Mac whose charge limit the app can change: an Apple silicon MacBook that has "Charge Limit" in System Settings → Battery. Other Macs have no smart charging; the panel shows only the charging companion at the top.
 
 **How to use it**: click the charging companion left of the slider, the status below the slider, or open Settings → Charging. You can choose:
-- "1 小時後", "2 小時後" or "3 小時後" (in 1, 2 or 3 hours);
+- "In 1 h", "In 2 h" or "In 3 h";
 - a finish time;
 - weekdays and a time, saved as a weekly schedule (for example 8:00 on workdays).
 
 Before you pick, each option shows an estimate from the current charge and charging speed:
-- in time: "可準時充到 95%：先維持 80%，約 8:07 開始充" (will reach 95% in time: hold 80%, start around 8:07);
-- already close to the target: "會直接充到 95%" (will charge straight to 95%);
-- not enough time: "來不及充到 100%，預計最多約 90%" (can't reach 100%, about 90% at most).
+- in time: "Can reach 95% on time: holds at 80%, starts charging around 8:07";
+- already close to the target: "Will charge straight to 95%";
+- not enough time: "Won't reach 100% in time; expected to reach about 90%".
 
 **How it works**
 
 1. While waiting, the app sets macOS's charge limit to the care limit (80% by default). If the battery is already above the care limit, the limit isn't lowered below the current charge (macOS would drain to the care limit first and then charge back, an extra cycle for nothing); it stays at the current charge, rounded up to the next 5% step (95% at 93%)
 2. The start time is worked back from the charging time needed: the current charging speed if it is charging, otherwise the median charging speed over the past seven days, otherwise 20% per hour. Charging slows above 80%, so that part takes 1.8 times longer, and 15 minutes of buffer are added
-3. At the start time, the limit is raised to the target and macOS charges by itself. The target defaults to "原本的上限" (the original limit, the system charge limit when the schedule was created); choose 100% separately if needed. Once started, the limit isn't lowered again even if the estimate shrinks, so charging never stops halfway
-4. A "已充到目標" (target reached) notification is sent when done. A one-time schedule restores the original charge limit after you unplug (or 2 hours after the finish time if you don't); a weekly schedule moves on to its next time
-5. If it can't make the finish time at the current rate, the status shows "可能無法準時" (may be late) and notifies once; charging continues
+3. At the start time, the limit is raised to the target and macOS charges by itself. The target defaults to "Original limit" (the system charge limit when the schedule was created); choose 100% separately if needed. Once started, the limit isn't lowered again even if the estimate shrinks, so charging never stops halfway
+4. A "Charged to X%" notification is sent when done. A one-time schedule restores the original charge limit after you unplug (or 2 hours after the finish time if you don't); a weekly schedule moves on to its next time
+5. If it can't make the finish time at the current rate, the status shows "May be late" and notifies once; charging continues
 
-The target and care limit are set under "目標與保養上限" (target and care limit) on the smart charging page and apply to schedules created afterwards.
+The target and care limit are set under "Target & Care Limit" on the smart charging page and apply to schedules created afterwards.
 
-- **Your own changes win**: if you drag the charge limit slider or change the limit in System Settings while a schedule is running, the app ends the schedule and neither changes it back nor restores it. "取消排程並還原" (cancel and restore) on the smart charging page restores the limit from before the schedule
+- **Your own changes win**: if you drag the charge limit slider or change the limit in System Settings while a schedule is running, the app ends the schedule and neither changes it back nor restores it. "Cancel Plan and Restore to X%" on the smart charging page restores the limit from before the schedule
 - **Every write is checked**: the system limit is read back after writing and only counts as done when it matches; failed writes are retried after 1 minute, and a failed restore keeps the schedule and tries again later
 
-**While asleep** ("睡眠時" on the smart charging page)
+**While asleep** ("While asleep" on the smart charging page)
 
-- **"優先準時完成"** (finish on time first, default): the app can't raise the limit on time while the Mac sleeps, so if it is still waiting before sleep, it raises the limit to the target first and lets macOS finish charging during sleep (it may be full earlier than planned). If the start time hasn't come when the Mac wakes, the limit goes back to the care limit. Sleep waits up to 5 seconds for the write
-- **"精準喚醒"** (precise wake): wakes the Mac 1 minute before charging should start and raises the limit to the target right after waking; the care limit holds the whole time before that. A wake is only scheduled while waiting, so a Mac that is already charged or unplugged isn't woken for nothing. Needs admin authorization once to install the system service shared with admin CPU sampling. The wake event's identifier is always `com.kuan.batterymonitor.charging` (visible in `pmset -g sched`), and the service only accepts one time between 1 minute and 7 days ahead. If authorization is withdrawn or the service is unavailable, it switches back to finish on time first
+- **"Finish on time first"** (default): the app can't raise the limit on time while the Mac sleeps, so if it is still waiting before sleep, it raises the limit to the target first and lets macOS finish charging during sleep (it may be full earlier than planned). If the start time hasn't come when the Mac wakes, the limit goes back to the care limit. Sleep waits up to 5 seconds for the write
+- **"Precise wake"**: wakes the Mac 1 minute before charging should start and raises the limit to the target right after waking; the care limit holds the whole time before that. A wake is only scheduled while waiting, so a Mac that is already charged or unplugged isn't woken for nothing. Needs admin authorization once to install the system service shared with admin CPU sampling. The wake event's identifier is always `com.kuan.batterymonitor.charging` (visible in `pmset -g sched`), and the service only accepts one time between 1 minute and 7 days ahead. If authorization is withdrawn or the service is unavailable, it switches back to finish on time first
 
-**Limits**: macOS still does the actual charging, and system mechanisms such as temperature protection or Optimized Battery Charging can pause it (the status shows "macOS 暫停充電", macOS paused charging), so a full charge on time isn't guaranteed.
+**Limits**: macOS still does the actual charging, and system mechanisms such as temperature protection or Optimized Battery Charging can pause it (the status shows "macOS paused charging"), so a full charge on time isn't guaranteed.
 
 **Log**: state changes, limit writes with the read-back values, sleep and wake, and wake scheduling are written to `~/Library/Logs/macbookBatteryMonitor/charging-plan.log`, which stays on this Mac and keeps only the second half once it passes 256 KB. `macbookBatteryMonitor --charging-plan-status` prints the current schedule, system charge limit, charge level, scheduled wake events and recent log lines without changing anything.
 
 ## Charging companion
 
-"滑桿旁顯示" (shown next to the slider) at the top of the smart charging page, or "外觀" (Appearance) in Settings → Charging companion, switches between five appearances; on Macs that can't change the charge limit it's called "面板上方顯示" (shown at the top of the panel). When plugged in but not charging (at the limit or full), every appearance turns green with a plug badge at the top right.
+"Shown next to the slider" at the top of the smart charging page, or "Appearance" in Settings → Charging companion, switches between five appearances; on Macs that can't change the charge limit it's called "Shown at the top of the panel". When plugged in but not charging (at the limit or full), every appearance turns green with a plug badge at the top right.
 
 - **Cat (default)**: a 6-second looping animation with a transparent background. Its belly rises and falls, the tail sweeps slowly now and then, and the dangling front paw sways. While charging it lies on a glowing charging pad with charging ripples above; while waiting there's a sleep badge, a check mark when done and a plug at the charge limit. It plays while the panel is open and shows a still image when the panel is closed or in power saving mode
 - **Battery buddy**: a battery with a face, filled to the current charge. Blank without a schedule, eyes closed asleep while waiting, smiling while charging, laughing when done or at the limit, frowning when it may be late or macOS paused charging; it blinks now and then while the panel is open
 - **Power flow**: a charge bar with dots flowing right while charging and a green plug at the charge limit
 - **Cat photo**: the built-in photo of a Ragdoll cat, cropped to a circle with a charge ring around it (colored by state) and a status badge at the top right; its eyes move when it's the desktop pet
-- **My photo**: a photo you choose with "選擇照片…" (Choose photo…) in Settings → Charging companion (or "換照片…" on the smart charging page and in the desktop pet's right-click menu). Choosing one switches to this appearance; the cat photo stays available. The photo is cropped square from the center, resized to 256 pixels and saved again (no location or other photo metadata), only in `~/Library/Application Support/BatteryMonitor/` on this Mac; "移除" (Remove) deletes it
+- **My Photo**: a photo you choose with "Choose Photo…" in Settings → Charging companion (or "Change Photo…" on the smart charging page and in the desktop pet's right-click menu). Choosing one switches to this appearance; the cat photo stays available. The photo is cropped square from the center, resized to 256 pixels and saved again (no location or other photo metadata), only in `~/Library/Application Support/BatteryMonitor/` on this Mac; "Remove" deletes it
 
 ## Desktop pet
 
-On a MacBook, turn on "在桌面顯示" (show on desktop) in Settings → Charging companion and the companion appears on the desktop (bottom right at first), about the size of the Calendar widget.
+On a MacBook, turn on "Show on desktop" in Settings → Charging companion and the companion appears on the desktop (bottom right at first), about the size of the Calendar widget.
 
 ![Desktop pet: the charging cat with a thought bubble, the battery buddy and the cat photo with speech bubbles, and the cat waiting for smart charging with a bubble below](docs/screenshots/desktop-pet.png)
 
 - **Appearance**: the same as in the panel and always animated, except in power saving mode. The cat uses a high-resolution animation, with a glowing charging pad under its feet and a charging badge above its head while charging
-- **Hover**: a thought bubble shows the charge and state (for example "62%・充電中，36 分鐘後到 80%", 62%, charging, 80% in 36 minutes, or "78%・還能用 7 小時 25 分", 78%, 7 h 25 min left), plus a line for a smart charging schedule
+- **Hover**: a thought bubble shows the charge and state (for example "62% · Charging, 80% in 36 min" or "78% · 7 h 25 min left"), plus a line for a smart charging schedule
 - **Click**: a speech bubble says something different each time: its mood (almost empty, charging, full, asleep while waiting for smart charging), today's charge used and regained, battery health and cycle count, or the whole Mac's power draw; it closes after 4 seconds
 - **Double-click** opens the panel; **right click** opens the panel or changes the appearance, photo, size or position, opens the companion settings or hides it
 - **Drag** it anywhere on screen, including next to the menu bar or above the Dock, even partly off screen (at least one corner stays on screen so you can find it again); its position is remembered. Dragging it to the top of the screen doesn't make macOS tile it like a window or zoom it to the middle
-- **Size**: 50%–200% with the slider in Settings → Charging companion or "大小" (Size) in the right-click menu (small, standard, large, extra large); its feet stay in place when the size changes
-- **Moving eyes** (cat photo): the eyes follow the mouse pointer and blink now and then; while waiting for smart charging they close in sleep and open when the pointer comes near. They use the cat's own irises from the photo and only move that small patch, so there's no CPU use while the mouse is still (about 0.4% extra CPU measured on an M1 while the mouse keeps moving). With "在桌面顯示" on and the cat photo appearance, Settings → Charging companion has "眼睛跟著游標" (eyes follow the pointer; off means no mouse tracking at all) and "會眨眼、睡覺" (blink and sleep). "My photo" doesn't have moving eyes
-- **Stroking**: move the mouse back and forth over the pet a few times and hearts float up while it says "呼嚕呼嚕～" (purr), "好舒服喔" (that feels nice) and the like
-- **Where it sits**: "浮在視窗上方" (above windows) or "放在桌布上" (on the wallpaper, at the desktop icon level, so windows cover it). It shows on every desktop but not in full-screen apps
+- **Size**: 50%–200% with the slider in Settings → Charging companion or "Size" in the right-click menu (small, standard, large, extra large); its feet stay in place when the size changes
+- **Moving eyes** (cat photo): the eyes follow the mouse pointer and blink now and then; while waiting for smart charging they close in sleep and open when the pointer comes near. They use the cat's own irises from the photo and only move that small patch, so there's no CPU use while the mouse is still (about 0.4% extra CPU measured on an M1 while the mouse keeps moving). With "Show on desktop" on and the cat photo appearance, Settings → Charging companion has "Eyes follow the pointer" (off means no mouse tracking at all) and "Blinks and sleeps". "My Photo" doesn't have moving eyes
+- **Stroking**: move the mouse back and forth over the pet a few times and hearts float up while it says "Purr purr~", "That feels nice" and the like
+- **Where it sits**: "Above Windows" or "On the Wallpaper" (at the desktop icon level, so windows cover it). It shows on every desktop but not in full-screen apps
 - The bubble is a separate window that ignores the mouse and hugs the pet (below it when there's no room above), so it never blocks what's underneath
 
 ## Extension features
 
-Battery, charging, system monitors, the charging companion and peripherals are basic features and always there. Everything else is an extension feature, in six groups: keyboard, mouse & trackpad, windows & Dock, cat quick menu, network & display, and system. Turn a group on in Settings → 功能管理 (feature management) and its page appears in the sidebar; then turn on the features you need on that page. Turning a group on enables nothing and asks for no permission; turning it off turns off every feature in it and removes the page, keeping their settings:
+Battery, charging, system monitors, the charging companion and peripherals are basic features and always there. Everything else is an extension feature, in six groups: keyboard, mouse & trackpad, windows & Dock, cat quick menu, network & display, and system. Turn a group on in Settings → Manage Features and its page appears in the sidebar; then turn on the features you need on that page. Turning a group on enables nothing and asks for no permission; turning it off turns off every feature in it and removes the page, keeping their settings:
 
 - **Off means not running**: no keys or mouse are intercepted, no windows are observed and its card in Settings is collapsed to the title switch; turning it off is not uninstalling, it only stops it, and its settings are still there when you turn it on again
 - **Nothing is on after a fresh install**: most extensions need Accessibility, and a permission prompt right after installing would be confusing; the audio switcher, cat quick menu, ports, clipboard history and network speed test need no permission, and login item management needs Automation
@@ -241,92 +241,92 @@ Battery, charging, system monitors, the charging companion and peripherals are b
 
 For MacBook Pro models with a built-in XDR display and usable EDR headroom reported by macOS. Availability depends on the model, display settings and current system state; support is not guaranteed for every XDR model. External displays are not supported.
 
-- **Add the feature first**: it is not added by default. Turn on “XDR 增亮” in Settings → 網路與螢幕 (Network & display), then turn on the boost and adjust the gain. It works on battery or external power; extra brightness increases power use and heat
+- **Add the feature first**: it is not added by default. Turn on "XDR Extra Brightness" in Settings → Network & Display, then turn on the boost and adjust the gain. It works on battery or external power; extra brightness increases power use and heat
 - **Off on Macs without a supported display**: when no supported built-in XDR display is detected, it cannot be turned on in Settings or the cat quick menu, and an already added one does nothing: no background sampling, no brightness-key tap. The same applies with the lid closed on an external display; it resumes when the built-in display is back. On a supported display the once-a-second check also runs only while boosting or while the brightness-key takeover is actually running; with the feature merely added, nothing is queried in the background until you turn it on from the slider
-- **Slider and brightness keys**: the slider needs no Accessibility permission. Taking over the physical brightness keys requires Accessibility. With “亮度鍵到頂後自動啟用 XDR” enabled, extra brightness starts after normal brightness reaches its maximum. Returning the gain to 1× removes the overlay and restores normal brightness. Adjusting the boost shows a brightness indicator (a sun, a 16-segment bar and the estimated nits below it) that fades after about 1.3 seconds. From macOS 26, after a brightness key handled by macOS, the app looks for the system brightness indicator in the window list (position only, no permission needed); when that window can be found (measured on macOS 27) it sits where the system indicator appears, otherwise at the top right below the menu bar. Older systems show it at the bottom centre
+- **Slider and brightness keys**: the slider needs no Accessibility permission. Taking over the physical brightness keys requires Accessibility. With "Boost automatically after brightness keys hit the top" enabled, extra brightness starts after normal brightness reaches its maximum. Returning the gain to 1× removes the overlay and restores normal brightness. Adjusting the boost shows a brightness indicator (a sun, a 16-segment bar and the estimated nits below it) that fades after about 1.3 seconds. From macOS 26, after a brightness key handled by macOS, the app looks for the system brightness indicator in the window list (position only, no permission needed); when that window can be found (measured on macOS 27) it sits where the system indicator appears, otherwise at the top right below the menu bar. Older systems show it at the bottom centre
 - **At most 30 minutes per boost**: sleep, locking, leaving the current user session, entering power saving mode, a thermal state outside the allowed range, a display configuration change or quitting the app also removes the boost overlay and restores normal brightness
 - **Brightness figures are estimates**: nits are calculated from system-reported brightness data and EDR headroom, not measured with an instrument. Gain is a request and macOS limits the actual output; a peak target such as 1600 nits does not guarantee sustained or full-screen brightness. A boost percentage is shown when valid brightness data is unavailable
 
-**Screenshots and recording**: while boosting, a non-blocking global monitor recognizes ⌘⇧3/4/5/6, including Control variants, and the app also detects the launch of the macOS screenshot tool. While boosting, the once-a-second check also looks for a window of the screenshot tool on screen (the selection, the recording toolbar, the thumbnail after a capture), which catches shortcuts that macOS intercepts; it reads only which app owns each window, not titles or contents. Detection removes the overlay and pauses automatic brightness-key boosting, and the boost does not come back by itself. Once the screenshot tool's windows are gone, press a brightness key (with “亮度鍵到頂後自動啟用 XDR” on) or re-enable XDR. It refuses while a screenshot tool window is still on screen (such as the recording toolbar or a thumbnail that has not gone away), so it cannot reapply the overlay during recording. This adds no permission request, but shortcut detection depends on the existing Accessibility and system monitoring permissions available to the app. Third-party recording tools, command-line screenshots and timing races with an immediate capture cannot be guaranteed to exclude the overlay. Click “還原亮度” (restore brightness) or turn off XDR before starting a capture or recording.
+**Screenshots and recording**: while boosting, a non-blocking global monitor recognizes ⌘⇧3/4/5/6, including Control variants, and the app also detects the launch of the macOS screenshot tool. While boosting, the once-a-second check also looks for a window of the screenshot tool on screen (the selection, the recording toolbar, the thumbnail after a capture), which catches shortcuts that macOS intercepts; it reads only which app owns each window, not titles or contents. Detection removes the overlay and pauses automatic brightness-key boosting, and the boost does not come back by itself. Once the screenshot tool's windows are gone, press a brightness key (with "Boost automatically after brightness keys hit the top" on) or re-enable XDR. It refuses while a screenshot tool window is still on screen (such as the recording toolbar or a thumbnail that has not gone away), so it cannot reapply the overlay during recording. This adds no permission request, but shortcut detection depends on the existing Accessibility and system monitoring permissions available to the app. Third-party recording tools, command-line screenshots and timing races with an immediate capture cannot be guaranteed to exclude the overlay. Click "Restore Brightness" or turn off XDR before starting a capture or recording.
 
 See the [XDR design and local verification notes](docs/design/xdr-brightness.md) (Chinese).
 
 ## Settings backup and permissions
 
-- **Settings backup**: Settings → 一般 → "設定備份" (settings backup) exports the settings to a file you can import on another Mac or after reinstalling. Only known settings with the right types are read and the file size is limited; admin CPU sampling, precise wake (turn them on again on the new Mac), your own photo and the peripherals' low-battery thresholds are not included. If importing would turn on anything that is off now (extension features, Bluetooth off during sleep, keeping awake for chosen apps), it lists those first and asks you to confirm. Imported settings take effect after the app reopens
-- **Permissions**: Settings → 權限與登入項目 (permissions & login items) lists Accessibility, Screen Recording, Notifications, Bluetooth and Automation with whether each is granted, which features that are on use it, and a button to the matching System Settings pane. It refreshes every 2.5 seconds while open
+- **Settings backup**: Settings → General → "Settings Backup" exports the settings to a file you can import on another Mac or after reinstalling. Only known settings with the right types are read and the file size is limited; admin CPU sampling, precise wake (turn them on again on the new Mac), your own photo and the peripherals' low-battery thresholds are not included. If importing would turn on anything that is off now (extension features, Bluetooth off during sleep, keeping awake for chosen apps), it lists those first and asks you to confirm. Imported settings take effect after the app reopens
+- **Permissions**: Settings → Permissions lists Accessibility, Screen Recording, Notifications, Bluetooth and Automation with whether each is granted, which features that are on use it, and a button to the matching System Settings pane. It refreshes every 2.5 seconds while open
 
 ## Monitor alerts
 
-"警示" (alerts) in Settings → 系統監控 (System monitors) can notify you about sustained high CPU load (90% or more for 5 minutes, recovered below 70%), critical memory pressure and less than 10 GB free on the startup disk (checked only once the purgeable space has been measured after launch, so no false alert), each on its own. Only modules that are being sampled are checked (their menu bar icon is shown, or the second status bar is on); alerts never start extra sampling. While the screens are off or another user is active and any alert is on, the monitors that are on are sampled every 30 seconds and still checked. Each condition notifies once and again only after it has recovered; sleep or gaps in sampling restart the timer so missing data never triggers a false alert
+"Alerts" in Settings → System Monitors can notify you about sustained high CPU load (90% or more for 5 minutes, recovered below 70%), critical memory pressure and less than 10 GB free on the startup disk (checked only once the purgeable space has been measured after launch, so no false alert), each on its own. Only modules that are being sampled are checked (their menu bar icon is shown, or the second status bar is on); alerts never start extra sampling. While the screens are off or another user is active and any alert is on, the monitors that are on are sampled every 30 seconds and still checked. Each condition notifies once and again only after it has recovered; sleep or gaps in sampling restart the timer so missing data never triggers a false alert
 
 ## Mouse and trackpad scroll directions
 
-macOS's "natural scrolling" is one setting for both mouse and trackpad: if you like natural scrolling on the trackpad, the mouse wheel flips too. Settings → Mouse & trackpad separates them:
+macOS's "natural scrolling" is one setting for both mouse and trackpad: if you like natural scrolling on the trackpad, the mouse wheel flips too. Settings → Mouse & Trackpad separates them:
 
-- **"滑鼠滾輪反向"** (reverse mouse wheel): reverses regular mouse wheels and Magic Mouse
-- **"觸控板反向"** (reverse trackpad): reverses only the trackpad
-- **"滑鼠滾輪每格"** (lines per wheel notch): "照系統加速" (system acceleration) by default; "固定 1／3／5 行" (fixed 1/3/5 lines) makes every notch of a regular mouse wheel scroll exactly that many lines, however fast you spin it (a slow scroll that carries only fractional lines or pixels counts as one notch). The trackpad and Magic Mouse are not affected, and it works together with reversing
-- **"滑鼠滾輪平滑捲動"** (smooth mouse wheel scrolling): off by default; when on, each notch of a regular mouse wheel glides over about 0.15 s, fast then slow, instead of jumping, like a trackpad. Turning the other way mid-glide switches direction at once, and the frame timer only runs while gliding. The trackpad and Magic Mouse are not affected, and it works with the options above. Scrolls with lines but no pixel amount (from remote desktop or virtual machine apps) are passed on unchanged
-- **"滾輪改成左右捲動"** (wheel scrolls sideways): off by default; choose "按住 Shift／Option／Control" (hold Shift/Option/Control) and a regular mouse wheel scrolls horizontally while that key is held, even in apps without that built in. The key is removed from the event afterwards so apps that turn Shift+wheel sideways themselves do not turn it back. The trackpad is not affected
-- **"左右捲動也反向"** (reverse horizontal scrolling too): on by default, reversing vertical and horizontal scrolling together; turn it off to reverse only vertical scrolling
+- **"Reverse Mouse Wheel"**: reverses regular mouse wheels and Magic Mouse
+- **"Reverse Trackpad"**: reverses only the trackpad
+- **"Mouse Wheel Per Notch"**: "System acceleration" by default; "Fixed at 1/3/5 lines" makes every notch of a regular mouse wheel scroll exactly that many lines, however fast you spin it (a slow scroll that carries only fractional lines or pixels counts as one notch). The trackpad and Magic Mouse are not affected, and it works together with reversing
+- **"Smooth mouse wheel scrolling"**: off by default; when on, each notch of a regular mouse wheel glides over about 0.15 s, fast then slow, instead of jumping, like a trackpad. Turning the other way mid-glide switches direction at once, and the frame timer only runs while gliding. The trackpad and Magic Mouse are not affected, and it works with the options above. Scrolls with lines but no pixel amount (from remote desktop or virtual machine apps) are passed on unchanged
+- **"Wheel Scrolls Horizontally"**: off by default; choose "Hold Shift", "Hold Option" or "Hold Control" and a regular mouse wheel scrolls horizontally while that key is held, even in apps without that built in. The key is removed from the event afterwards so apps that turn Shift+wheel sideways themselves do not turn it back. The trackpad is not affected
+- **"Also reverse horizontal scrolling"**: on by default, reversing vertical and horizontal scrolling together; turn it off to reverse only vertical scrolling
 - **How it tells them apart**: scrolling with two or more fingers on the trackpad counts as trackpad, including the momentum after lifting your fingers; everything else (wheels, Magic Mouse one-finger scrolling) counts as mouse. Turning the wheel while trackpad momentum is still gliding follows the mouse setting for the wheel and keeps the trackpad setting for the rest of the momentum
 - **No bouncing back in web pages**: reversed trackpad and Magic Mouse scrolls are replaced with newly created events, so the raw deltas web pages use for momentum are reversed too
-- **Permission**: needs Accessibility. Turning a switch on asks you to enable "電池與系統監控" in System Settings → Privacy & Security → Accessibility; it starts working within seconds, no relaunch needed, and stays allowed after updates and reinstalls
-- **Status**: the settings page shows the real state. "運作中" (working) means scroll events are being intercepted, "啟動中…" (starting) means permission is there and it starts shortly; without permission it shows an orange note and "打開輔助使用設定" (open Accessibility settings)
+- **Permission**: needs Accessibility. Turning a switch on asks you to enable "Battery & System Monitor" in System Settings → Privacy & Security → Accessibility; it starts working within seconds, no relaunch needed, and stays allowed after updates and reinstalls
+- **Status**: the settings page shows the real state. "Running" means scroll events are being intercepted, "Starting…" means permission is there and it starts shortly; without permission it shows an orange note and "Open Accessibility Settings"
 - **Power and reliability**: nothing is intercepted while both switches are off; when on, events are only handled at the moment you scroll. The interception runs on its own high-priority thread and is checked every 5 seconds: re-enabled if macOS paused it, rebuilt if it became invalid
 
 How it works in detail: [docs/design/scroll-direction.md](docs/design/scroll-direction.md) (Chinese).
 
 ### If reversed scrolling stops working
 
-This usually happens after updating from v1.7.3 or earlier: the "電池與系統監控" entry in the list is the old version's approval, and although its switch looks on it does nothing for the new version. Allow it again:
+This usually happens after updating from v1.7.3 or earlier: the "Battery & System Monitor" entry in the list is the old version's approval, and although its switch looks on it does nothing for the new version. Allow it again:
 
-1. Open the app's Settings → Mouse & trackpad; it shows an orange note starting with "需要允許「輔助使用」" (Accessibility needed). Click "打開輔助使用設定" (open Accessibility settings)
-2. Select "電池與系統監控" in the list and click "−" below it to remove it (even if its switch still looks on)
+1. Open the app's Settings → Mouse & Trackpad; it shows an orange note, "Requires the Accessibility permission to work". Click "Open Accessibility Settings"
+2. Select "Battery & System Monitor" in the list and click "−" below it to remove it (even if its switch still looks on)
 3. Click "+", choose `macbookBatteryMonitor` in Applications, click Open and make sure its switch is on
-4. Back in the app's settings the status turns to "運作中" (working) within seconds, no relaunch needed
+4. Back in the app's settings the status turns to "Running" within seconds, no relaunch needed
 
 ## Window switcher
 
-Turn on "視窗切換" (window switching) in Settings → 視窗與 Dock (Windows & Dock), and Cmd+Tab lists the windows of every app (not just apps), most recently used first:
+Turn on "Window switcher" in Settings → Windows & Dock, and Cmd+Tab lists the windows of every app (not just apps), most recently used first:
 
 - **Using it**: hold the modifier and press Tab for the next window, Shift to go back, release to switch; a quick tap goes straight back to the previous window. Arrow keys move, Esc cancels; on the selected window press W to close, M to minimize, F for full screen, H to hide the app, Q to quit it
 - **Settings**: up to 9 shortcuts, each with its own appearance (thumbnails, app icons, titles), size and which windows to list (Space, screen, minimized, hidden, full screen, apps without windows); optionally keep the switcher open after releasing the modifier and confirm with Return; apps on the exception list are never listed
 - **Windows on another Space**: picking one brings its app forward so macOS moves to a Space with the app's windows, then raises the window once it is on screen. This relies on "When switching to an application, switch to a Space with open windows for the application" in System Settings → Desktop & Dock (on by default); with it off, picking a window on another Space does not move there
-- **Accessibility (required)**: needed to intercept the shortcut, read window titles and perform window actions. Without it the settings page shows an orange note and "打開輔助使用設定" (open Accessibility settings); it starts working within seconds after you allow it. If the permission is revoked the interception stops and the status no longer shows "運作中" (working)
-- **Screen Recording (optional)**: only used for window thumbnails and the preview. Without it you get app icons and titles only, everything else works; while capturing, macOS shows its screen capture indicator in the menu bar. Turning off "切換時更新視窗縮圖" (refresh thumbnails while switching) or picking the app icon or title appearance avoids capturing
+- **Accessibility (required)**: needed to intercept the shortcut, read window titles and perform window actions. Without it the settings page shows an orange note and "Open Accessibility Settings"; it starts working within seconds after you allow it. If the permission is revoked the interception stops and the status no longer shows "Running"
+- **Screen Recording (optional)**: only used for window thumbnails and the preview. Without it you get app icons and titles only, everything else works; while capturing, macOS shows its screen capture indicator in the menu bar. Turning off "Refresh window thumbnails when switching" or picking the app icon or title appearance avoids capturing
 - **Privacy**: window titles are never logged or uploaded; with the switch off no keys are intercepted
 
 The system integration uses private macOS functions, all loaded at run time and disabled if missing; their sources are listed in [docs/design/window-server-provenance.md](docs/design/window-server-provenance.md) (Chinese).
 
 ## Audio switcher
 
-Turn on "音訊切換" (audio switcher) in Settings → 貓咪快捷選單 (Cat quick menu) and a speaker button appears at the bottom right of the panel:
+Turn on "Audio switcher" in Settings → Cat Quick Menu and a speaker button appears at the bottom right of the panel:
 
 - **Output device**: lists every device that can play audio (built-in speakers, headphones, Bluetooth headphones, displays and so on) with a check on the current one; click one to switch. Virtual devices that cannot be the default output (for example a device some audio tools add for system alert sounds) are not listed, as in the system Sound menu
-- **Mute microphone**: uses the device's mute switch, or, if there is no switch, the menu says "輸入音量調到 0" (set input volume to 0) and the volume is restored when unmuted or when the app quits. A meeting app's automatic gain may turn it back up, so use the meeting app's own mute for such devices. The button shows a crossed-out microphone while muted
+- **Mute microphone**: uses the device's mute switch, or, if there is no switch, the menu says "Set Input Volume to 0" and the volume is restored when unmuted or when the app quits. A meeting app's automatic gain may turn it back up, so use the meeting app's own mute for such devices. The button shows a crossed-out microphone while muted
 - **Permission**: uses the public Core Audio API and needs no permission; devices are read only when the menu opens
 
 ## Mouse side buttons
 
-Turn on "滑鼠側鍵" (mouse side buttons) in Settings → 滑鼠與觸控板 (Mouse & trackpad), then set the two thumb buttons of a multi-button mouse (buttons 4 and 5) under 滑鼠與觸控板 (Mouse & trackpad) to back (⌘[), forward (⌘]) or Mission Control:
+Turn on "Mouse Side Buttons" in Settings → Mouse & Trackpad, then set the two thumb buttons of a multi-button mouse (buttons 4 and 5) under Mouse & Trackpad to back (⌘[), forward (⌘]) or Mission Control:
 
-- **Only those two, only when set**: a button left at "不處理" (do nothing), and the left, right and middle buttons, go to apps as usual
+- **Only those two, only when set**: a button left at "Do Nothing", and the left, right and middle buttons, go to apps as usual
 - **Only over the frontmost app**: the shortcut goes to the frontmost app, so with the pointer over another app's window (for example a browser in the background) back and forward are not converted and the original button passes through, rather than ⌘[ outdenting code in an editor; Mission Control works over any app
 - **Permission**: needs Accessibility; nothing is intercepted while the feature is off or both buttons do nothing
 
 ## Keyboard cleaning mode
 
-Turn on "鍵盤清潔模式" (keyboard cleaning mode) in Settings → 鍵盤 (Keyboard), then press "開始清潔" (start cleaning) under 鍵盤 (Keyboard) to turn the keyboard off until it has been left alone for 30, 60 or 120 seconds:
+Turn on "Keyboard Cleaning Mode" in Settings → Keyboard, then press "Start Cleaning" under Keyboard to turn the keyboard off until it has been left alone for 30, 60 or 120 seconds:
 
-- **What is blocked**: every key, modifier and the brightness, volume and other system keys in the function row. The mouse and trackpad keep working; pressing keys while wiping restarts the countdown (held-down autorepeat does not), it always ends after at most 5 minutes, so it ends once the keyboard has been left alone for the chosen time or when you click "結束清潔" (stop cleaning) in the middle of the screen. The keyboard always comes back if the app quits
+- **What is blocked**: every key, modifier and the brightness, volume and other system keys in the function row. The mouse and trackpad keep working; pressing keys while wiping restarts the countdown (held-down autorepeat does not), it always ends after at most 5 minutes, so it ends once the keyboard has been left alone for the chosen time or when you click "Stop Cleaning" in the middle of the screen. The keyboard always comes back if the app quits
 - **Touch ID**: fingerprint authentication keeps working. It is also the power button, so pressing it still locks or sleeps the Mac and holding it forces a shutdown; that is hardware behaviour, so wipe it gently
 - **Permission**: needs Accessibility; the keyboard is only intercepted while cleaning
 
 ## Clipboard history
 
-Turn on "剪貼簿歷史" (clipboard history), together with the cat quick menu, in Settings → 貓咪快捷選單 (Cat quick menu), and the last 30 copied texts can be picked again from "剪貼簿歷史" in the cat quick menu (collapsed by default; click its title to list them):
+Turn on "Clipboard History", together with the cat quick menu, in Settings → Cat Quick Menu, and the last 30 copied texts can be picked again from "Clipboard History" in the cat quick menu (collapsed by default; click its title to list them):
 
 - **Text only, memory only**: no images or files, nothing written to disk, cleared when the app quits, the feature is turned off, the screen locks or the Mac sleeps; nothing is recorded while the cat quick menu is off; up to 10,000 characters each
 - **Skips what password managers mark as concealed**: anything a password manager (Keychain, 1Password and so on) marks as concealed, transient or auto-generated is never recorded. A password copied from a browser, a terminal or any other ordinary app carries no such mark and is recorded
@@ -336,29 +336,29 @@ Turn on "剪貼簿歷史" (clipboard history), together with the cat quick menu,
 
 ## Ports and quitting processes
 
-Turn on "Port 管理與結束程式" (ports and quitting processes) in Settings → 網路與螢幕 (Network & display) and:
+Turn on "Port Manager and App Quitter" in Settings → Network & Display and:
 
 - **Listening ports**: the network panel lists the TCP ports your own processes listen on, the program and whether it is local only; read when the panel opens or on refresh (with the built-in `lsof`, fixed arguments, no shell)
-- **Quit a process**: "結束" (quit) next to a port asks first, then asks the process to exit (SIGTERM); right before sending it re-checks the PID's owner, name and start time, so a reused PID is never hit, even by a program with the same name (such as `node`); you are told if it cannot be quit
+- **Quit a process**: "Quit" next to a port asks first, then asks the process to exit (SIGTERM); right before sending it re-checks the PID's owner, name and start time, so a reused PID is never hit, even by a program with the same name (such as `node`); you are told if it cannot be quit
 - **Quit an app**: right-click an app in the CPU or memory list to quit it like ⌘Q; apps still ask about unsaved documents
 - **Limits**: only your own account's processes are shown or can be quit, never system processes; no permission needed
 
 ## Cat quick menu
 
-Turn on "貓咪快捷選單" (cat quick menu) in Settings → 貓咪快捷選單 (Cat quick menu) and a cat icon appears in the menu bar. Clicking it opens a panel with:
+Turn on "Cat Quick Menu" in Settings → Cat Quick Menu and a cat icon appears in the menu bar. Clicking it opens a panel with:
 
 - **Three large buttons**: keep awake (with the time left), mute microphone (with the audio switcher on) and start keyboard cleaning (with keyboard cleaning mode on)
 - **Keep-awake duration**: 30 min, 1 h, 2 h or until turned off, with the running one highlighted; the display can stay on too
 - **Audio output**: the same device list as the audio switcher; click one to switch
 - **Clipboard history** (when on): collapsed by default and showing only the item count, so opening the panel (for example while sharing your screen) doesn't reveal what you copied; click the title to list the last 30 items (four rows visible, the rest scroll). It starts collapsed every time the panel opens. Click an item to put it back on the clipboard; once expanded it can be cleared, and clearing keeps the panel open
-- **功能管理** (manage features): switches the panel to an extension features page where each feature has its own switch; "返回" (back) or Esc returns. A feature that needs Accessibility opens the permissions page if it is not allowed yet. The cat quick menu itself is turned off in Settings, since turning it off here would remove the panel
+- **Manage Features**: switches the panel to an extension features page where each feature has its own switch; "Back" or Esc returns. A feature that needs Accessibility opens the permissions page if it is not allowed yet. The cat quick menu itself is turned off in Settings, since turning it off here would remove the panel
 - **Settings** and **Quit** at the bottom
 - Clicking outside closes the panel; the battery and system monitor panels also close when you click elsewhere or on another menu bar icon
 - The panel reads the current state when it opens and keeps it up to date while open; when closed it does nothing; no permission needed
 
 ## Finder shortcuts
 
-Turn on "Finder 加強" (Finder shortcuts) in Settings → 視窗與 Dock (Windows & Dock) and:
+Turn on "Finder Boost" in Settings → Windows & Dock and:
 
 - **⌘X to cut, ⌘V to move**: select files in Finder, press ⌘X, then ⌘V in another folder to move them (Finder's ⌥⌘V "Move Item Here"). If something else is copied after cutting, ⌘V pastes the clipboard as usual and never moves the files by mistake
 - **F2 to rename**: press F2 on a selected file to rename it (same as Return); on a MacBook keyboard press fn + F2, since F2 alone changes the brightness
@@ -368,7 +368,7 @@ Turn on "Finder 加強" (Finder shortcuts) in Settings → 視窗與 Dock (Windo
 
 ## Window snapping
 
-Turn on "視窗吸附" (window snapping) in Settings → 視窗與 Dock (Windows & Dock) and dragging a window to the left or right screen edge snaps it to that half, to the top edge fills the screen, and to a corner makes a quarter:
+Turn on "Window Snapping" in Settings → Windows & Dock and dragging a window to the left or right screen edge snaps it to that half, to the top edge fills the screen, and to a corner makes a quarter:
 
 - **Preview first**: a preview frame appears at the edge and the window is arranged only on release; dragging away cancels. The bottom edge does not snap (the Dock is often there), nor does an edge where another display joins (the window is being moved across)
 - **Only window drags**: it checks whether the frontmost window moves with the drag, so selecting text, dragging files or resizing never snaps
@@ -377,7 +377,7 @@ Turn on "視窗吸附" (window snapping) in Settings → 視窗與 Dock (Windows
 
 ## Green button maximizes
 
-Turn on "綠色按鈕放大" (green button maximizes) in Settings → 視窗與 Dock (Windows & Dock) and the green button at the top left of a window fills the usable area of the screen the window is on instead (menu bar and Dock stay, no full screen Space); clicking it again restores the previous position and size, both with the system animation:
+Turn on "Green Button Zoom" in Settings → Windows & Dock and the green button at the top left of a window fills the usable area of the screen the window is on instead (menu bar and Dock stay, no full screen Space); clicking it again restores the previous position and size, both with the system animation:
 
 - **Full screen**: with the feature on, the green button no longer enters full screen. Option-click is the system's own "Zoom", not full screen either. Use Window → Full Screen or ⌃⌘F instead
 - **Windows already in full screen, windows that cannot be resized**: keep the system behaviour (leave full screen; nothing happens when the button is disabled)
@@ -390,7 +390,7 @@ Turn on "綠色按鈕放大" (green button maximizes) in Settings → 視窗與 
 
 ## Click a Dock icon to minimize
 
-Turn on "點 Dock 圖示縮到 Dock" (click a Dock icon to minimize) in Settings → 視窗與 Dock (Windows & Dock). Clicking the Dock icon of the frontmost app then minimizes its open windows (or hides the app, set under 視窗與 Dock); clicking again brings back the windows it minimized:
+Turn on "Click Dock Icon to Minimize" in Settings → Windows & Dock. Clicking the Dock icon of the frontmost app then minimizes its open windows (or hides the app, set under Windows & Dock); clicking again brings back the windows it minimized:
 
 - **Only then**: the click must be on the app that was frontmost when the button went down, the app must have open windows, and it must be a single click, not a drag or long press. Clicking another app switches to it as usual, and double-clicking a background app's icon only switches to it; windows you minimized yourself are not restored; this app's own icon (while Settings is open) is ignored
 - **How it decides**: on mouse down, before the Dock reacts (the Dock acts on mouse up), asking WindowServer whether the app has open windows instead of waiting on the app. On mouse up the Dock asks the app to reopen and the app restores a window itself, so minimizing (or hiding) waits 0.05 s; for apps that answer later (for example LINE), windows restored within 0.4 s are minimized (or hidden) again, unless you click again in the meantime. Clicking again brings back every window it minimized
@@ -400,7 +400,7 @@ Turn on "點 Dock 圖示縮到 Dock" (click a Dock icon to minimize) in Settings
 
 ## Quit an app when its last window closes
 
-Turn on "關閉最後視窗時結束 App" (quit when the last window closes) in Settings → 視窗與 Dock (Windows & Dock), and an app quits by itself when its last window is closed (Settings → 視窗與 Dock):
+Turn on "Quit App on Last Window Close" in Settings → Windows & Dock, and an app quits by itself when its last window is closed (Settings → Windows & Dock):
 
 - **When it quits**: 0.6 s after a window closes and again 1 s later, both the WindowServer (every Space, minimized windows included) and Accessibility must report no windows, and the app must have had a window before. If either still sees a window it stays open, and if the WindowServer query fails (for example after a macOS update breaks the private call) the app counts as having windows. An app is quit only after it has finished launching and has run for at least 10 seconds (apps with a splash screen may show their main window seconds later). Finder and hidden apps are never quit
 - **Never quit**: call and meeting apps (FaceTime, Phone, Zoom, Microsoft Teams, Slack, Discord, Webex, Skype, LINE; they may have no window during a call, and quitting would hang up) and virtual machines (Parallels, VMware Fusion, UTM). Add other call apps to the exception list yourself
@@ -410,7 +410,7 @@ Turn on "關閉最後視窗時結束 App" (quit when the last window closes) in 
 
 ## Hold ⌘Q / ⌘W
 
-Turn on "⌘Q／⌘W 防誤觸" (hold ⌘Q / ⌘W) in Settings → 鍵盤 (Keyboard), then choose under 鍵盤 (Keyboard) whether to protect ⌘Q, ⌘W or both (⌘Q only by default) and how long to hold: 0.5, 1 or 1.5 seconds:
+Turn on "⌘Q/⌘W Guard" in Settings → Keyboard, then choose under Keyboard whether to protect ⌘Q, ⌘W or both (⌘Q only by default) and how long to hold: 0.5, 1 or 1.5 seconds:
 
 - **How it works**: on key down it remembers the frontmost app and shows a progress ring in the middle of the screen. Only when the hold completes does it send ⌘Q / ⌘W directly to that app, not to whatever is frontmost at that moment. Releasing early, switching to another app or pressing another key cancels, so a window behind can never be closed by mistake. Before sending ⌘W it also checks that the app's focused window has not changed; in browsers ⌘W still closes the tab as usual
 - **Keyboard layouts**: works on the US positions of Q and W, and only when those keys really type Q and W (ABC, US, Zhuyin, Pinyin and German layouts do). French AZERTY, Dvorak and other layouts with the letters elsewhere are not protected; keys go through as usual and no other shortcut (such as ⌘A or ⌘Z on AZERTY) is held back by mistake
@@ -418,7 +418,7 @@ Turn on "⌘Q／⌘W 防誤觸" (hold ⌘Q / ⌘W) in Settings → 鍵盤 (Keybo
 
 ## Chinese input methods
 
-The "中文輸入法" (Chinese input) card under Settings → 鍵盤 (Keyboard) has two switches, both off by default:
+The "Chinese Input" card under Settings → Keyboard has two switches, both off by default:
 
 - **Caps Lock switches without delay**: macOS makes you hold Caps Lock briefly before it switches between Chinese and English, to avoid accidental presses. This runs the built-in `hidutil` (fixed arguments, no shell) to shorten the delay to 30 ms at launch and after wake (0 makes Caps Lock toggle twice and turn on capitals by accident). The original value is read before the first change and restored when the switch is turned off, also after the app restarts; if it cannot be read, 75 ms is written (Apple does not document the default; this is the value read on macOS 27.2). When the system option "Use Caps Lock to switch to and from ABC" is on, macOS handles the built-in keyboard itself (on macOS 27.2 it keeps rewriting this value while you type), so this only affects external keyboards. No extra permission needed
 - **Half-width letters and symbols while holding Shift**: in Chinese input methods such as Zhuyin or Pinyin, holding Shift types full-width characters like Ａ, ！ and ，. With this on, holding Shift behaves like the English keyboard and everything is half-width: letters `A`, the number row `!@#$%^&*()_+`, punctuation `<>?:"{}|~`. You stay in the Chinese input method, so you keep typing Chinese after releasing Shift. If a Zhuyin composition is in progress (underlined), it is committed first and the English follows it. Because every punctuation key is half-width while Shift is held, full-width punctuation that Zhuyin types with Shift (，。？：！（）) has to be typed another way, for example from Zhuyin's punctuation keyboard. Only Chinese input methods are affected; English, Russian, Korean and Japanese keyboards are left alone. So far it has only been tested with the built-in Zhuyin on macOS 27; Pinyin and other Chinese input methods are untested
@@ -431,13 +431,13 @@ The "中文輸入法" (Chinese input) card under Settings → 鍵盤 (Keyboard) 
 
 ## Login items
 
-「登入時自動執行的項目」 (items that run at login) in Settings → 權限與登入項目 (Permissions & login items) (turn on the 「系統」 (System) group in feature management, then turn on 「登入項目管理」 (login item management) on this page; it stays on when updating from an older version; the list is collapsed by default and is read only when you expand 「顯示清單」 (show list)) lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
+"Items that run at login" in Settings → Permissions (turn on the "System" group in feature management, then turn on "Login Items Manager" on this page; it stays on when updating from an older version; the list is collapsed by default and is read only when you expand "Show List") lists everything that starts by itself when you log in, and explains what each one is, where it comes from and which app it belongs to. System Settings' "Login Items & Extensions" only lists app names; this also shows background agents and daemons.
 
 - **Sources**: the "open at login" items, `~/Library/LaunchAgents`, `/Library/LaunchAgents` and `/Library/LaunchDaemons`. Every row has an icon, and items whose program no longer exists say so
 - **What you can do**: add or remove "open at login" apps; disable or enable your own (user-level) agents. Disabling takes effect at the next login and also stops the copy that is running now. Every action asks first. This app's own login item and agent are listed only and can't be disabled or removed here
 - **System-level items are view-only**: items in `/Library/LaunchAgents` and `/Library/LaunchDaemons` are listed with their details (you can reveal the file in Finder), but can't be disabled or removed, and nothing asks for an admin password
 - **Items whose program is gone**: when a user-level agent points to a program that definitely no longer exists, you can move its config file to the Trash here (and put it back later). Programs on external drives (`/Volumes`) or in folders this app can't read are never judged missing. Apple's own items and items whose program still exists have no remove button
-- **Detail page** (the ⓘ on each row): program path, identifier, the signer on the certificate (marked "未驗證" (unverified) when the signature doesn't validate), related apps (declared by the helper itself, or inferred from leftover preference file names and marked as inferred) and the full paths of possibly related files, each of which you can reveal in Finder or copy. It re-reads when you come back to the settings window. "Search the web" only opens your browser's search engine when you press it and sends nothing but the identifier
+- **Detail page** (the ⓘ on each row): program path, identifier, the signer on the certificate (marked "(unverified)" when the signature doesn't validate), related apps (declared by the helper itself, or inferred from leftover preference file names and marked as inferred) and the full paths of possibly related files, each of which you can reveal in Finder or copy. It re-reads when you come back to the settings window. "Search the web" only opens your browser's search engine when you press it and sends nothing but the identifier
 - **Information only**: leftover files are listed by path and never deleted for you; similarly named files may belong to other software, so check before you act
 - **Limits**: system-level items can only be switched in System Settings; background items that apps register with SMAppService inside their own bundle aren't listed here, so check System Settings for those; macOS has no public way to toggle other apps' background items
 - **Permission**: reading, adding and removing "open at login" items needs you to allow this app to control System Events (System Settings → Privacy & Security → Automation); macOS asks the first time. If you decline, the other sources still list
@@ -454,7 +454,7 @@ The icon is a Ragdoll cat lying on its back on a wireless charging pad (a cut-ou
 
 ## One-click update
 
-Settings → 一般 (General) → "更新" (Update) checks GitHub for new versions; when there is one, click "一鍵更新" (one-click update):
+Settings → General → "Updates" checks GitHub for new versions; when there is one, click "One-Click Update":
 
 1. It downloads the DMG (the older macOS build downloads `macbookBatteryMonitor-macOS12.dmg`, or the universal build once the system is macOS 14 or later), only from `github.com` and `githubusercontent.com`
 2. It verifies (any mismatch cancels the update):
@@ -465,8 +465,8 @@ Settings → 一般 (General) → "更新" (Update) checks GitHub for new versio
 3. When the app quits, the new version replaces it and relaunches; if that fails, the original version is put back. Settings, charge history, smart charging schedules and the app icon color are kept; temporary files are removed if downloading or verification fails or the update is interrupted
 
 - **Check for updates automatically** (on by default): checks at launch and every 6 hours after, but only contacts `api.github.com` if the last check was more than a day ago; it only tells you and never installs by itself. A new release is found within about a day
-- **Notify about new versions** (on by default): when an automatic check finds a new stable release, you get one notification per version; the notification or "有新版本" (new version available) at the bottom of the panel opens Settings → 一般 (General) → "更新" (Update)
-- **Betas**: betas marked as pre-releases on GitHub (for example v1.8.0-beta.1) are only listed when you check by hand; automatic checks don't mention them or notify. "檢查更新" (check for updates) lists a beta only when there is no newer stable release; the "安裝 Beta 版…" (install beta…) button next to it looks only for the newest beta (v2.0.1+) and goes straight to the confirmation when it finds one. "安裝 Beta…" (install beta…) first explains that betas may be unstable, and only a second click on "安裝 Beta" installs it. If a stable release newer than the beta exists, only that is listed. To go back to stable, download a stable release from GitHub and reinstall
+- **Notify about new versions** (on by default): when an automatic check finds a new stable release, you get one notification per version; the notification or "vX.Y.Z Available" at the bottom of the panel opens Settings → General → "Updates"
+- **Betas**: betas marked as pre-releases on GitHub (for example v1.8.0-beta.1) are only listed when you check by hand; automatic checks don't mention them or notify. "Check for Updates" lists a beta only when there is no newer stable release; the "Install Beta Version…" button next to it looks only for the newest beta (v2.0.1+) and goes straight to the confirmation when it finds one. "Install Beta…" first explains that betas may be unstable, and only a second click on "Install Beta" installs it. If a stable release newer than the beta exists, only that is listed. To go back to stable, download a stable release from GitHub and reinstall
 - Releases without an update signature are neither offered nor installed (v1.7.5+; v1.7.4 and earlier only check the checksum file and that the signature is intact)
 - **When the app runs from the DMG or from macOS's temporary location**, one-click update updates the copy in Applications and opens it from there (v1.7.6+). The temporary location happens when an app carries the downloaded-file quarantine flag but was never moved with Finder (for example copied with a command): macOS then runs it from a random read-only location every time, even after a restart. At launch the app offers to open the copy in Applications instead; that checks the copy is signed with the same certificate, clears its quarantine flag and reopens it, once; macOS may ask you to click "Open Anyway" one more time. Earlier versions could only be updated by downloading manually or running `xattr -dr com.apple.quarantine /Applications/macbookBatteryMonitor.app`
 - If the app isn't in a writable location (for example installed by an administrator), one-click update can't work and points you to GitHub instead
@@ -510,7 +510,7 @@ The universal build needs macOS 14 or later, roughly 2018 models and newer; olde
 
 ## Admin CPU sampling
 
-Optional, off by default. Some Apple silicon chips (such as M1 and M2 Pro) don't update their CPU energy counter, so the chip details can only show 0 W for the CPU. If you want CPU power, turn on "管理員 CPU 取樣" (admin CPU sampling) under 「進階」 (Advanced) in Settings → 系統監控 (System monitors), which reads it with the built-in `powermetrics` instead.
+Optional, off by default. Some Apple silicon chips (such as M1 and M2 Pro) don't update their CPU energy counter, so the chip details can only show 0 W for the CPU. If you want CPU power, turn on "Administrator CPU sampling" under "Advanced" in Settings → System Monitors, which reads it with the built-in `powermetrics` instead.
 
 - **Turning it on**: the macOS admin authorization prompt only appears when you turn it on yourself in Settings, and installs a system service; no password is stored and sudoers isn't touched. If authorization is cancelled or fails, the option turns itself off again; launching the app or the Mac never asks for a password
 - **Sampling**: it only connects while the main panel is open, at the same interval as everything else. Closing the panel, switching to the smart charging page, sleep or quitting disconnects, and `powermetrics` stops at once; the service exits after 30 seconds idle and doesn't stay resident
@@ -524,8 +524,8 @@ Optional, off by default. Some Apple silicon chips (such as M1 and M2 Pro) don't
 - **Adapter input** reads SMC `PDTR` and **system power** SMC `PSTR`; **battery power** is the difference, so the three numbers always add up. If either is missing, the battery's voltage × current is used instead
 - **Whether it's charging** follows SMC's live power: the battery chip's charging flag often sticks to an old value, so it's only consulted when the power is ambiguous
 - **Stable display**: while plugged in, switching between charging, at limit and not charging only takes effect after 10 seconds, so the icon doesn't flicker when macOS pauses and resumes charging near the limit; actually plugging or unplugging updates immediately. For 30 seconds after plugging in, the battery isn't drawn as supplying power (Intel chargers take a dozen seconds to start)
-- **Time estimates**: while macOS is still estimating, it shows "計算中…" (calculating) instead of a straight-line guess (which ignores the slower current above 80%); with a charge limit not yet reached, both the top right and the details show the time to the limit, otherwise the time to full. While charging, the 「充電預估」 (charge estimate) card shows the clock time it will be done (same target as the top right); charging power and adapter watts are in the power flow and the charger specifications
-- **Component details**: the display backlight reads SMC `PDBR`/`PBwo`; CPU/GPU/ANE read the IOReport energy model on Apple silicon and SMC `PCPC`/`PCPG` on Intel; "other" is system power minus backlight and chip, an estimate. When details are missing or samples aren't in sync, nothing is forced: it shows "資料不完整" (incomplete) or "取樣不同步" (samples out of sync)
+- **Time estimates**: while macOS is still estimating, it shows "Calculating…" instead of a straight-line guess (which ignores the slower current above 80%); with a charge limit not yet reached, both the top right and the details show the time to the limit, otherwise the time to full. While charging, the "Charging Estimate" card shows the clock time it will be done (same target as the top right); charging power and adapter watts are in the power flow and the charger specifications
+- **Component details**: the display backlight reads SMC `PDBR`/`PBwo`; CPU/GPU/ANE read the IOReport energy model on Apple silicon and SMC `PCPC`/`PCPG` on Intel; "other" is system power minus backlight and chip, an estimate. When details are missing or samples aren't in sync, nothing is forced: it shows "Incomplete data" or "Samples out of sync"
 - The chip total only covers the CPU, GPU and ANE values available, not the whole SoC, and excludes external displays. Click ⓘ in the detail views to see a short version of this. IOReport is a private system interface whose availability varies by chip and macOS version
 
 | Model | System power | Backlight | GPU | CPU | ANE |
@@ -537,7 +537,7 @@ How the sample windows are aligned and when "other" isn't shown: [docs/design/ha
 
 ## Performance and power saving
 
-Everything live updates every second by default; Settings → 省電與睡眠 (Power saving & sleep) can change it to every 2, 5 or 10 seconds, and slower uses less power. **Power saving mode** draws the power flow with static icons and arrows, stops the companion and flow animations, and updates at most every 2 seconds; "只在使用電池時啟用" (only on battery) turns it off automatically while plugged in.
+Everything live updates every second by default; Settings → Power & Sleep can change it to every 2, 5 or 10 seconds, and slower uses less power. **Power saving mode** draws the power flow with static icons and arrows, stops the companion and flow animations, and updates at most every 2 seconds; "Only when on battery" turns it off automatically while plugged in.
 
 ![Power saving mode: static power flow](docs/screenshots/power-saving.png)
 
@@ -604,13 +604,13 @@ CPU usage measured on an M1 MacBook Air:
 | CPU panel temperatures | IOHIDEventSystem temperature sensors (private interface, hidden if missing); SMC core temperature keys on M2 chips; Intel: see "Intel Macs" |
 | Network speed and totals | 64-bit interface counters from `sysctl` (`NET_RT_IFLIST2`), active interface only |
 | Network interface and IP | `SCDynamicStore` (default route interface), `getifaddrs` |
-| Network speed test | macOS's built-in `/usr/bin/networkQuality -c` (Apple's test servers; limited to 30 seconds when the system's `networkQuality` has `-M`, and force-stopped if not done after 60 either way; idle latency shows "—" when it isn't reported; a download or upload reported as 0 wasn't measured, for example because the upload connections timed out, so it also shows "—" with a hint to test again), only when 「開始測速」 is pressed; the live rates during the test come from the interface counters above |
+| Network speed test | macOS's built-in `/usr/bin/networkQuality -c` (Apple's test servers; limited to 30 seconds when the system's `networkQuality` has `-M`, and force-stopped if not done after 60 either way; idle latency shows "—" when it isn't reported; a download or upload reported as 0 wasn't measured, for example because the upload connections timed out, so it also shows "—" with a hint to test again), only when "Start Test" is pressed; the live rates during the test come from the interface counters above |
 | Top CPU / memory apps | `top -o cpu`, `top -o mem` |
 | Peripheral batteries (keyboards, mice, trackpads) | IORegistry services with `BatteryPercent` |
 | Peripheral batteries (Bluetooth LE mice, keyboards) | CoreBluetooth: the Battery Level (`0x2A19`) of the standard Battery Service (`0x180F`) on connected devices, Bluetooth permission required; the IORegistry HID usage tells mice and keyboards apart when the name doesn't |
 | Peripheral batteries (headphone buds, case) | `system_profiler SPBluetoothDataType`; whether Bluetooth headphones are connected comes from CoreAudio's device list |
 | Scroll directions (optional) | A `CGEvent` tap (scroll and trackpad finger events), Accessibility permission required; no tap while both switches are off |
-| Moving eyes | `NSEvent` mouse-moved events (pointer position only, no permission needed); only while the desktop pet shows the cat photo with "眼睛跟著游標" (eyes follow the pointer) on |
+| Moving eyes | `NSEvent` mouse-moved events (pointer position only, no permission needed); only while the desktop pet shows the cat photo with "Eyes follow the pointer" on |
 | New versions | GitHub API `releases` (the latest 20); automatic checks at most once a day; downloads verified against the release's `SHA256SUMS.txt`, the checksum file against `SHA256SUMS.sig` (Ed25519, CryptoKit), and the app with `codesign` against the same certificate |
 
 ## Where data is stored
@@ -623,8 +623,8 @@ CPU usage measured on an M1 MacBook Air:
 
 ## Uninstall
 
-1. If smart charging is set up, click "取消排程並還原" (cancel and restore) on the smart charging page first to restore the charge limit
-2. In Settings, turn off admin CPU sampling, set smart charging's "睡眠時" (while asleep) back to finish on time first (this removes the system service if it was installed) and turn off launch at login, then quit the app. If you used scroll directions, remove the app from System Settings → Privacy & Security → Accessibility
+1. If smart charging is set up, click "Cancel Plan and Restore to X%" on the smart charging page first to restore the charge limit
+2. In Settings, turn off admin CPU sampling, set smart charging's "While asleep" back to finish on time first (this removes the system service if it was installed) and turn off launch at login, then quit the app. If you used scroll directions, remove the app from System Settings → Privacy & Security → Accessibility
 3. Delete `/Applications/macbookBatteryMonitor.app`
 4. If you deleted the app first and the system service is still there, run:
    ```bash
@@ -659,11 +659,10 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 
 ## Language
 
-The interface follows the macOS system language: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
+The interface follows the macOS system language by default: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. To keep it in Traditional Chinese or English instead, choose it under Settings → General → "Language" ("Follow System" goes back to the default); the change takes effect after the app reopens, and the app offers to reopen right away. Notes:
 - macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
 - On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
-- The Settings window and a few menus, prompts, labels and feature names are still Chinese only; they will be translated in a later version
-- To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications
+- To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications; it is the same per-app setting as Settings → General → "Language"
 
 ## Build from source
 

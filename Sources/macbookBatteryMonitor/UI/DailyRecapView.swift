@@ -16,30 +16,37 @@ struct DailyRecapView: View {
         // 每次畫面更新只算一次：7 天模式的合計直接用這 7 天的結果，不再重算
         let days = ui.recapRange == .week ? DailyBatteryRecap.days(samples: samples, endingOn: now) : []
         let recap = recap(days)
+        // 沒有紀錄時顯示「—」，不要像是真的量到 0
+        let empty = recap.startPercent == nil
         return Card(expand: true) {
-            VStack(alignment: .leading, spacing: 8) {
-                header(String(localized: "電量回顧"), "sun.max", headline(recap))
+            VStack(alignment: .leading, spacing: ui.recapRange == .week ? 6 : 8) {
+                header(String(localized: "電量回顧"), "sun.max")
                 HStack(spacing: 8) {
-                    metric("用掉", "\(recap.usedPercent)%", "battery.25percent", .orange)
-                    metric("補回", "\(recap.chargedPercent)%", "bolt.fill", .green)
-                    metric("接電", String(localized: "\(recap.plugInCount) 次"), "powerplug.fill", .cyan)
+                    metric("用掉", empty ? "—" : "\(recap.usedPercent)%", "battery.25percent", .orange)
+                    metric("補回", empty ? "—" : "\(recap.chargedPercent)%", "bolt.fill", .green)
+                    metric("接電", empty ? "—" : String(localized: "\(recap.plugInCount) 次"), "powerplug.fill", .cyan)
                 }
                 if ui.recapRange == .week {
                     // 分頁高度固定：使用電池的時間（合計與最長一次）改成一行小字，長條才放得下
-                    Text("使用電池 \(duration(recap.unpluggedMinutes))・最長一次 \(duration(recap.longestUnpluggedMinutes))")
+                    Text("使用電池 \(empty ? "—" : duration(recap.unpluggedMinutes))・最長一次 \(empty ? "—" : duration(recap.longestUnpluggedMinutes))")
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                         .lineLimit(1).minimumScaleFactor(0.85)
                     weekBars(days.map { ($0.day, $0.recap.energyWh) }, total: recap.energyWh)
                 } else {
                     HStack(spacing: 8) {
-                        wide("使用電池", duration(recap.unpluggedMinutes))
-                        wide("最長一次", duration(recap.longestUnpluggedMinutes))
+                        wide("使用電池", empty ? "—" : duration(recap.unpluggedMinutes))
+                        wide("最長一次", empty ? "—" : duration(recap.longestUnpluggedMinutes))
                         wide("整機用電", recap.energyWh.map(Self.wattHours) ?? "—")
+                    }
+                    HStack(spacing: 8) {
+                        wide("起始電量", recap.startPercent.map { "\($0)%" } ?? "—")
+                        wide("結束電量", recap.endPercent.map { "\($0)%" } ?? "—")
+                        wide("淨變化", recap.netChange.map { $0 > 0 ? "+\($0)%" : "\($0)%" } ?? "—")
                     }
                 }
                 Spacer(minLength: 0)
                 Text("依電量歷史計算（App 沒在執行的時段不列入）")
-                    .font(.caption2)
+                    .font(.system(size: 9))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -55,12 +62,12 @@ struct DailyRecapView: View {
         case .week: recap = DailyEnergyRecap.total(days.map(\.recap))
         }
         return Card(expand: true) {
-            VStack(alignment: .leading, spacing: 8) {
-                header(String(localized: "用電回顧"), "sun.max", desktopHeadline(recap.energyWh))
+            VStack(alignment: .leading, spacing: ui.recapRange == .week ? 6 : 8) {
+                header(String(localized: "用電回顧"), "sun.max")
                 HStack(spacing: 8) {
                     metric("整機用電", recap.energyWh.map(Self.wattHours) ?? "—", "bolt.fill", .green)
                     metric("平均耗電", Format.watts(recap.averageWatts), "gauge.with.dots.needle.50percent", .orange)
-                    metric("運作時間", recap.energyWh == nil ? "—" : longDuration(recap.activeMinutes), "clock.fill", .cyan)
+                    metric("運作時間", recap.energyWh == nil ? "—" : tileDuration(recap.activeMinutes), "clock.fill", .cyan)
                 }
                 if ui.recapRange == .week {
                     weekBars(days.map { ($0.day, $0.recap.energyWh) }, total: recap.energyWh)
@@ -73,21 +80,17 @@ struct DailyRecapView: View {
                 }
                 Spacer(minLength: 0)
                 Text("依耗電歷史計算（睡眠與 App 沒在執行的時段每段最多算 3 分鐘）")
-                    .font(.caption2)
+                    .font(.system(size: 9))
                     .foregroundStyle(.tertiary)
             }
         }
         .accessibilityElement(children: .contain)
     }
 
-    /// 卡片標題、一句摘要與範圍切換；標題與摘要由呼叫處翻好再傳進來
-    private func header(_ title: String, _ symbol: String, _ headline: String) -> some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                CardTitle(title, systemImage: symbol)
-                Text(headline).font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(1).minimumScaleFactor(0.85)
-            }
+    /// 卡片標題與範圍切換；標題由呼叫處翻好再傳進來
+    private func header(_ title: String, _ symbol: String) -> some View {
+        HStack(alignment: .center) {
+            CardTitle(title, systemImage: symbol)
             Spacer()
             Picker("回顧範圍", selection: ui.binding(\.recapRange)) {
                 ForEach(RecapRange.allCases) { Text($0.localizedTitle).tag($0) }
@@ -109,42 +112,6 @@ struct DailyRecapView: View {
         }
     }
 
-    /// 每個範圍各寫一整句（英文的語序和中文不同，不能把「今天」接在句子前面）
-    private func headline(_ r: DailyBatteryRecap) -> String {
-        let used = r.usedPercent, charged = r.chargedPercent
-        guard let net = r.netChange else {
-            switch ui.recapRange {
-            case .today: return String(localized: "今天沒有紀錄")
-            case .yesterday: return String(localized: "昨天沒有紀錄")
-            case .week: return String(localized: "近 7 天沒有紀錄")
-            }
-        }
-        let change = net > 0 ? "+\(net)" : "\(net)"
-        switch ui.recapRange {
-        case .today: return String(localized: "今天用掉 \(used)%，補回 \(charged)%，淨變化 \(change)%")
-        case .yesterday: return String(localized: "昨天用掉 \(used)%，補回 \(charged)%，淨變化 \(change)%")
-        // 近 7 天不寫淨變化：一週的淨變化沒什麼意義，也讓標題維持一行
-        case .week: return String(localized: "近 7 天用掉 \(used)%，補回 \(charged)%")
-        }
-    }
-
-    /// 桌上型的摘要：同樣每個範圍各寫一整句
-    private func desktopHeadline(_ wh: Double?) -> String {
-        guard let wh else {
-            switch ui.recapRange {
-            case .today: return String(localized: "今天沒有耗電紀錄")
-            case .yesterday: return String(localized: "昨天沒有耗電紀錄")
-            case .week: return String(localized: "近 7 天沒有耗電紀錄")
-            }
-        }
-        let energy = Self.wattHours(wh), kwh = Self.degrees(wh)
-        switch ui.recapRange {
-        case .today: return String(localized: "今天整機用電 \(energy)（\(kwh)）")
-        case .yesterday: return String(localized: "昨天整機用電 \(energy)（\(kwh)）")
-        case .week: return String(localized: "近 7 天整機用電 \(energy)（\(kwh)）")
-        }
-    }
-
     /// 近 7 天每天的整機用電，最後一根是今天
     private func weekBars(_ list: [(day: Date, wh: Double?)], total: Double?) -> some View {
         let peak = max(1, list.compactMap(\.wh).max() ?? 1)
@@ -159,7 +126,7 @@ struct DailyRecapView: View {
                             .font(.system(size: 9)).monospacedDigit().foregroundStyle(.secondary)
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(Color.accentColor.opacity(item.wh == nil ? 0.15 : 0.7))
-                            .frame(height: max(2, 22 * (item.wh ?? 0) / peak))
+                            .frame(height: max(2, (desktop ? 64 : 46) * (item.wh ?? 0) / peak))
                         Text(Self.dayLabel(item.day))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
@@ -169,7 +136,8 @@ struct DailyRecapView: View {
                         + (item.wh.map(Self.wattHours) ?? String(localized: "沒有紀錄"))))
                 }
             }
-            .frame(height: 50, alignment: .bottom)
+            // 桌上型沒有「使用電池」那一行，省下的高度給長條
+            .frame(height: desktop ? 94 : 76, alignment: .bottom)
         }
     }
 
@@ -190,11 +158,13 @@ struct DailyRecapView: View {
 
     /// 標題都是字面值，用 LocalizedStringKey 讓 SwiftUI 直接翻譯
     private func metric(_ title: LocalizedStringKey, _ value: String, _ symbol: String, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            // 圖示高度不一（閃電比較高），固定高度三格才對齊
-            Image(systemName: symbol).foregroundStyle(color).frame(height: 16)
-            Text(value).font(.headline).monospacedDigit()
-            Text(title).font(.caption2).foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+            // 圖示寬度不一（電池、插頭比較寬），固定寬度三格的文字才對齊
+            Image(systemName: symbol).foregroundStyle(color).frame(width: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(value).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
@@ -214,11 +184,11 @@ struct DailyRecapView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 近 7 天的運作時間會超過 100 小時，方塊放不下：滿一天改寫成「天＋小時」
-    private func longDuration(_ minutes: Int) -> String {
-        guard minutes >= 24 * 60 else { return duration(minutes) }
-        let days = minutes / (24 * 60), hours = minutes % (24 * 60) / 60
-        return hours == 0 ? String(localized: "\(days) 天") : String(localized: "\(days) 天 \(hours) 小時")
+    /// 橫排方塊的寬度只夠六、七個字：用不加空格的「時、分、天」，避免「14 小時…」被截斷
+    private func tileDuration(_ minutes: Int) -> String {
+        if minutes < 60 { return String(localized: "\(minutes)分") }
+        if minutes < 24 * 60 { return String(localized: "\(minutes / 60)時\(minutes % 60)分") }
+        return String(localized: "\(minutes / (24 * 60))天\(minutes % (24 * 60) / 60)時")
     }
 
     private func duration(_ minutes: Int) -> String {

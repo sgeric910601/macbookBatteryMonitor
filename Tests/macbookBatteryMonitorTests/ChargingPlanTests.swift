@@ -360,6 +360,15 @@ final class ChargingPlanTests {
         // 8:30–12:10 共 220 分鐘、13:00–14:00 共 60 分鐘
         XCTAssertEqual(recap.unpluggedMinutes, 280)
         XCTAssertEqual(recap.longestUnpluggedMinutes, 220)
+        // 標成沒插電的樣本後面隔了很久（睡眠）不算用電池時間
+        let sleepy = [sample(0, 80, false), sample(1, 80, false), sample(200, 80, false)]
+        XCTAssertEqual(DailyBatteryRecap.make(samples: sleepy, day: midnight, calendar: calendar).unpluggedMinutes, 1)
+        // 接著電源、中間夾一筆沒插電的紀錄再斷很久：空檔不算用電池
+        let blip = [sample(0, 80, true), sample(1, 80, false), sample(200, 80, true)]
+        XCTAssertEqual(DailyBatteryRecap.make(samples: blip, day: midnight, calendar: calendar).unpluggedMinutes, 0)
+        // 剛好 12 分鐘還算
+        let edge = [sample(0, 80, false), sample(12, 79, false), sample(25, 78, false)]
+        XCTAssertEqual(DailyBatteryRecap.make(samples: edge, day: midnight, calendar: calendar).unpluggedMinutes, 12)
         // 沒有紀錄、或桌上型 Mac
         XCTAssertNil(DailyBatteryRecap.make(samples: [], day: midnight, calendar: calendar).startPercent)
         XCTAssertNil(DailyBatteryRecap.make(samples: [HistorySample(t: midnight, pct: -1, watts: 30, plugged: true, charging: false)],

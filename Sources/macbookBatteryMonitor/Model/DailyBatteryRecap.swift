@@ -45,8 +45,9 @@ struct DailyBatteryRecap: Equatable {
             if segmentPlugged { recap.chargedPercent += max(0, net) } else { recap.usedPercent += max(0, -net) }
         }
         for (left, right) in zip(points, points.dropFirst()) {
-            // 中間斷了很久（睡眠、App 沒開）最多算 30 分鐘
-            let dt = min(max(0, right.t.timeIntervalSince(left.t)), 30 * 60)
+            // 紀錄中斷超過 12 分鐘（睡眠、App 沒開）時不知道中間有沒有在用，不算進使用電池的時間
+            let gap = max(0, right.t.timeIntervalSince(left.t))
+            let dt = gap <= 12 * 60 ? gap : 0
             if !left.plugged {
                 unplugged += dt
                 stretch += dt

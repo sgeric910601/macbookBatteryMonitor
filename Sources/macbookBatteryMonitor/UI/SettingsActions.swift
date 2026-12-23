@@ -55,7 +55,7 @@ enum SettingsActions {
 
     /// 存下介面語言；語言要重新啟動才會換，所以問要不要現在重新開啟
     static func setInterfaceLanguage(_ language: InterfaceLanguage) {
-        let changed = language != InterfaceLanguage.current()
+        let changed = InterfaceLanguage.needsReopen(from: InterfaceLanguage.storedLanguages(), to: language)
         language.save() // 即使看起來沒變也寫入：選「跟隨系統」要能清掉系統設定留下的覆寫
         guard changed else { return }
         let alert = NSAlert()

@@ -28,16 +28,32 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 從 App 自己的設定讀出目前的選擇；沒設或不認得就是跟隨系統。
-    /// 只看 App 自己的設定網域：`array(forKey:)` 會連系統的語言清單一起讀到，跟隨系統時會誤判成固定語言
+    /// 從 App 自己的設定讀出目前的選擇；沒設或不認得就是跟隨系統
     static func current(in defaults: UserDefaults = .standard,
                         domain: String = Bundle.main.bundleIdentifier ?? "") -> InterfaceLanguage {
-        let languages = defaults.persistentDomain(forName: domain)?["AppleLanguages"] as? [String]
-        guard let first = languages?.first else { return .system }
-        // 系統設定的「App 語言」會寫完整代碼（zh-Hant-TW、en-US），所以只比對語言前綴
-        if first.hasPrefix("zh") { return .traditionalChinese }
+        matching(storedLanguages(in: defaults, domain: domain)) ?? .system
+    }
+
+    /// App 自己的設定網域裡存的 `AppleLanguages`，沒設是 nil。
+    /// 只看 App 自己的設定網域：`array(forKey:)` 會連系統的語言清單一起讀到，跟隨系統時會誤判成固定語言
+    static func storedLanguages(in defaults: UserDefaults = .standard,
+                                domain: String = Bundle.main.bundleIdentifier ?? "") -> [String]? {
+        defaults.persistentDomain(forName: domain)?["AppleLanguages"] as? [String]
+    }
+
+    /// 存的語言清單對應到哪個選項：沒設或空清單是跟隨系統；App 不支援的語言（例如日文）對不到任何選項，回傳 nil
+    static func matching(_ stored: [String]?) -> InterfaceLanguage? {
+        guard let first = stored?.first else { return .system }
+        // 系統設定的「App 語言」會寫完整代碼（zh-Hant-TW、en-US），所以只比對語言前綴；粵語（yue-Hant）也顯示繁體中文
+        if first.hasPrefix("zh") || first.hasPrefix("yue") { return .traditionalChinese }
         if first.hasPrefix("en") { return .english }
-        return .system
+        return nil
+    }
+
+    /// 從原本存的設定改成 choice，介面語言會不會變（會變才要問是否重新開啟）。
+    /// 原本存的是不支援的語言時，選哪一個都算有變：選「跟隨系統」會清掉那個覆寫
+    static func needsReopen(from stored: [String]?, to choice: InterfaceLanguage) -> Bool {
+        matching(stored) != choice
     }
 
     func save(to defaults: UserDefaults = .standard) {

@@ -1,6 +1,6 @@
 # 介面語言（翻譯）寫法
 
-App 的介面跟著 macOS 的系統語言：**中文系統（繁體、簡體、香港、台灣、粵語）一律顯示繁體中文，其他語言一律顯示英文**。
+App 的介面預設跟著 macOS 的系統語言（設定 →「一般」→「介面語言」可固定成繁體中文或英文，重新開啟後生效；寫入 App 自己的 `AppleLanguages`，見 `Services/InterfaceLanguage.swift`）：**中文系統（繁體、簡體、香港、台灣、粵語）一律顯示繁體中文，其他語言一律顯示英文**。
 
 ## 機制
 
@@ -10,7 +10,7 @@ App 的介面跟著 macOS 的系統語言：**中文系統（繁體、簡體、�
 - `Scripts/install-localizations.sh`（`build.sh` 呼叫）把英文表放進 App，並為中文資料夾產生「鍵＝值」的表，另外寫各語言的 App 名稱與權限說明。
 - 使用者語言順序裡第一個「有支援」的語言勝出，例如「日文、繁中」會得到繁中。這是 macOS 的標準行為。
 - 簡體中文系統的介面是繁中，但日期、時間由系統依簡體格式化（例：周四／週四）。
-- 測試時不用改整台 Mac 的語言：「系統設定 → 一般 → 語言與地區 → 應用程式」可以只改這個 App 的語言。
+- 測試時不用改整台 Mac 的語言：「系統設定 → 一般 → 語言與地區 → 應用程式」可以只改這個 App 的語言。它和 App 設定 →「一般」→「介面語言」寫的是同一個 `AppleLanguages`。
 
 ## 寫法規則
 
@@ -82,8 +82,8 @@ Scripts/test-power.sh                            # 含翻譯表的單元測試
 Scripts/test-localization.sh                     # 在 Mac 上、build.sh 之後：各種系統語言的實際結果與英文、繁中截圖
 ```
 
-自動測試會跑上面全部。`Scripts/localization-pending.txt` 列的檔案還沒翻譯（設定視窗，下一個 PR 翻譯），檢查先跳過它們；
-其他檔案，包括之後新增的檔案，寫死中文介面文字或缺翻譯都會失敗。
+自動測試會跑上面全部。`Scripts/localization-pending.txt` 現在是空的（清單只用來暫時跳過還沒翻譯的檔案）；
+所有檔案，包括之後新增的檔案，寫死中文介面文字或缺翻譯都會失敗。
 
 ## 和原本不同的地方
 
@@ -91,9 +91,6 @@ Scripts/test-localization.sh                     # 在 Mac 上、build.sh 之後
 
 ## 還沒做的
 
-- 設定視窗（新版設定視窗 #60、功能大項 #64 已合併，下一個 PR 翻譯）與 `localization-pending.txt` 裡的其他檔案。
-  到時一併把 `StartupItemsManager`、`StartupItemsView` 用視窗標題「設定」找視窗的寫法改成視窗識別碼，
-  並把 `README.en.md` 裡引用的中文介面名稱改成英文；`PanelState.swift` 的 `BottomTab.title(desktop:)` 已沒有人用，到時一起拿掉。
 - root 輔助程式（CPUPowerHelper）沒有 App 的翻譯檔，回傳的錯誤訊息是中文原文，目前由 `Data/CPUHelperMessage.swift` 在 App 端對照翻譯
   （輔助程式改訊息時兩邊要一起改）。下次改輔助程式時改成錯誤代碼，再拿掉這個對照。
 - DMG 安裝畫面的背景圖與磁碟名稱、更新卡片裡的發行說明維持中文。

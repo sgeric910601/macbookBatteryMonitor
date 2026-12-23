@@ -13,8 +13,8 @@ struct SettingsV2CompanionPage: View {
         let _ = settings.companionPhotoVersion
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                CardTitle("外觀", systemImage: "pawprint")
-                V2Tiles(title: "外觀", options: ChargingAppearance.allCases.map { ($0, $0.shortTitle) },
+                CardTitle(String(localized: "外觀"), systemImage: "pawprint")
+                V2Tiles(title: String(localized: "外觀"), options: ChargingAppearance.allCases.map { ($0, $0.shortTitle) },
                         selection: Binding(get: { settings.chargingAppearance }, set: { settings.selectAppearance($0) }),
                         minWidth: 92, graphicHeight: 52) { appearance in
                     CompanionFigure(presentation: sample, appearance: appearance, animated: false, width: 48)
@@ -33,9 +33,9 @@ struct SettingsV2CompanionPage: View {
         }
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SwitchRow("在桌面顯示", isOn: Binding(get: { settings.desktopPet }, set: { settings.desktopPet = $0 }))
+                SwitchRow(String(localized: "在桌面顯示"), isOn: Binding(get: { settings.desktopPet }, set: { settings.desktopPet = $0 }))
                 if settings.desktopPet {
-                    V2Tiles(title: "位置", options: [(false, "浮在視窗上方"), (true, "放在桌布上")],
+                    V2Tiles(title: String(localized: "位置"), options: [(false, String(localized: "浮在視窗上方")), (true, String(localized: "放在桌布上"))],
                             selection: Binding(get: { settings.desktopPetOnWallpaper }, set: { settings.desktopPetOnWallpaper = $0 }),
                             minWidth: 140, graphicHeight: 52) { onWallpaper in
                         PetPositionGraphic(onWallpaper: onWallpaper, selected: settings.desktopPetOnWallpaper == onWallpaper)
@@ -54,13 +54,13 @@ struct SettingsV2CompanionPage: View {
                             .frame(width: 44, alignment: .trailing)
                     }
                     if settings.chargingAppearance == .photo {
-                        SwitchRow("眼睛跟著游標", isOn: Binding(get: { settings.desktopPetFollowCursor }, set: { settings.desktopPetFollowCursor = $0 }))
+                        SwitchRow(String(localized: "眼睛跟著游標"), isOn: Binding(get: { settings.desktopPetFollowCursor }, set: { settings.desktopPetFollowCursor = $0 }))
                             .help("貓咪大頭照：眼珠看著滑鼠游標；關掉就完全不監聽滑鼠移動")
-                        SwitchRow("會眨眼、睡覺", isOn: Binding(get: { settings.desktopPetLiveEyes }, set: { settings.desktopPetLiveEyes = $0 }))
+                        SwitchRow(String(localized: "會眨眼、睡覺"), isOn: Binding(get: { settings.desktopPetLiveEyes }, set: { settings.desktopPetLiveEyes = $0 }))
                             .help("貓咪大頭照：偶爾眨眼，等智慧充電時閉眼睡覺（滑鼠移過去會醒來）")
                     }
                 }
-                V2Note("滑鼠移過去看狀態、點一下聊天、來回移動是摸牠；可以拖曳，右鍵可以換大小或隱藏。")
+                V2Note(String(localized: "滑鼠移過去看狀態、點一下聊天、來回移動是摸牠；可以拖曳，右鍵可以換大小或隱藏。"))
             }
         }
     }

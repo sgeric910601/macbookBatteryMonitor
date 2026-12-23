@@ -130,8 +130,8 @@ struct QuickMenuPanel: View {
         // 每 30 秒重畫一次；剩餘時間用現在時間算（不能用上次重畫的時間，剛按下時會多出一分鐘）
         TimelineView(.periodic(from: .now, by: 30)) { _ in
             QuickTile(symbol: awake.state.isActive ? "cup.and.saucer.fill" : "cup.and.saucer",
-                      title: "防止休眠",
-                      detail: awake.state.isActive ? (awake.state.remainingText(now: Date()) ?? "直到關閉") : "關閉",
+                      title: String(localized: "防止休眠"),
+                      detail: awake.state.isActive ? (awake.state.remainingText(now: Date()) ?? String(localized: "直到關閉")) : String(localized: "關閉"),
                       on: awake.state.isActive, tint: .orange) {
                 if awake.state.isActive { awake.stop() } else { awake.start(.indefinitely) }
             }
@@ -140,8 +140,8 @@ struct QuickMenuPanel: View {
 
     private var micTile: some View {
         QuickTile(symbol: audio.micMuted ? "mic.slash.fill" : "mic.fill",
-                  title: "麥克風",
-                  detail: audio.micMuted ? "已靜音" : "未靜音",
+                  title: String(localized: "麥克風"),
+                  detail: audio.micMuted ? String(localized: "已靜音") : String(localized: "未靜音"),
                   on: audio.micMuted, tint: .red) {
             audio.toggleMic()
         }
@@ -149,7 +149,7 @@ struct QuickMenuPanel: View {
     }
 
     private var cleaningTile: some View {
-        QuickTile(symbol: "sparkles", title: "鍵盤清潔", detail: "\(settings.keyboardCleaningSeconds) 秒",
+        QuickTile(symbol: "sparkles", title: String(localized: "鍵盤清潔"), detail: String(localized: "\(settings.keyboardCleaningSeconds) 秒"),
                   on: false, tint: .teal) {
             close()
             // 沒有「輔助使用」權限：跳出系統的詢問，並打開設定的權限頁，不要什麼都沒發生
@@ -165,7 +165,7 @@ struct QuickMenuPanel: View {
     private var awakeCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                QuickCardTitle("防止休眠時間", symbol: "timer", tint: .orange)
+                QuickCardTitle(String(localized: "防止休眠時間"), symbol: "timer", tint: .orange)
                 HStack(spacing: 6) {
                     ForEach(KeepAwake.Duration.allCases, id: \.self) { duration in
                         let selected = awake.state.duration == duration
@@ -195,7 +195,7 @@ struct QuickMenuPanel: View {
     private var audioCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
-                QuickCardTitle("音訊輸出", symbol: "speaker.wave.2.fill", tint: .blue)
+                QuickCardTitle(String(localized: "音訊輸出"), symbol: "speaker.wave.2.fill", tint: .blue)
                     .padding(.bottom, 4)
                 ForEach(audio.outputs, id: \.id) { output in
                     QuickRow(symbol: AudioDevices.symbol(transport: output.transport), tint: .blue,
@@ -216,7 +216,7 @@ struct QuickMenuPanel: View {
                         state.clipboardExpanded.toggle()
                     } label: {
                         HStack(spacing: 6) {
-                            QuickCardTitle("剪貼簿歷史", symbol: "doc.on.clipboard.fill", tint: .purple)
+                            QuickCardTitle(String(localized: "剪貼簿歷史"), symbol: "doc.on.clipboard.fill", tint: .purple)
                             Image(systemName: state.clipboardExpanded ? "chevron.down" : "chevron.right")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
@@ -302,8 +302,8 @@ struct QuickMenuPanel: View {
             .buttonStyle(.plain)
             .help("在面板裡啟用或停用擴充功能")
             Spacer()
-            FooterIcon(symbol: "gearshape.fill", help: "設定") { openSettings(nil) }
-            FooterIcon(symbol: "power", help: "結束\(AppEdition.appName)") { NSApp.terminate(nil) }
+            FooterIcon(symbol: "gearshape.fill", help: String(localized: "設定")) { openSettings(nil) }
+            FooterIcon(symbol: "power", help: String(localized: "結束\(AppEdition.appName)")) { NSApp.terminate(nil) }
         }
         .padding(.top, 2)
     }

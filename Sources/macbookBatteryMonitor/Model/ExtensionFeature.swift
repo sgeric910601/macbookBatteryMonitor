@@ -30,24 +30,24 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .scrollDirection: return "捲動方向"
-        case .windowSwitcher: return "視窗切換"
-        case .inputMethod: return "中文輸入法"
-        case .quitGuard: return "⌘Q／⌘W 防誤觸"
-        case .lastWindowQuit: return "關閉最後視窗時結束 App"
-        case .dockClick: return "點 Dock 圖示縮到 Dock"
-        case .keyboardCleaning: return "鍵盤清潔模式"
-        case .mouseButtons: return "滑鼠側鍵"
-        case .audioSwitch: return "音訊切換"
-        case .greenButton: return "綠色按鈕放大"
-        case .windowSnap: return "視窗吸附"
-        case .finderKeys: return "Finder 加強"
-        case .quickMenu: return "貓咪快捷選單"
-        case .portManager: return "Port 管理與結束程式"
-        case .clipboardHistory: return "剪貼簿歷史"
-        case .xdrBrightness: return "XDR 額外增亮"
-        case .speedTest: return "網路測速"
-        case .startupItems: return "登入項目管理"
+        case .scrollDirection: return String(localized: "捲動方向")
+        case .windowSwitcher: return String(localized: "視窗切換")
+        case .inputMethod: return String(localized: "中文輸入法")
+        case .quitGuard: return String(localized: "⌘Q／⌘W 防誤觸")
+        case .lastWindowQuit: return String(localized: "關閉最後視窗時結束 App")
+        case .dockClick: return String(localized: "點 Dock 圖示縮到 Dock")
+        case .keyboardCleaning: return String(localized: "鍵盤清潔模式")
+        case .mouseButtons: return String(localized: "滑鼠側鍵")
+        case .audioSwitch: return String(localized: "音訊切換")
+        case .greenButton: return String(localized: "綠色按鈕放大")
+        case .windowSnap: return String(localized: "視窗吸附")
+        case .finderKeys: return String(localized: "Finder 加強")
+        case .quickMenu: return String(localized: "貓咪快捷選單")
+        case .portManager: return String(localized: "Port 管理與結束程式")
+        case .clipboardHistory: return String(localized: "剪貼簿歷史")
+        case .xdrBrightness: return String(localized: "XDR 額外增亮")
+        case .speedTest: return String(localized: "網路測速")
+        case .startupItems: return String(localized: "登入項目管理")
         }
     }
 
@@ -98,47 +98,47 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
     /// 加入後在背景做什麼，標在名稱旁邊，讓人知道它會監聽哪種輸入
     var badge: String {
         switch self {
-        case .scrollDirection: return "監聽滑鼠捲動"
-        case .windowSwitcher: return "監聽鍵盤"
-        case .inputMethod: return "監聽鍵盤"
-        case .quitGuard: return "監聽鍵盤"
-        case .lastWindowQuit: return "監聽視窗"
-        case .dockClick: return "監聽滑鼠點擊"
-        case .keyboardCleaning: return "清潔時攔截鍵盤"
-        case .mouseButtons: return "監聽滑鼠側鍵"
-        case .audioSwitch: return "不需要權限"
-        case .greenButton: return "監聽滑鼠點擊"
-        case .windowSnap: return "監聽滑鼠拖曳"
-        case .finderKeys: return "監聽鍵盤"
-        case .quickMenu: return "不需要權限"
-        case .portManager: return "不需要權限"
-        case .clipboardHistory: return "每 0.75 秒看剪貼簿"
-        case .xdrBrightness: return "監聽亮度鍵"
-        case .speedTest: return "按下才連網"
-        case .startupItems: return "需要「自動化」權限"
+        case .scrollDirection: return String(localized: "監聽滑鼠捲動")
+        case .windowSwitcher: return String(localized: "監聽鍵盤")
+        case .inputMethod: return String(localized: "監聽鍵盤")
+        case .quitGuard: return String(localized: "監聽鍵盤")
+        case .lastWindowQuit: return String(localized: "監聽視窗")
+        case .dockClick: return String(localized: "監聽滑鼠點擊")
+        case .keyboardCleaning: return String(localized: "清潔時攔截鍵盤")
+        case .mouseButtons: return String(localized: "監聽滑鼠側鍵")
+        case .audioSwitch: return String(localized: "不需要權限")
+        case .greenButton: return String(localized: "監聽滑鼠點擊")
+        case .windowSnap: return String(localized: "監聽滑鼠拖曳")
+        case .finderKeys: return String(localized: "監聽鍵盤")
+        case .quickMenu: return String(localized: "不需要權限")
+        case .portManager: return String(localized: "不需要權限")
+        case .clipboardHistory: return String(localized: "每 0.75 秒看剪貼簿")
+        case .xdrBrightness: return String(localized: "監聽亮度鍵")
+        case .speedTest: return String(localized: "按下才連網")
+        case .startupItems: return String(localized: "需要「自動化」權限")
         }
     }
 
     var detail: String {
         switch self {
-        case .scrollDirection: return "滑鼠與觸控板分開設定捲動方向"
-        case .windowSwitcher: return "用視窗切換取代 Cmd+Tab"
-        case .inputMethod: return "Caps Lock 切換中英不延遲、按住 Shift 打半形英文與符號"
-        case .quitGuard: return "要按住 ⌘Q 或 ⌘W 一下子才結束 App 或關閉，避免誤按"
-        case .lastWindowQuit: return "App 最後一個視窗關掉時自動結束它，可以設定例外"
-        case .dockClick: return "點目前 App 的 Dock 圖示，把它的視窗縮到 Dock 或隱藏，再點一次叫回來"
-        case .keyboardCleaning: return "暫時停用鍵盤，方便擦鍵盤；時間到或點「結束清潔」就恢復"
-        case .mouseButtons: return "多按鍵滑鼠的第 4、5 鍵換成上一頁、下一頁或 Mission Control"
-        case .audioSwitch: return "面板上切換音訊輸出裝置、一鍵把麥克風靜音"
-        case .greenButton: return "點視窗的綠色按鈕改成填滿螢幕（不進全螢幕），再按一次還原"
-        case .windowSnap: return "把視窗拖到螢幕邊緣或角落，放開後排成半邊、填滿或四分之一"
-        case .finderKeys: return "在 Finder 用 ⌘X、⌘V 剪下搬移檔案，按 F2 重新命名"
-        case .quickMenu: return "選單列多一個貓咪圖示，點開直接操作防止休眠、麥克風、鍵盤清潔、音訊輸出、剪貼簿歷史與功能開關"
-        case .portManager: return "網路面板列出監聽中的連接埠，可以結束對應的程式；CPU、記憶體清單可以右鍵結束 App"
-        case .clipboardHistory: return "記住最近 30 筆複製的文字（只在記憶體、不記密碼工具標成機密的內容），從貓咪快捷選單選回來（要一起啟用貓咪快捷選單）"
-        case .xdrBrightness: return "讓內建 XDR 螢幕額外增亮，亮度鍵到頂後可自動啟用；會增加耗電"
-        case .speedTest: return "網路面板多一個測速卡片，按下才測：約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器；要開著系統監控的網路模組才看得到"
-        case .startupItems: return "列出登入時自動啟動的項目，可以新增、停用或移除；打開頁面時才讀取，要允許「自動化」控制 System Events"
+        case .scrollDirection: return String(localized: "滑鼠與觸控板分開設定捲動方向")
+        case .windowSwitcher: return String(localized: "用視窗切換取代 Cmd+Tab")
+        case .inputMethod: return String(localized: "Caps Lock 切換中英不延遲、按住 Shift 打半形英文與符號")
+        case .quitGuard: return String(localized: "要按住 ⌘Q 或 ⌘W 一下子才結束 App 或關閉，避免誤按")
+        case .lastWindowQuit: return String(localized: "App 最後一個視窗關掉時自動結束它，可以設定例外")
+        case .dockClick: return String(localized: "點目前 App 的 Dock 圖示，把它的視窗縮到 Dock 或隱藏，再點一次叫回來")
+        case .keyboardCleaning: return String(localized: "暫時停用鍵盤，方便擦鍵盤；時間到或點「結束清潔」就恢復")
+        case .mouseButtons: return String(localized: "多按鍵滑鼠的第 4、5 鍵換成上一頁、下一頁或 Mission Control")
+        case .audioSwitch: return String(localized: "面板上切換音訊輸出裝置、一鍵把麥克風靜音")
+        case .greenButton: return String(localized: "點視窗的綠色按鈕改成填滿螢幕（不進全螢幕），再按一次還原")
+        case .windowSnap: return String(localized: "把視窗拖到螢幕邊緣或角落，放開後排成半邊、填滿或四分之一")
+        case .finderKeys: return String(localized: "在 Finder 用 ⌘X、⌘V 剪下搬移檔案，按 F2 重新命名")
+        case .quickMenu: return String(localized: "選單列多一個貓咪圖示，點開直接操作防止休眠、麥克風、鍵盤清潔、音訊輸出、剪貼簿歷史與功能開關")
+        case .portManager: return String(localized: "網路面板列出監聽中的連接埠，可以結束對應的程式；CPU、記憶體清單可以右鍵結束 App")
+        case .clipboardHistory: return String(localized: "記住最近 30 筆複製的文字（只在記憶體、不記密碼工具標成機密的內容），從貓咪快捷選單選回來（要一起啟用貓咪快捷選單）")
+        case .xdrBrightness: return String(localized: "讓內建 XDR 螢幕額外增亮，亮度鍵到頂後可自動啟用；會增加耗電")
+        case .speedTest: return String(localized: "網路面板多一個測速卡片，按下才測：約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器；要開著系統監控的網路模組才看得到")
+        case .startupItems: return String(localized: "列出登入時自動啟動的項目，可以新增、停用或移除；打開頁面時才讀取，要允許「自動化」控制 System Events")
         }
     }
 
@@ -190,12 +190,12 @@ enum FeatureGroup: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .keyboard: return "鍵盤"
-        case .mouse: return "滑鼠與觸控板"
-        case .windows: return "視窗與 Dock"
-        case .quickMenu: return "貓咪快捷選單"
-        case .network: return "網路與螢幕"
-        case .system: return "系統"
+        case .keyboard: return String(localized: "鍵盤")
+        case .mouse: return String(localized: "滑鼠與觸控板")
+        case .windows: return String(localized: "視窗與 Dock")
+        case .quickMenu: return String(localized: "貓咪快捷選單")
+        case .network: return String(localized: "網路與螢幕")
+        case .system: return String(localized: "系統")
         }
     }
 }

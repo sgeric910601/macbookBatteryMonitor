@@ -12,20 +12,20 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: return "一般"
-        case .menuBar: return "電源顯示"
-        case .monitor: return "系統監控"
-        case .power: return "省電與睡眠"
-        case .charging: return "充電"
-        case .companion: return "充電夥伴"
-        case .peripherals: return "周邊設備"
-        case .keyboard: return "鍵盤"
-        case .mouse: return "滑鼠與觸控板"
-        case .windows: return "視窗與 Dock"
-        case .quickMenu: return "貓咪快捷選單"
-        case .network: return "網路與螢幕"
-        case .features: return "功能管理"
-        case .system: return "權限與登入項目"
+        case .general: return String(localized: "一般")
+        case .menuBar: return String(localized: "電源顯示")
+        case .monitor: return String(localized: "系統監控")
+        case .power: return String(localized: "省電與睡眠")
+        case .charging: return String(localized: "充電")
+        case .companion: return String(localized: "充電夥伴")
+        case .peripherals: return String(localized: "周邊設備")
+        case .keyboard: return String(localized: "鍵盤")
+        case .mouse: return String(localized: "滑鼠與觸控板")
+        case .windows: return String(localized: "視窗與 Dock")
+        case .quickMenu: return String(localized: "貓咪快捷選單")
+        case .network: return String(localized: "網路與螢幕")
+        case .features: return String(localized: "功能管理")
+        case .system: return String(localized: "權限與登入項目")
         }
     }
 
@@ -67,25 +67,25 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     }
 
     func subtitle(hasBattery: Bool) -> String {
-        self == .menuBar && !hasBattery ? "選單列的圖示，以及面板裡的電力流向" : subtitle
+        self == .menuBar && !hasBattery ? String(localized: "選單列的圖示，以及面板裡的電力流向") : subtitle
     }
 
     var subtitle: String {
         switch self {
-        case .general: return "App 圖示、通知、開機啟動、更新與設定備份"
-        case .menuBar: return "選單列的電池圖示，以及電池面板要顯示的項目"
-        case .monitor: return "選單列的系統監控與警示"
-        case .power: return "更新頻率、省電與睡眠"
-        case .charging: return "充電上限與智慧充電"
-        case .companion: return "充電夥伴的外觀與桌面寵物"
-        case .peripherals: return "藍牙設備的低電量通知與目前連著的裝置"
-        case .keyboard: return "中文輸入法、防誤觸與鍵盤清潔"
-        case .mouse: return "捲動方向與滑鼠側鍵"
-        case .windows: return "視窗切換、吸附、綠色按鈕、Finder 加強、Dock 點擊"
-        case .quickMenu: return "選單列的貓咪圖示，以及面板上要放哪些項目"
-        case .network: return "Port 管理、網路測速與內建 XDR 螢幕的額外增亮"
-        case .features: return "打開大項後，在各頁啟用需要的功能"
-        case .system: return "用到的系統權限與登入時自動啟動的項目"
+        case .general: return String(localized: "App 圖示、通知、開機啟動、更新與設定備份")
+        case .menuBar: return String(localized: "選單列的電池圖示，以及電池面板要顯示的項目")
+        case .monitor: return String(localized: "選單列的系統監控與警示")
+        case .power: return String(localized: "更新頻率、省電與睡眠")
+        case .charging: return String(localized: "充電上限與智慧充電")
+        case .companion: return String(localized: "充電夥伴的外觀與桌面寵物")
+        case .peripherals: return String(localized: "藍牙設備的低電量通知與目前連著的裝置")
+        case .keyboard: return String(localized: "中文輸入法、防誤觸與鍵盤清潔")
+        case .mouse: return String(localized: "捲動方向與滑鼠側鍵")
+        case .windows: return String(localized: "視窗切換、吸附、綠色按鈕、Finder 加強、Dock 點擊")
+        case .quickMenu: return String(localized: "選單列的貓咪圖示，以及面板上要放哪些項目")
+        case .network: return String(localized: "Port 管理、網路測速與內建 XDR 螢幕的額外增亮")
+        case .features: return String(localized: "打開大項後，在各頁啟用需要的功能")
+        case .system: return String(localized: "用到的系統權限與登入時自動啟動的項目")
         }
     }
 
@@ -109,10 +109,10 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
     static func sidebar(hasBattery: Bool, enabledGroups: Set<FeatureGroup>) -> [(title: String, pages: [SettingsV2Page])] {
         let extensions: [SettingsV2Page] = [.keyboard, .mouse, .windows, .quickMenu, .network]
         return [
-            ("基本", [.general, .menuBar, .monitor, .power]),
-            ("電池", hasBattery ? [.charging, .companion, .peripherals] : [.peripherals]),
-            ("擴充功能", extensions.filter { $0.featureGroup.map(enabledGroups.contains) ?? true } + [.features]),
-            ("系統", [.system]),
+            (String(localized: "基本"), [.general, .menuBar, .monitor, .power]),
+            (String(localized: "電池"), hasBattery ? [.charging, .companion, .peripherals] : [.peripherals]),
+            (String(localized: "擴充功能"), extensions.filter { $0.featureGroup.map(enabledGroups.contains) ?? true } + [.features]),
+            (String(localized: "系統"), [.system]),
         ]
     }
 }

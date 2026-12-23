@@ -19,5 +19,21 @@
             <string>%lld times</string>
         </dict>
     </dict>
+    <key>固定 %lld 行</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@lines@</string>
+        <key>lines</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>lld</string>
+            <key>one</key>
+            <string>Fixed at %lld line</string>
+            <key>other</key>
+            <string>Fixed at %lld lines</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

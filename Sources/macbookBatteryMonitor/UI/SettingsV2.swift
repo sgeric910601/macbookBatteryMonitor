@@ -127,7 +127,7 @@ struct SettingsV2WindowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(current.title).font(.title2.weight(.semibold))
                 // 「系統」大項沒打開時這頁沒有登入項目區塊，副標題不提它
-                Text(current == .system && !settings.isGroupEnabled(.system) ? "用到的系統權限" : current.subtitle(hasBattery: hasBattery))
+                Text(current == .system && !settings.isGroupEnabled(.system) ? String(localized: "用到的系統權限") : current.subtitle(hasBattery: hasBattery))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -163,11 +163,11 @@ struct SettingsV2WindowView: View {
         case .quickMenu:
             SettingsV2QuickMenuPage(settings: settings)
         case .network:
-            V2FeatureCard(feature: .portManager, subtitle: "網路面板列出監聽中的連接埠，可以結束對應的程式", settings: settings) {
-                V2Note("CPU、記憶體清單也可以右鍵結束 App。")
+            V2FeatureCard(feature: .portManager, subtitle: String(localized: "網路面板列出監聽中的連接埠，可以結束對應的程式"), settings: settings) {
+                V2Note(String(localized: "CPU、記憶體清單也可以右鍵結束 App。"))
             }
-            V2FeatureCard(feature: .speedTest, subtitle: "網路面板多一個測速卡片，按下才測", settings: settings) {
-                V2Note("測一次約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器。要在「系統監控」開著網路模組才會顯示。")
+            V2FeatureCard(feature: .speedTest, subtitle: String(localized: "網路面板多一個測速卡片，按下才測"), settings: settings) {
+                V2Note(String(localized: "測一次約 20～30 秒、會用掉數百 MB 流量，連到 Apple 的測速伺服器。要在「系統監控」開著網路模組才會顯示。"))
             }
             SettingsV2XDRPage(settings: settings, ui: ui, state: state)
         case .features:
@@ -178,7 +178,7 @@ struct SettingsV2WindowView: View {
                 Text("登入時自動執行的項目").font(.headline).padding(.top, 8)
                 if settings.isInstalled(.startupItems) {
                     // 預設收合：展開時才讀取（會用 System Events 掃描），只想看權限時不觸發「自動化」
-                    V2Disclosure(title: "顯示清單", id: SettingsV2State.startupItemsID, state: state) {
+                    V2Disclosure(title: String(localized: "顯示清單"), id: SettingsV2State.startupItemsID, state: state) {
                         StartupItemsView(manager: startupItems)
                     }
                 } else {

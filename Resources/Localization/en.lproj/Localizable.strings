@@ -595,6 +595,8 @@
 "滿充容量" = "Full charge";
 "設計容量" = "Design";
 "低耗電模式" = "Low Power";
+"detailField.design.full" = "Design capacity";
+"detailField.lowPower.full" = "Low Power Mode";
 "變壓器" = "Power adapter";
 "變壓器電壓" = "Adapter voltage";
 "變壓器電流" = "Adapter current";
@@ -685,7 +687,6 @@
 "weekday.fri.full" = "Friday";
 "weekday.sat.full" = "Saturday";
 "weekday.sun.full" = "Sunday";
-"weekday.separator" = ", ";
 "返回" = "Back";
 "在你要用之前充好，平常維持保養上限。" = "Charged by the time you need it, and held at the care limit the rest of the time.";
 "滑桿旁顯示" = "Shown next to the slider";
@@ -913,7 +914,6 @@
 "在系統設定允許之後，這裡幾秒內會自動更新。權限都在「系統設定 → 隱私權與安全性」，可以隨時收回；收回後用到它的功能會停下來，其他功能照常。" = "After you allow a permission in System Settings, this page updates within a few seconds. All permissions are in System Settings → Privacy & Security and can be revoked at any time; features that use a revoked permission stop, and the rest keep working.";
 "目前沒有啟用需要它的功能" = "No features that need it are on right now";
 "用到的功能：%@" = "Used by: %@";
-"、" = ", ";
 "打開系統設定" = "Open System Settings";
 "打開%@的系統設定" = "Open System Settings for %@";
 "已允許" = "Allowed";
@@ -942,7 +942,6 @@
 "左右捲動也反向" = "Also reverse horizontal scrolling";
 "滑鼠滾輪每格" = "Mouse Wheel Per Notch";
 "照系統加速" = "System acceleration";
-"固定 %lld 行" = "Fixed at %lld lines";
 "滾輪改成左右捲動" = "Wheel Scrolls Horizontally";
 "macOS 的「自然捲動」是滑鼠和觸控板一起變；這裡可以只反轉其中一種。兩指在觸控板上捲動算觸控板，其他（包括 Magic Mouse）算滑鼠。" = "In macOS, Natural Scrolling changes mouse and trackpad together; here you can reverse just one of them. Two-finger scrolling on a trackpad counts as the trackpad; everything else, including Magic Mouse, counts as the mouse.";
 "多按鍵滑鼠拇指那兩顆" = "The two thumb buttons on a multi-button mouse";

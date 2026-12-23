@@ -1,7 +1,7 @@
 import Foundation
 
 // 面板分頁與歷史範圍的顯示名稱（會翻譯）。
-// HistoryRange 的原始值是中文，也是程式裡辨認範圍的身分，不能拿去翻譯；
+// HistoryRange 的原始值是中文，也是程式裡辨認範圍的身分，不能拿去翻譯。
 extension BottomTab {
     /// 桌上型 Mac 沒有電量，歷史分頁改叫「耗電歷史」
     func localizedTitle(desktop: Bool = false) -> String {

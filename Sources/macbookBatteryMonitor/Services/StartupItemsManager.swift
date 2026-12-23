@@ -147,8 +147,7 @@ final class StartupItemsManager {
 
     private func bringSettingsToFront() {
         NSApp.activate()
-        // l10n-ignore: 設定視窗的標題「設定」還沒翻譯，先用它找視窗；設定視窗翻譯時改用視窗識別碼
-        NSApp.windows.first { $0.title == "設定" }?.makeKeyAndOrderFront(nil)
+        NSApp.windows.first { $0.identifier?.rawValue == "settingsWindow" }?.makeKeyAndOrderFront(nil)
     }
 
     // MARK: - 背景執行緒

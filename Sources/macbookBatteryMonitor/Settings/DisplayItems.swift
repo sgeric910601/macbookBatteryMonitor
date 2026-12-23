@@ -68,4 +68,13 @@ enum DetailField: String, CaseIterable, Identifiable {
         case .adapterCurrent: return String(localized: "變壓器電流")
         }
     }
+
+    /// 設定頁勾選清單用的名稱：面板空間小，部分欄位的英文縮短了；勾選清單放得下，用完整名稱
+    var settingsTitle: String {
+        switch self {
+        case .design: return String(localized: "detailField.design.full", defaultValue: "設計容量")
+        case .lowPower: return String(localized: "detailField.lowPower.full", defaultValue: "低耗電模式")
+        default: return title
+        }
+    }
 }

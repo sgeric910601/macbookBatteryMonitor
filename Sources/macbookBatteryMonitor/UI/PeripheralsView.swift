@@ -62,8 +62,8 @@ struct PeripheralsView: View {
     }
 
     private var footerText: String {
-        guard let updated = store.updated else { return "每 60 秒更新" }
-        return "每 60 秒更新・\(updated.formatted(date: .omitted, time: .standard))"
+        guard let updated = store.updated else { return String(localized: "每 60 秒更新") }
+        return String(localized: "每 60 秒更新・\(updated.formatted(date: .omitted, time: .standard))")
     }
 
     private func row(_ device: PeripheralBattery) -> some View {
@@ -84,9 +84,9 @@ struct PeripheralsView: View {
             if device.detailText != nil {
                 // 耳機：左耳、右耳、充電盒各一欄，不再另外只顯示一個數字
                 HStack(spacing: 10) {
-                    levelColumn("左", device.left, threshold: threshold)
-                    levelColumn("右", device.right, threshold: threshold)
-                    levelColumn("盒", device.caseLevel, threshold: 0)
+                    levelColumn(String(localized: "左"), device.left, threshold: threshold)
+                    levelColumn(String(localized: "右"), device.right, threshold: threshold)
+                    levelColumn(String(localized: "盒"), device.caseLevel, threshold: 0)
                 }
                 // 三欄維持完整寬度（「100%」不換行、標籤不被擠掉），空間不夠時由左邊的名稱截斷
                 .fixedSize()
@@ -143,7 +143,7 @@ struct PeripheralAlertsCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("低電量通知", systemImage: "bell")
+                CardTitle(String(localized: "低電量通知"), systemImage: "bell")
                 if store.devices.isEmpty {
                     Text(store.updated == nil ? "讀取中…" : "目前沒有連線中的周邊設備，連線後會列在這裡。")
                         .font(.callout)
@@ -159,7 +159,7 @@ struct PeripheralAlertsCard: View {
                             Spacer(minLength: 8)
                             SettingsPicker(device.name, selection: Binding(get: { settings.peripheralThreshold(for: device.id) },
                                                                            set: { settings.setPeripheralThreshold($0, for: device.id) }),
-                                           options: AppSettings.peripheralThresholdChoices.map { ($0, $0 == 0 ? "不通知" : "低於 \($0)% 時通知") },
+                                           options: AppSettings.peripheralThresholdChoices.map { ($0, $0 == 0 ? String(localized: "不通知") : String(localized: "低於 \($0)% 時通知")) },
                                            hidesTitle: true)
                             .labelsHidden()
                             .frame(width: 170)

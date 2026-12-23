@@ -166,19 +166,20 @@ enum SnapshotCommand {
         for (scheme, appearance) in [(ColorScheme.dark, NSAppearance.Name.darkAqua), (.light, .aqua)] {
             let view = HStack(alignment: .bottom, spacing: 18) {
                 VStack(spacing: 0) {
-                    DesktopPetBubbleView(text: "62%・充電中，36 分鐘後到 80%", thought: true, tailUp: false)
+                    DesktopPetBubbleView(text: "62%・充電中，36 分鐘後到 80%", thought: true, tailUp: false)  // l10n-ignore: --snapshot 開發用假資料
                     DesktopPetCompanion(presentation: charging, animated: false)
                 }
                 VStack(spacing: 0) {
-                    DesktopPetBubbleView(text: "今天用掉 14%，補回 3%", thought: false, tailUp: false)
+                    DesktopPetBubbleView(text: "今天用掉 14%，補回 3%", thought: false, tailUp: false)  // l10n-ignore: --snapshot 開發用假資料
                     CompanionFigure(presentation: charging, appearance: .mascot, animated: false, width: 140)
                 }
                 VStack(spacing: 0) {
-                    DesktopPetBubbleView(text: "電池健康度 91%，充過 212 次", thought: false, tailUp: false)
+                    DesktopPetBubbleView(text: "電池健康度 91%，充過 212 次", thought: false, tailUp: false)  // l10n-ignore: --snapshot 開發用假資料
                     CompanionFigure(presentation: charging, appearance: .photo, animated: false, width: 140)
                 }
                 VStack(spacing: 0) {
                     DesktopPetCompanion(presentation: .make(percent: 80, charging: false, decision: nil, now: now), animated: false)
+                    // l10n-ignore: --snapshot 開發用假資料
                     DesktopPetBubbleView(text: "80%・已達充電上限，用變壓器供電\n等待開始：明天 5:54 開始充電，明天 7:30 前到 95%",
                                          thought: false, tailUp: true)
                 }
@@ -224,12 +225,12 @@ enum SnapshotCommand {
                                  wakeAt: nil, desiredLimit: 100, requiredMinutes: 95)
         }
         let states: [(String, ChargingJourneyPresentation)] = [
-            ("沒有排程", .make(percent: 78, charging: false, decision: nil, now: now)),
-            ("到達上限", .make(percent: 80, charging: false, pluggedIn: true, decision: nil, now: now)),
-            ("等待", .make(percent: 80, charging: false, decision: decision(.waiting), now: now)),
-            ("充電中", .make(percent: 86, charging: true, decision: decision(.charging), now: now)),
-            ("已準備好", .make(percent: 100, charging: false, decision: decision(.ready), now: now)),
-            ("可能延遲", .make(percent: 60, charging: true, decision: decision(.late), now: now)),
+            ("沒有排程", .make(percent: 78, charging: false, decision: nil, now: now)),  // l10n-ignore: --snapshot 開發用假資料
+            ("到達上限", .make(percent: 80, charging: false, pluggedIn: true, decision: nil, now: now)),  // l10n-ignore: --snapshot 開發用假資料
+            ("等待", .make(percent: 80, charging: false, decision: decision(.waiting), now: now)),  // l10n-ignore: --snapshot 開發用假資料
+            ("充電中", .make(percent: 86, charging: true, decision: decision(.charging), now: now)),  // l10n-ignore: --snapshot 開發用假資料
+            ("已準備好", .make(percent: 100, charging: false, decision: decision(.ready), now: now)),  // l10n-ignore: --snapshot 開發用假資料
+            ("可能延遲", .make(percent: 60, charging: true, decision: decision(.late), now: now)),  // l10n-ignore: --snapshot 開發用假資料
         ]
         let limit = SystemChargeLimit()
         limit.loadPreview(limit: 80)
@@ -267,7 +268,7 @@ enum SnapshotCommand {
         let states: [(String, Updater.State, Bool)] = [
             ("idle", .idle, false), ("uptodate", .upToDate, false), ("nobeta", .noBeta, false), ("available", .available(release), false),
             ("beta", .available(beta), false), ("beta-confirm", .available(beta), true),
-            ("downloading", .downloading(release), false), ("failed", .failed("無法連線到 GitHub，請稍後再試"), false)]
+            ("downloading", .downloading(release), false), ("failed", .failed("無法連線到 GitHub，請稍後再試"), false)]  // l10n-ignore: --snapshot 開發用假資料
         for (name, state, confirming) in states {
             updater.loadPreview(state)
             let ui = PanelState()
@@ -374,8 +375,8 @@ enum SnapshotCommand {
     /// 固定資料可檢查充電、放電、閒置及混合供電，無須實際插拔電源。
     private static func renderPowerFlows(appearance: NSAppearance.Name, to url: URL) {
         let cases: [(String, Bool, Double)] = [
-            ("充電", true, 18), ("放電", false, -12),
-            ("已接電源・電池閒置", true, 0), ("變壓器與電池一起供電", true, -5),
+            ("充電", true, 18), ("放電", false, -12),  // l10n-ignore: --snapshot 開發用假資料
+            ("已接電源・電池閒置", true, 0), ("變壓器與電池一起供電", true, -5),  // l10n-ignore: --snapshot 開發用假資料
         ]
         let view = VStack(spacing: 10) {
             ForEach(cases.indices, id: \.self) { index in
@@ -441,9 +442,9 @@ enum SnapshotCommand {
             switch state {
             case .discharging: time = "3:25"
             case .charging: time = "1:20"
-            case .full: time = "已充飽"
-            case .pluggedIdle: time = "接電"
-            case .limitReached: time = "已達上限"
+            case .full: time = "已充飽"  // l10n-ignore: --snapshot 開發用假資料
+            case .pluggedIdle: time = "接電"  // l10n-ignore: --snapshot 開發用假資料
+            case .limitReached: time = "已達上限"  // l10n-ignore: --snapshot 開發用假資料
             }
             let button = NSButton(title: showsPercent ? time : "\(pct)%", image: StatusIconRenderer.image(percent: pct, state: state, low: low, showsPercent: showsPercent), target: nil, action: nil)
             button.isBordered = false

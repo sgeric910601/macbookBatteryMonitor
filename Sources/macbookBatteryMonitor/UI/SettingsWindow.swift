@@ -48,7 +48,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         let view = SettingsV2WindowView(store: store, settings: settings, ui: ui, state: v2State, startupItems: v2StartupItems)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "設定"
+        window.title = String(localized: "設定")
+        window.identifier = NSUserInterfaceItemIdentifier("settingsWindow")
         window.contentViewController = NSHostingController(rootView: view)
         window.setContentSize(NSSize(width: 720, height: 780))
         window.isReleasedWhenClosed = false
@@ -85,15 +86,15 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         guard NSApp.mainMenu == nil else { return }
         let main = NSMenu()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "隱藏\(AppEdition.appName)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: String(localized: "隱藏\(AppEdition.appName)"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "結束\(AppEdition.appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "結束\(AppEdition.appName)"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem()
         appItem.submenu = appMenu
         main.addItem(appItem)
-        let windowMenu = NSMenu(title: "視窗")
-        windowMenu.addItem(withTitle: "關閉", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        windowMenu.addItem(withTitle: "縮到最小", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        let windowMenu = NSMenu(title: String(localized: "視窗"))
+        windowMenu.addItem(withTitle: String(localized: "menu.close", defaultValue: "關閉"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(withTitle: String(localized: "縮到最小"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         let windowItem = NSMenuItem()
         windowItem.submenu = windowMenu
         main.addItem(windowItem)
@@ -141,7 +142,7 @@ struct ConnectedDevicesCard: View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    CardTitle("目前連著的裝置", systemImage: "cable.connector")
+                    CardTitle(String(localized: "目前連著的裝置"), systemImage: "cable.connector")
                     Spacer()
                     Button("重新整理") { items = ConnectedDeviceReader.read() }
                         .controlSize(.small)
@@ -177,7 +178,7 @@ struct ConnectedDevicesCard: View {
 
     private static func kindName(_ kind: ConnectedDevices.Kind) -> String {
         switch kind {
-        case .display: return "螢幕"
+        case .display: return String(localized: "螢幕")
         case .usb: return "USB"
         case .thunderbolt: return "Thunderbolt"
         }

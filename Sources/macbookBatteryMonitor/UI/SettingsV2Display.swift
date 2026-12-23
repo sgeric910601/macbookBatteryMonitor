@@ -39,7 +39,7 @@ struct SettingsV2XDRPage: View {
                         Text("讓內建 XDR 螢幕比平常更亮（實驗性）").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
-                    V2Switch(title: "啟用內建螢幕增亮",
+                    V2Switch(title: String(localized: "啟用內建螢幕增亮"),
                              isOn: Binding(get: { installed && control.enabled }, set: setBoost),
                              tint: tint ?? .accentColor)
                         .disabled(!installed || !supported || control.preparing)
@@ -50,7 +50,7 @@ struct SettingsV2XDRPage: View {
                         .foregroundStyle(.orange)
                 }
                 if !installed {
-                    V2Note("啟用後會監聽亮度鍵（亮度鍵到頂後自動增亮時），並增加耗電。")
+                    V2Note(String(localized: "啟用後會監聽亮度鍵（亮度鍵到頂後自動增亮時），並增加耗電。"))
                     Button("啟用\(ExtensionFeature.xdrBrightness.title)") { settings.setInstalled(.xdrBrightness, true) }
                         .disabled(!supported)
                 } else {
@@ -70,9 +70,9 @@ struct SettingsV2XDRPage: View {
                             .frame(width: 44, alignment: .trailing)
                     }
                     if let target = control.targetNits {
-                        V2Note("這台螢幕的峰值目標上限約 \(target) nits，實際亮度由系統的 EDR 餘裕決定。")
+                        V2Note(String(localized: "這台螢幕的峰值目標上限約 \(target) nits，實際亮度由系統的 EDR 餘裕決定。"))
                     }
-                    SwitchRow("亮度鍵到頂後自動增亮", isOn: Binding(
+                    SwitchRow(String(localized: "亮度鍵到頂後自動增亮"), isOn: Binding(
                         get: { settings.xdrAutomaticActivation },
                         set: { settings.xdrAutomaticActivation = $0 }
                     ))
@@ -84,12 +84,12 @@ struct SettingsV2XDRPage: View {
                         // 停用時會先還原亮度
                         Button("停用\(ExtensionFeature.xdrBrightness.title)") { settings.setInstalled(.xdrBrightness, false) }
                     }
-                    V2Disclosure(title: "說明", id: "xdr.help", state: state) {
+                    V2Disclosure(title: String(localized: "說明"), id: "xdr.help", state: state) {
                         VStack(alignment: .leading, spacing: 6) {
-                            V2Note("支援內建 XDR 螢幕，接電或電池供電皆可使用。亮度鍵到頂後再按亮度增加鍵就接續增亮，降低時先退出增亮；沒有輔助使用權限時可以用上面的滑桿。")
-                            V2Note("增亮時畫面上會出現浮動的亮度提示。nits 是依系統回報的螢幕規格與亮度估算，不是儀器量測，實際輸出受 EDR 餘裕限制。")
-                            V2Note("會增加耗電並影響 HDR 高光與色彩。睡眠、鎖定、省電模式、溫度偏高或 30 分鐘後會自動還原；重新啟動後維持一般亮度，結束 App 時一併移除。")
-                            V2Note("要完全停用這個功能（不再監聽亮度鍵並還原亮度），按上面的「停用」。")
+                            V2Note(String(localized: "支援內建 XDR 螢幕，接電或電池供電皆可使用。亮度鍵到頂後再按亮度增加鍵就接續增亮，降低時先退出增亮；沒有輔助使用權限時可以用上面的滑桿。"))
+                            V2Note(String(localized: "增亮時畫面上會出現浮動的亮度提示。nits 是依系統回報的螢幕規格與亮度估算，不是儀器量測，實際輸出受 EDR 餘裕限制。"))
+                            V2Note(String(localized: "會增加耗電並影響 HDR 高光與色彩。睡眠、鎖定、省電模式、溫度偏高或 30 分鐘後會自動還原；重新啟動後維持一般亮度，結束 App 時一併移除。"))
+                            V2Note(String(localized: "要完全停用這個功能（不再監聽亮度鍵並還原亮度），按上面的「停用」。"))
                         }
                     }
                 }

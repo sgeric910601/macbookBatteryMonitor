@@ -144,7 +144,7 @@ Click the gear at the bottom right of the panel, or "Settings…" in the menu ba
 
 | Group | Section | Contents |
 |---|---|---|
-| Basics | General | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, app icon color, settings backup (export, import) |
+| Basics | General | Update (one-click update, automatic checks and new-version notifications), notification thresholds, launch at login, interface language, app icon color, settings backup (export, import) |
 | | Power Display | Menu bar style, charging icon customization, power flow items, details fields (desktop: icon and watts, icon only or watts only, plus power flow items) |
 | | System Monitors | System monitor master switch and each monitor, label style, alerts; under "Advanced": memory and disk in one icon, combine all monitors into one icon, admin CPU sampling |
 | | Power & Sleep | Update interval, power saving mode, keep awake while listed apps run, Bluetooth off during sleep |
@@ -659,10 +659,10 @@ Older versions stay on [Releases](https://github.com/sgeric910601/macbookBattery
 
 ## Language
 
-The interface follows the macOS system language by default: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. Notes:
+The interface follows the macOS system language by default: on Chinese systems (Traditional, Simplified, Hong Kong, Taiwan, Cantonese) it is Traditional Chinese, and in every other language it is English. To keep it in Traditional Chinese or English instead, choose it under Settings → General → "Language" ("Follow System" goes back to the default); the change takes effect after the app reopens, and the app offers to reopen right away. Notes:
 - macOS uses the first language in your list that the app supports, so a list of "Japanese, Traditional Chinese" gets Traditional Chinese
 - On a Simplified Chinese system the interface is Traditional Chinese, but dates and times are formatted by macOS in Simplified Chinese
-- To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications
+- To try a language without changing the whole Mac, use System Settings → General → Language & Region → Applications; it is the same per-app setting as Settings → General → "Language"
 
 ## Build from source
 

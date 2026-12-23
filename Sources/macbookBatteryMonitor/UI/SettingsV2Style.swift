@@ -167,10 +167,10 @@ struct V2TimePicker: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            V2Menu(title: "\(title)（時）", options: (0..<24).map { ($0, String(format: "%02d", $0)) },
+            V2Menu(title: String(localized: "\(title)（時）"), options: (0..<24).map { ($0, String(format: "%02d", $0)) },
                    selection: Binding(get: { hour }, set: { set(hour: $0, minute: minute) }))
             Text(":").foregroundStyle(.secondary)
-            V2Menu(title: "\(title)（分）",
+            V2Menu(title: String(localized: "\(title)（分）"),
                    options: Array(Set(stride(from: 0, to: 60, by: 5)).union([minute])).sorted().map { ($0, String(format: "%02d", $0)) },
                    selection: Binding(get: { minute }, set: { set(hour: hour, minute: $0) }))
         }
@@ -196,12 +196,12 @@ struct V2DateTimePicker: View {
         let current = cal.startOfDay(for: selection)
         if !starts.contains(current) { starts.append(current); starts.sort() }
         let tomorrow = cal.date(byAdding: .day, value: 1, to: today)
-        return starts.map { ($0, $0 == today ? "今天" : $0 == tomorrow ? "明天" : Self.dayFormat.string(from: $0)) }
+        return starts.map { ($0, $0 == today ? String(localized: "今天") : $0 == tomorrow ? String(localized: "明天") : Self.dayFormat.string(from: $0)) }
     }
 
     var body: some View {
         HStack(spacing: 6) {
-            V2Menu(title: "\(title)（日期）", options: days,
+            V2Menu(title: String(localized: "\(title)（日期）"), options: days,
                    selection: Binding(get: { cal.startOfDay(for: selection) }, set: { day in
                        let c = cal.dateComponents([.hour, .minute], from: selection)
                        selection = cal.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: 0, of: day) ?? selection
@@ -387,7 +387,7 @@ struct V2FeatureCard<Content: View>: View {
                         Text(subtitle).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
-                    V2Switch(title: "啟用\(feature.title)",
+                    V2Switch(title: String(localized: "啟用\(feature.title)"),
                              isOn: binding,
                              tint: tint ?? .accentColor)
                 }
@@ -439,7 +439,7 @@ struct V2AccessibilityBanner: View {
                     Image(systemName: "hand.raised.fill")
                         .font(.title3)
                         .foregroundStyle(.orange)
-                    V2Note("這頁的功能需要允許「輔助使用」：系統設定 → 隱私權與安全性 → 輔助使用（macOS 27 起叫「裝置控制和資料取用」），打開「\(AppEdition.appName)」。", color: .primary)
+                    V2Note(String(localized: "這頁的功能需要允許「輔助使用」：系統設定 → 隱私權與安全性 → 輔助使用（macOS 27 起叫「裝置控制和資料取用」），打開「\(AppEdition.appName)」。"), color: .primary)
                     Spacer(minLength: 8)
                     Button("打開設定") { ScrollDirection.openAccessibilitySettings() }
                 }

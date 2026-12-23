@@ -14,15 +14,15 @@ struct SettingsV2MonitorPage: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SwitchRow("在選單列顯示系統監控", isOn: binding(\.systemMonitors))
+                SwitchRow(String(localized: "在選單列顯示系統監控"), isOn: binding(\.systemMonitors))
                 HStack(spacing: 8) {
-                    V2ToggleTile(title: "CPU／GPU", symbol: "cpu", isOn: binding(\.monitorCPU))
-                    V2ToggleTile(title: "記憶體", symbol: "memorychip", isOn: binding(\.monitorMemory))
-                    V2ToggleTile(title: "磁碟", symbol: "internaldrive", isOn: binding(\.monitorDisk))
-                    V2ToggleTile(title: "網路", symbol: "network", isOn: binding(\.monitorNetwork))
+                    V2ToggleTile(title: String(localized: "CPU／GPU"), symbol: "cpu", isOn: binding(\.monitorCPU))
+                    V2ToggleTile(title: String(localized: "記憶體"), symbol: "memorychip", isOn: binding(\.monitorMemory))
+                    V2ToggleTile(title: String(localized: "磁碟"), symbol: "internaldrive", isOn: binding(\.monitorDisk))
+                    V2ToggleTile(title: String(localized: "網路"), symbol: "network", isOn: binding(\.monitorNetwork))
                 }
                 .disabled(!settings.systemMonitors)
-                V2Tiles(title: "標籤樣式", options: [(false, "彩色底塊"), (true, "不加底色（標籤在上）")],
+                V2Tiles(title: String(localized: "標籤樣式"), options: [(false, String(localized: "彩色底塊")), (true, String(localized: "不加底色（標籤在上）"))],
                         selection: binding(\.monitorPlainLabels), minWidth: 150, graphicHeight: 26) { plain in
                     Image(nsImage: plain
                           ? MonitorMenuBarRenderer.columns([("CPU", "29%", nil), ("GPU", "79%", nil)], valueTemplate: "100%")
@@ -35,36 +35,36 @@ struct SettingsV2MonitorPage: View {
         }
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle("警示", systemImage: "exclamationmark.triangle")
-                SwitchRow("CPU 持續滿載（90% 以上 5 分鐘）", isOn: binding(\.alertCPU))
+                CardTitle(String(localized: "警示"), systemImage: "exclamationmark.triangle")
+                SwitchRow(String(localized: "CPU 持續滿載（90% 以上 5 分鐘）"), isOn: binding(\.alertCPU))
                     .disabled(!settings.isMonitorEnabled(.cpu))
-                SwitchRow("記憶體壓力嚴重", isOn: binding(\.alertMemory))
+                SwitchRow(String(localized: "記憶體壓力嚴重"), isOn: binding(\.alertMemory))
                     .disabled(!settings.isMonitorEnabled(.memory))
-                SwitchRow("開機磁碟剩不到 10 GB", isOn: binding(\.alertDisk))
+                SwitchRow(String(localized: "開機磁碟剩不到 10 GB"), isOn: binding(\.alertDisk))
                     .disabled(!settings.isMonitorEnabled(.disk))
                 V2Note(settings.menuBarCombined
-                       ? "每種只通知一次，回到正常後才會再通知。合併成一個圖示時，只在展開狀態列時判斷。"
-                       : "每種只通知一次，回到正常後才會再通知。該模組在選單列有圖示時才會判斷，不另外取樣。")
+                       ? String(localized: "每種只通知一次，回到正常後才會再通知。合併成一個圖示時，只在展開狀態列時判斷。")
+                       : String(localized: "每種只通知一次，回到正常後才會再通知。該模組在選單列有圖示時才會判斷，不另外取樣。"))
             }
         }
         Card {
-            V2Disclosure(title: "進階", id: "monitor.advanced", state: state) {
+            V2Disclosure(title: String(localized: "進階"), id: "monitor.advanced", state: state) {
                 VStack(alignment: .leading, spacing: 10) {
-                    SwitchRow("記憶體與磁碟放在同一個圖示", isOn: binding(\.mergeMemoryDisk))
+                    SwitchRow(String(localized: "記憶體與磁碟放在同一個圖示"), isOn: binding(\.mergeMemoryDisk))
                         .disabled(!settings.systemMonitors || !settings.monitorMemory || !settings.monitorDisk || settings.monitorPlainLabels)
                     if settings.monitorPlainLabels {
-                        V2Note("標籤不加底色時每個數值各自一個圖示，不合併。")
+                        V2Note(String(localized: "標籤不加底色時每個數值各自一個圖示，不合併。"))
                     } else if !settings.monitorMemory || !settings.monitorDisk {
-                        V2Note("記憶體和磁碟都開著時才能合併。")
+                        V2Note(String(localized: "記憶體和磁碟都開著時才能合併。"))
                     }
-                    SwitchRow("所有監控合併成一個圖示", isOn: binding(\.menuBarCombined))
+                    SwitchRow(String(localized: "所有監控合併成一個圖示"), isOn: binding(\.menuBarCombined))
                         .disabled(!settings.systemMonitors)
-                    V2Note("選單列只留一個圖示，點一下在下方展開所有圖示；選單列太擠時用。")
+                    V2Note(String(localized: "選單列只留一個圖示，點一下在下方展開所有圖示；選單列太擠時用。"))
                     // Intel 直接由 SMC 讀 CPU 功耗，不需要管理員取樣
                     if !ChipInfo.isIntel {
                         Divider()
-                        SwitchRow("管理員 CPU 取樣（顯示各核心功耗）", isOn: binding(\.adminCPUSampling))
-                        V2Note("需要輸入一次管理員密碼；只在面板開著時取樣，關閉後會移除服務。目前：\(adminCPU.status)")
+                        SwitchRow(String(localized: "管理員 CPU 取樣（顯示各核心功耗）"), isOn: binding(\.adminCPUSampling))
+                        V2Note(String(localized: "需要輸入一次管理員密碼；只在面板開著時取樣，關閉後會移除服務。目前：\(adminCPU.status)"))
                     }
                 }
             }
@@ -79,9 +79,7 @@ struct SettingsV2MonitorPage: View {
             Text("選單列預覽").font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 if images.isEmpty {
-                    Text(!settings.systemMonitors ? "只顯示\(hasBattery ? "電池" : "耗電")圖示，四個模組都不取樣，最省電"
-                         : settings.menuBarCombined ? "已合併成一個圖示：點\(hasBattery ? "電池" : "耗電")圖示時在下方展開"
-                         : "沒有開啟任何模組")
+                    Text(previewEmptyText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -96,6 +94,13 @@ struct SettingsV2MonitorPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("選單列預覽")
         }
+    }
+
+    private var previewEmptyText: String {
+        let icon = hasBattery ? String(localized: "電池") : String(localized: "耗電")
+        if !settings.systemMonitors { return String(localized: "只顯示\(icon)圖示，四個模組都不取樣，最省電") }
+        if settings.menuBarCombined { return String(localized: "已合併成一個圖示：點\(icon)圖示時在下方展開") }
+        return String(localized: "沒有開啟任何模組")
     }
 
     private var previewImages: [NSImage] {
@@ -161,19 +166,19 @@ struct SettingsV2PowerPage: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                CardTitle("更新頻率與省電", systemImage: "leaf")
+                CardTitle(String(localized: "更新頻率與省電"), systemImage: "leaf")
                 HStack {
                     Text("數字多久更新一次")
                     Spacer(minLength: 12)
-                    V2Segmented(title: "更新頻率",
-                                options: AppSettings.updateIntervals.map { ($0, $0 <= 1 ? "每秒" : "\($0) 秒") },
+                    V2Segmented(title: String(localized: "更新頻率"),
+                                options: AppSettings.updateIntervals.map { ($0, $0 <= 1 ? String(localized: "每秒") : String(localized: "\($0) 秒")) },
                                 selection: binding(\.updateInterval))
                         .frame(width: 240)
                 }
-                SwitchRow("省電模式", isOn: binding(\.powerSaving))
+                SwitchRow(String(localized: "省電模式"), isOn: binding(\.powerSaving))
                 // 桌上型 Mac 一直接著電源，沒有「只在使用電池時」的情況
                 if hasBattery {
-                    SwitchRow("只在使用電池時啟用", isOn: binding(\.powerSavingOnBatteryOnly))
+                    SwitchRow(String(localized: "只在使用電池時啟用"), isOn: binding(\.powerSavingOnBatteryOnly))
                         .disabled(!settings.powerSaving)
                         .padding(.leading, 16)
                 }
@@ -182,28 +187,27 @@ struct SettingsV2PowerPage: View {
         }
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                CardTitle("睡眠", systemImage: "moon.zzz")
+                CardTitle(String(localized: "睡眠"), systemImage: "moon.zzz")
                 Text("這些 App 開著時防止休眠")
                 AppExceptionList(ids: binding(\.keepAwakeApps), limit: SwitcherSettings.maxExcludedApps)
-                V2Note("清單裡有任何一個 App 在執行，Mac 就不會自己睡著（螢幕照常會關），全部結束就恢復。用電池而且電量到 10% 以下時自動停止。")
+                V2Note(String(localized: "清單裡有任何一個 App 在執行，Mac 就不會自己睡著（螢幕照常會關），全部結束就恢復。用電池而且電量到 10% 以下時自動停止。"))
                 if BluetoothPower.isAvailable, hasBattery {
                     Divider()
-                    SwitchRow("睡眠時關閉藍牙", isOn: binding(\.bluetoothOffDuringSleep))
-                    V2Note("醒來後再打開；你自己關掉的藍牙醒來後維持關閉。連著藍牙鍵盤、滑鼠或觸控板時不關，免得叫不醒 Mac。睡眠期間藍牙耳機等裝置會斷線，醒來後要重新連上。")
+                    SwitchRow(String(localized: "睡眠時關閉藍牙"), isOn: binding(\.bluetoothOffDuringSleep))
+                    V2Note(String(localized: "醒來後再打開；你自己關掉的藍牙醒來後維持關閉。連著藍牙鍵盤、滑鼠或觸控板時不關，免得叫不醒 Mac。睡眠期間藍牙耳機等裝置會斷線，醒來後要重新連上。"))
                 }
             }
         }
     }
 
     private var powerSavingNote: String {
-        let base = "省電模式：電力流向改用靜態圖示、不播放動畫，更新頻率至少每 2 秒。"
         if settings.powerSaving, settings.powerSavingOnBatteryOnly, settings.onACPower, hasBattery {
-            return base + "目前接著電源，已暫時恢復一般模式。"
+            return String(localized: "省電模式：電力流向改用靜態圖示、不播放動畫，更新頻率至少每 2 秒。目前接著電源，已暫時恢復一般模式。")
         }
         if settings.powerSavingActive, settings.updateInterval < 2 {
-            return base + "（目前\(settings.updateText)）"
+            return String(localized: "省電模式：電力流向改用靜態圖示、不播放動畫，更新頻率至少每 2 秒。（目前\(settings.updateText)）")
         }
-        return base + "更新越慢越省電。"
+        return String(localized: "省電模式：電力流向改用靜態圖示、不播放動畫，更新頻率至少每 2 秒。更新越慢越省電。")
     }
 
     private func binding<T>(_ keyPath: ReferenceWritableKeyPath<AppSettings, T>) -> Binding<T> {

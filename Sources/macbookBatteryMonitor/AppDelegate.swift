@@ -235,13 +235,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func askForMode() {
         let battery = BatteryReader.hasBattery
         let alert = NSAlert()
-        alert.messageText = "要在選單列顯示哪些資訊？"
-        alert.informativeText = (battery
-            ? "「電池＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看電池」最省電。"
-            : "「耗電＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看耗電」最省電。")
-            + "\n\n之後可以在「設定」>「系統監控」更改。"
-        alert.addButton(withTitle: battery ? "電池＋系統監控" : "耗電＋系統監控")
-        alert.addButton(withTitle: battery ? "只看電池" : "只看耗電")
+        alert.messageText = String(localized: "要在選單列顯示哪些資訊？")
+        alert.informativeText = battery
+            ? String(localized: "「電池＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看電池」最省電。\n\n之後可以在「設定」>「系統監控」更改。")
+            : String(localized: "「耗電＋系統監控」會在選單列加上 CPU、記憶體、磁碟與網路圖示；「只看耗電」最省電。\n\n之後可以在「設定」>「系統監控」更改。")
+        alert.addButton(withTitle: battery ? String(localized: "電池＋系統監控") : String(localized: "耗電＋系統監控"))
+        alert.addButton(withTitle: battery ? String(localized: "只看電池") : String(localized: "只看耗電"))
         NSApp.activate()
         settings.chooseMode(systemMonitors: alert.runModal() == .alertFirstButtonReturn)
     }
@@ -251,14 +250,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func askForAdminCPU() {
         guard !ChipInfo.isIntel else { return }
         let alert = NSAlert()
-        alert.messageText = "要開啟「管理員 CPU 取樣」嗎？"
-        alert.informativeText = """
+        alert.messageText = String(localized: "要開啟「管理員 CPU 取樣」嗎？")
+        alert.informativeText = String(localized: """
             部分 Apple 晶片的 CPU 功耗會顯示「—」。開啟後會安裝一個只讀取 CPU 功耗的系統服務（需要管理員密碼），只在面板打開時取樣。
 
             之後可以在「設定」>「系統監控」>「進階」關閉，關閉時會移除服務。
-            """
-        alert.addButton(withTitle: "開啟…")
-        alert.addButton(withTitle: "暫不開啟")
+            """)
+        alert.addButton(withTitle: String(localized: "開啟…"))
+        alert.addButton(withTitle: String(localized: "暫不開啟"))
         NSApp.activate()
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         // 第一次 update 只記錄「啟動時的狀態」，選項從關變開才會安裝服務並跳出管理員授權
@@ -272,7 +271,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func runSettingsSelfTestIfRequested() {
         guard CommandLine.arguments.contains("--selftest-settings") else { return }
         func state(_ label: String) {
-            let policy = NSApp.activationPolicy() == .regular ? "Dock" : "只在選單列"
+            let policy = NSApp.activationPolicy() == .regular ? "Dock" : "只在選單列" // l10n-ignore: --selftest 診斷輸出
             print("selftest: \(label)：設定視窗 \(settingsWindow.frame.map { "\(Int($0.width))×\(Int($0.height))" } ?? "關閉")、\(policy)、"
                   + "分類 \(settingsWindow.pageTitle)、面板 \(popover?.isShown == true ? "開著" : "關著")、面板取樣 \(store.panelVisible ? "進行中" : "停止")")
         }
@@ -283,25 +282,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             // 和面板上「有新版本」按鈕相同的路徑
             self?.ui.openUpdateSettings()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { state("從面板打開") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { state("從面板打開") } // l10n-ignore: --selftest 診斷輸出
         for (index, page) in SettingsV2Page.allCases.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + 7 + Double(index)) { [weak self] in
                 self?.settingsWindow.show(page: page)
-                state("切換")
+                state("切換") // l10n-ignore: --selftest 診斷輸出
             }
         }
         let end = 8 + Double(SettingsV2Page.allCases.count)
         DispatchQueue.main.asyncAfter(deadline: .now() + end) { [weak self] in
             self?.settingsWindow.close()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + end + 1) { state("關閉後") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + end + 1) { state("關閉後") } // l10n-ignore: --selftest 診斷輸出
         DispatchQueue.main.asyncAfter(deadline: .now() + end + 2) { [weak self] in
             self?.monitors.openSettings?()
-            state("從系統監控打開")
+            state("從系統監控打開") // l10n-ignore: --selftest 診斷輸出
             self?.settingsWindow.close()
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + end + 3) {
-            state("結束")
+            state("結束") // l10n-ignore: --selftest 診斷輸出
             fflush(stdout)
         }
     }
@@ -539,8 +538,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self else { return }
             strip.show()
-            describe("選單列圖示", statusItem.button?.window)
-            describe("第二條狀態列", strip.window)
+            describe("選單列圖示", statusItem.button?.window) // l10n-ignore: --selftest 診斷輸出
+            describe("第二條狀態列", strip.window) // l10n-ignore: --selftest 診斷輸出
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
             guard let self else { return }
@@ -548,12 +547,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
             guard let self else { return }
-            describe("CPU 面板", monitors.panelWindow)
+            describe("CPU 面板", monitors.panelWindow) // l10n-ignore: --selftest 診斷輸出
             print("selftest: 點電池 \(strip.selfTestClick("battery"))")
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in
             guard let self else { return }
-            describe("電池面板", popover?.contentViewController?.view.window)
+            describe("電池面板", popover?.contentViewController?.view.window) // l10n-ignore: --selftest 診斷輸出
             print("selftest: CPU 面板還開著 \(monitors.panelWindow?.isVisible == true)")
             print("selftest: 再點電池 \(strip.selfTestClick("battery"))，電池面板開著 \(popover?.isShown == true)")
         }
@@ -848,13 +847,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let text = "\(Int(watts.rounded())) W"
         let key = "desktop|\(text)|\(settings.display)"
         // 提示框不跟著比對鍵：滑鼠停著時跳過的更新，移開後下一次就補上（文字沒變不會重設）
-        button.setLiveToolTip("系統耗電 \(Format.watts(watts))")
+        button.setLiveToolTip(String(localized: "系統耗電 \(Format.watts(watts))"))
         guard key != lastStatusKey else { return }
         lastStatusKey = key
         // 和 MacBook 的「78% 加電池圖示」一樣，數字在圖示左邊
         button.imagePosition = .imageTrailing
         button.image = settings.display == .percentOnly ? nil
-            : NSImage(systemSymbolName: "desktopcomputer", accessibilityDescription: "系統耗電")
+            : NSImage(systemSymbolName: "desktopcomputer", accessibilityDescription: String(localized: "系統耗電"))
         button.title = settings.display == .iconOnly ? "" : text
     }
 
@@ -884,9 +883,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         guard let s = store.snapshot, let e = store.estimates else {
             guard lastStatusKey != "noBattery" else { return }
             // 桌上型 Mac（Mac mini、iMac 等）沒有電池：不要畫成空電池，免得看起來像沒電
-            button.image = NSImage(systemSymbolName: "desktopcomputer", accessibilityDescription: "這台 Mac 沒有電池")
+            button.image = NSImage(systemSymbolName: "desktopcomputer", accessibilityDescription: String(localized: "這台 Mac 沒有電池"))
             button.title = ""
-            button.setLiveToolTip("這台 Mac 沒有電池・點一下打開面板與設定")
+            button.setLiveToolTip(String(localized: "這台 Mac 沒有電池・點一下打開面板與設定"))
             lastStatusKey = "noBattery"
             return
         }
@@ -917,9 +916,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             switch e.state {
             case .discharging: text = Format.clock(e.headlineToEmpty) ?? fallback
             case .charging: text = Format.clock(e.headlineToFull) ?? fallback
-            case .full: text = inlinePercent ? "已充飽" : fallback
-            case .pluggedIdle: text = e.drainingOnAC ? (Format.clock(e.headlineToEmpty) ?? fallback) : (inlinePercent ? "接電" : fallback)
-            case .limitReached: text = inlinePercent ? "已達上限" : fallback
+            case .full: text = inlinePercent ? String(localized: "已充飽") : fallback
+            case .pluggedIdle: text = e.drainingOnAC ? (Format.clock(e.headlineToEmpty) ?? fallback) : (inlinePercent ? String(localized: "接電") : fallback)
+            case .limitReached: text = inlinePercent ? String(localized: "已達上限") : fallback
             }
         }
         button.attributedTitle = NSAttributedString(
@@ -932,16 +931,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func tooltip(_ s: BatterySnapshot, _ e: Estimates) -> String {
         switch e.state {
         case .discharging:
-            return "電池 \(s.percent)% · 剩餘 \(Format.duration(e.headlineToEmpty))"
+            return String(localized: "電池 \(s.percent)% · 剩餘 \(Format.duration(e.headlineToEmpty))")
         case .charging:
             if let limit = s.chargeLimit?.limit, s.percent < limit {
-                return "電池 \(s.percent)% · 充到 \(limit)% 還要 \(Format.duration(e.toLimit))"
+                return String(localized: "電池 \(s.percent)% · 充到 \(limit)% 還要 \(Format.duration(e.toLimit))")
             }
-            return "電池 \(s.percent)% · 充滿還要 \(Format.duration(e.toFull))"
+            return String(localized: "電池 \(s.percent)% · 充滿還要 \(Format.duration(e.toFull))")
         case .limitReached:
-            return "電池 \(s.percent)% · 已達充電上限 \(s.chargeLimit?.limit ?? 100)%"
+            return String(localized: "電池 \(s.percent)% · 已達充電上限 \(s.chargeLimit?.limit ?? 100)%")
         case .pluggedIdle, .full:
-            return "電池 \(s.percent)% · \(e.state.title)"
+            return String(localized: "電池 \(s.percent)% · \(e.state.title)")
         }
     }
 
@@ -1022,10 +1021,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func showContextMenu() {
         let menu = NSMenu()
-        menu.addItem(withTitle: "打開面板", action: #selector(openPanel), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "設定…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "打開面板"), action: #selector(openPanel), keyEquivalent: "").target = self
+        menu.addItem(withTitle: String(localized: "設定…"), action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "結束\(AppEdition.appName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "結束\(AppEdition.appName)"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil

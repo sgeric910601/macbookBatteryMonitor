@@ -13,7 +13,7 @@ struct UpdateCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("更新", systemImage: "arrow.down.circle")
+                CardTitle(String(localized: "更新"), systemImage: "arrow.down.circle")
                 HStack(spacing: 8) {
                     status
                     Spacer()
@@ -60,7 +60,7 @@ struct UpdateCard: View {
     @ViewBuilder private var status: some View {
         switch updater.state {
         case .idle:
-            Text(lastCheckedText ?? "目前版本 \(updater.currentVersion)").font(.callout)
+            Text(lastCheckedText ?? String(localized: "目前版本 \(updater.currentVersion)")).font(.callout)
         case .checking:
             HStack(spacing: 6) { ProgressView().controlSize(.small); Text("檢查中…") }.font(.callout)
         case .upToDate:
@@ -144,6 +144,6 @@ struct UpdateCard: View {
     }
 
     private var lastCheckedText: String? {
-        updater.lastChecked.map { "目前版本 \(updater.currentVersion)・上次檢查 \($0.formatted(.relative(presentation: .named)))" }
+        updater.lastChecked.map { String(localized: "目前版本 \(updater.currentVersion)・上次檢查 \($0.formatted(.relative(presentation: .named)))") }
     }
 }

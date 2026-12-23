@@ -31,8 +31,8 @@ struct WindowSwitcherSettingsView: View {
     private var enableCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("視窗切換", systemImage: "macwindow.on.rectangle")
-                SettingsView.SwitchRow("用視窗切換取代 Cmd+Tab", isOn: Binding(get: { settings.windowSwitcher }, set: { settings.windowSwitcher = $0 }))
+                CardTitle(String(localized: "視窗切換"), systemImage: "macwindow.on.rectangle")
+                SettingsView.SwitchRow(String(localized: "用視窗切換取代 Cmd+Tab"), isOn: Binding(get: { settings.windowSwitcher }, set: { settings.windowSwitcher = $0 }))
                 Text("按住快捷鍵的修飾鍵再按它的按鍵，列出所有視窗（不只 App），最近用過的在前，附視窗縮圖。放開就切過去，很快按一下直接回到上一個視窗。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -73,12 +73,12 @@ struct WindowSwitcherSettingsView: View {
     private var shortcutCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("快捷鍵", systemImage: "keyboard")
+                CardTitle(String(localized: "快捷鍵"), systemImage: "keyboard")
                 ForEach(Array(profiles.enumerated()), id: \.offset) { index, profile in
                     HStack {
                         Text(index == 0 ? "主要" : "第 \(index + 1) 組")
                         Spacer()
-                        Text(recordingIndex == index ? "請按下新的組合…" : profile.shortcut.displayName)
+                        Text(recordingIndex == index ? String(localized: "請按下新的組合…") : profile.shortcut.displayName)
                             .font(.system(.body, design: .rounded).weight(.medium))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 3)
@@ -109,12 +109,12 @@ struct WindowSwitcherSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                SettingsView.SwitchRow("放開修飾鍵後保持開啟", isOn: bind(\.keepOpenAfterRelease))
+                SettingsView.SwitchRow(String(localized: "放開修飾鍵後保持開啟"), isOn: bind(\.keepOpenAfterRelease))
                 Text("開啟時放開修飾鍵不會切換：用方向鍵或 Tab 選，Return 確認、Esc 取消，點切換器以外的地方也會取消。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                SettingsView.SwitchRow("用 H J K L 移動選取", isOn: bind(\.vimKeys))
+                SettingsView.SwitchRow(String(localized: "用 H J K L 移動選取"), isOn: bind(\.vimKeys))
                 Text("開啟後 H 改成往左移動，隱藏 App 的快捷鍵就停用。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -158,11 +158,11 @@ struct WindowSwitcherSettingsView: View {
         if flags.contains(.control) { hold.insert(.control) }
         let candidate = SwitcherShortcut(keyCode: Int64(event.keyCode), hold: hold)
         if flags.contains(.shift) {
-            recordingMessage = "Shift 保留給往回選，請改用其他修飾鍵。"
+            recordingMessage = String(localized: "Shift 保留給往回選，請改用其他修飾鍵。")
         } else if !candidate.isUsable {
-            recordingMessage = hold.isEmpty ? "要按住至少一個修飾鍵（Command、Option 或 Control）。" : "這個組合不能使用（系統保留）。"
+            recordingMessage = hold.isEmpty ? String(localized: "要按住至少一個修飾鍵（Command、Option 或 Control）。") : String(localized: "這個組合不能使用（系統保留）。")
         } else if settings.switcher.isTaken(candidate, except: index) {
-            recordingMessage = "這個組合已經被另一組使用。"
+            recordingMessage = String(localized: "這個組合已經被另一組使用。")
         } else {
             recordingMessage = nil
             if index < settings.switcher.profiles.count {
@@ -181,7 +181,7 @@ struct WindowSwitcherSettingsView: View {
         if profiles.count > 1 {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    CardTitle("設定哪一組", systemImage: "slider.horizontal.3")
+                    CardTitle(String(localized: "設定哪一組"), systemImage: "slider.horizontal.3")
                     SettingsPicker("", selection: Binding(get: { current }, set: { selected = $0 }),
                                    options: profiles.enumerated().map { ($0.offset, $0.element.shortcut.displayName) }, hidesTitle: true)
                     .labelsHidden()
@@ -200,26 +200,26 @@ struct WindowSwitcherSettingsView: View {
     private var appearanceCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("外觀", systemImage: "rectangle.grid.2x2")
-                SettingsPicker("樣式", selection: bindProfile(\.style), options: SwitcherStyle.allCases.map { ($0, $0.title) },
+                CardTitle(String(localized: "外觀"), systemImage: "rectangle.grid.2x2")
+                SettingsPicker(String(localized: "樣式"), selection: bindProfile(\.style), options: SwitcherStyle.allCases.map { ($0, $0.title) },
                                symbol: { $0 == .thumbnails ? "rectangle.grid.2x2" : $0 == .appIcons ? "square.grid.3x2" : "list.bullet.rectangle" })
-                SettingsPicker("大小", selection: bindProfile(\.tileSize),
+                SettingsPicker(String(localized: "大小"), selection: bindProfile(\.tileSize),
                                options: SwitcherLayout.TileSize.allCases.map { ($0, $0.title) }, segmented: true)
                 if profiles[current].style != .titles {
-                    SettingsView.SwitchRow("自動調整大小", isOn: bindProfile(\.autoSize))
+                    SettingsView.SwitchRow(String(localized: "自動調整大小"), isOn: bindProfile(\.autoSize))
                 }
                 if profiles[current].style == .thumbnails {
-                    SettingsView.SwitchRow("切換時更新視窗縮圖", isOn: bind(\.refreshThumbnails))
+                    SettingsView.SwitchRow(String(localized: "切換時更新視窗縮圖"), isOn: bind(\.refreshThumbnails))
                     Text("開啟時每次顯示切換器都擷取最新畫面，系統會在這段時間於狀態列顯示「正在擷取你的畫面」。關閉後只用之前擷取過的畫面（沒擷取過的視窗顯示圖示），不再擷取、也不會出現這個提示；縮圖可能不是最新的。這個開關對所有快捷鍵生效。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                SettingsView.SwitchRow("動畫", isOn: bind(\.animations))
+                SettingsView.SwitchRow(String(localized: "動畫"), isOn: bind(\.animations))
                 Text("切換器淡入、選取框移動的過渡。系統開啟「減少動態效果」時不做動畫。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                SettingsView.SwitchRow("預覽選到的視窗", isOn: bind(\.previewSelectedWindow))
+                SettingsView.SwitchRow(String(localized: "預覽選到的視窗"), isOn: bind(\.previewSelectedWindow))
                 Text("選到某個視窗時，在它原本的位置顯示它的畫面（切換器後面），不用切過去就能看到內容。需要「螢幕錄製」權限，也會擷取畫面；縮到 Dock、在別的桌面或沒有視窗的項目不預覽。關閉「切換時更新視窗縮圖」時只顯示之前擷取過的畫面。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -237,15 +237,15 @@ struct WindowSwitcherSettingsView: View {
     private var windowsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("要列出的視窗", systemImage: "line.3.horizontal.decrease.circle")
-                SettingsPicker("桌面（Space）", selection: bindFilter(\.spaces), options: SwitcherFilter.Spaces.allCases.map { ($0, $0.title) })
-                SettingsPicker("螢幕", selection: bindFilter(\.screens), options: SwitcherFilter.Screens.allCases.map { ($0, $0.title) })
-                SettingsPicker("排序", selection: bindFilter(\.order), options: SwitcherFilter.Order.allCases.map { ($0, $0.title) })
-                SettingsView.SwitchRow("縮到 Dock 的視窗", isOn: bindFilter(\.showMinimized))
-                SettingsView.SwitchRow("已隱藏 App 的視窗", isOn: bindFilter(\.showHidden))
-                SettingsView.SwitchRow("全螢幕視窗", isOn: bindFilter(\.showFullscreen))
-                SettingsView.SwitchRow("還在執行但沒有視窗的 App", isOn: bindFilter(\.showWindowlessApps))
-                SettingsView.SwitchRow("每個 App 只列一個視窗", isOn: bindFilter(\.groupApps))
+                CardTitle(String(localized: "要列出的視窗"), systemImage: "line.3.horizontal.decrease.circle")
+                SettingsPicker(String(localized: "桌面（Space）"), selection: bindFilter(\.spaces), options: SwitcherFilter.Spaces.allCases.map { ($0, $0.title) })
+                SettingsPicker(String(localized: "螢幕"), selection: bindFilter(\.screens), options: SwitcherFilter.Screens.allCases.map { ($0, $0.title) })
+                SettingsPicker(String(localized: "排序"), selection: bindFilter(\.order), options: SwitcherFilter.Order.allCases.map { ($0, $0.title) })
+                SettingsView.SwitchRow(String(localized: "縮到 Dock 的視窗"), isOn: bindFilter(\.showMinimized))
+                SettingsView.SwitchRow(String(localized: "已隱藏 App 的視窗"), isOn: bindFilter(\.showHidden))
+                SettingsView.SwitchRow(String(localized: "全螢幕視窗"), isOn: bindFilter(\.showFullscreen))
+                SettingsView.SwitchRow(String(localized: "還在執行但沒有視窗的 App"), isOn: bindFilter(\.showWindowlessApps))
+                SettingsView.SwitchRow(String(localized: "每個 App 只列一個視窗"), isOn: bindFilter(\.groupApps))
                 Text("螢幕「目前」指滑鼠所在的螢幕。沒有視窗的 App（例如在「音樂」按紅色叉叉）選到時會讓它重新開啟視窗。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -259,7 +259,7 @@ struct WindowSwitcherSettingsView: View {
     private var exceptionsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                CardTitle("例外清單", systemImage: "eye.slash")
+                CardTitle(String(localized: "例外清單"), systemImage: "eye.slash")
                 Text("這些 App 的視窗不會出現在切換器裡，例如虛擬機器、遠端桌面。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -276,7 +276,7 @@ struct WindowSwitcherSettingsView: View {
     private var actionsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
-                CardTitle("切換器開著時", systemImage: "command")
+                CardTitle(String(localized: "切換器開著時"), systemImage: "command")
                 Text("方向鍵或 Tab 移動，Shift+Tab 往回，Esc 取消。選到的視窗可以直接按：W 關閉、M 縮到 Dock（再按一次還原）、F 全螢幕、H 隱藏 App、Q 結束 App。滑鼠停在縮圖上也有關閉、縮小、全螢幕的按鈕。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -308,9 +308,9 @@ struct WindowSwitcherSettingsView: View {
 extension SwitcherStyle {
     var title: String {
         switch self {
-        case .thumbnails: return "縮圖"
-        case .appIcons: return "App 圖像"
-        case .titles: return "標題"
+        case .thumbnails: return String(localized: "switcher.style.thumbnails", defaultValue: "縮圖")
+        case .appIcons: return String(localized: "App 圖像")
+        case .titles: return String(localized: "switcher.style.titles", defaultValue: "標題")
         }
     }
 }
@@ -318,23 +318,23 @@ extension SwitcherStyle {
 extension SwitcherLayout.TileSize {
     var title: String {
         switch self {
-        case .small: return "小"
-        case .medium: return "中"
-        case .large: return "大"
+        case .small: return String(localized: "switcher.size.small", defaultValue: "小")
+        case .medium: return String(localized: "switcher.size.medium", defaultValue: "中")
+        case .large: return String(localized: "switcher.size.large", defaultValue: "大")
         }
     }
 }
 
 extension SwitcherFilter.Spaces {
-    var title: String { self == .all ? "所有桌面" : "目前桌面" }
+    var title: String { self == .all ? String(localized: "所有桌面") : String(localized: "目前桌面") }
 }
 
 extension SwitcherFilter.Screens {
-    var title: String { self == .all ? "所有螢幕" : "目前螢幕" }
+    var title: String { self == .all ? String(localized: "所有螢幕") : String(localized: "目前螢幕") }
 }
 
 extension SwitcherFilter.Order {
-    var title: String { self == .recentlyUsed ? "最近使用" : "App 名稱" }
+    var title: String { self == .recentlyUsed ? String(localized: "最近使用") : String(localized: "App 名稱") }
 }
 
 /// 視窗縮圖要的「螢幕錄製」權限：狀態與要求權限的按鈕

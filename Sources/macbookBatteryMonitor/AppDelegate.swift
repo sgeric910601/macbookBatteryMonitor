@@ -998,7 +998,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // 本 App 其他視窗（例如系統監控圖示的面板）的點擊；面板本身與這個圖示交給原本的處理
         if let local = NSEvent.addLocalMonitorForEvents(matching: Self.clickMask, handler: { [weak self] event in
             guard let self, let popover = self.popover else { return event }
-            let inside = event.window === popover.contentViewController?.view.window
+            let panel = popover.contentViewController?.view.window
+            // 面板裡再彈出的說明（ⓘ）是面板的子視窗，點它不算點外面
+            let inside = event.window === panel
+                || (panel != nil && event.window?.parent === panel)
                 || event.window === self.statusItem.button?.window
                 || (self.strip.isShown && event.window === self.strip.window)
             if !inside { self.closeForOutsideClick() }

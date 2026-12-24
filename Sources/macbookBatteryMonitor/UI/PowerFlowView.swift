@@ -11,8 +11,8 @@ struct PowerFlowView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        // 和面板各區塊之間的 10 點一致，標題列上下距離相同
-        VStack(spacing: 10) {
+        // 標題列和圖之間不用留太寬
+        VStack(spacing: 6) {
             if let ui, let breakdown {
                 HStack {
                     if ui.powerFlowLevel != .overview {
@@ -44,7 +44,12 @@ struct PowerFlowView: View {
                         .buttonStyle(.plain)
                         .help("展開螢幕背光、晶片運算與其他功耗")
                     } else {
-                        Text(AppSettings.shared.updateText).foregroundStyle(.secondary)
+                        // 細項的估算說明收進 ⓘ，圖才能和總覽同高，切換時面板不跳
+                        HStack(spacing: 4) {
+                            Text(AppSettings.shared.updateText)
+                            FlowNoteButton(breakdown: breakdown)
+                        }
+                        .foregroundStyle(.secondary)
                     }
                 }
                 .font(.caption)
@@ -65,9 +70,9 @@ struct PowerFlowView: View {
                 StaticPowerFlowView(s: s, e: e)
             } else {
                 PowerFlowDiagram(snapshot: s, estimates: e, animated: !reduceMotion, dark: colorScheme == .dark)
-                    .frame(height: 126)
             }
         }
+        .frame(height: FlowSize.height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("電力流向")
         .accessibilityValue("\(e.state.title)，系統耗電 \(Format.watts(e.systemWatts))，電池功率 \(Format.watts(e.batteryWatts))")
@@ -168,12 +173,13 @@ private final class DiagramView: NSView {
             ribbon(x1: x1, x2: x2, sourceTop: split + 5, sourceBottom: h,
                    sinkTop: join, sinkBottom: h - 12, value: Format.watts(max(0, -c.batteryWatts)), watts: max(0, -c.batteryWatts), active: true)
         } else {
-            let rect = CGRect(x: 0, y: 12, width: sourceWidth, height: h - 24)
+            // 單一條流帶：上下不留邊，圖的上緣才不會離標題一截空白
+            let rect = CGRect(x: 0, y: 0, width: sourceWidth, height: h)
             node(rect, symbol: c.connected ? "bolt.fill" : "battery.75percent",
                  value: c.connected ? adapterText : nil, bolt: c.connected)
-            node(CGRect(x: sinkX, y: 12, width: 44, height: h - 24), symbol: "laptopcomputer")
-            ribbon(x1: x1, x2: x2, sourceTop: 12, sourceBottom: h - 12,
-                   sinkTop: 12, sinkBottom: h - 12, value: Format.watts(c.systemWatts), watts: c.systemWatts, active: active)
+            node(CGRect(x: sinkX, y: 0, width: 44, height: h), symbol: "laptopcomputer")
+            ribbon(x1: x1, x2: x2, sourceTop: 0, sourceBottom: h,
+                   sinkTop: 0, sinkBottom: h, value: Format.watts(c.systemWatts), watts: c.systemWatts, active: active)
         }
         flows.end()
         CATransaction.commit()

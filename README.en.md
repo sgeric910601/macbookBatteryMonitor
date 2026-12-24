@@ -526,11 +526,11 @@ Optional, off by default. Some Apple silicon chips (such as M1 and M2 Pro) don't
 - **Stable display**: while plugged in, switching between charging, at limit and not charging only takes effect after 10 seconds, so the icon doesn't flicker when macOS pauses and resumes charging near the limit; actually plugging or unplugging updates immediately. For 30 seconds after plugging in, the battery isn't drawn as supplying power (Intel chargers take a dozen seconds to start)
 - **Time estimates**: while macOS is still estimating, it shows "Calculating…" instead of a straight-line guess (which ignores the slower current above 80%); with a charge limit not yet reached, both the top right and the details show the time to the limit, otherwise the time to full. While charging, the "Charging Estimate" card shows the clock time it will be done (same target as the top right); charging power and adapter watts are in the power flow and the charger specifications
 - **Component details**: the display backlight reads SMC `PDBR`/`PBwo`; CPU/GPU/ANE read the IOReport energy model on Apple silicon and SMC `PCPC`/`PCPG` on Intel; "other" is system power minus backlight and chip, an estimate. When details are missing or samples aren't in sync, nothing is forced: it shows "Incomplete data" or "Samples out of sync"
-- The chip total only covers the CPU, GPU and ANE values available, not the whole SoC, and excludes external displays. IOReport is a private system interface whose availability varies by chip and macOS version
+- The chip total only covers the CPU, GPU and ANE values available, not the whole SoC, and excludes external displays. Click ⓘ in the detail views to see a short version of this. IOReport is a private system interface whose availability varies by chip and macOS version
 
 | Model | System power | Backlight | GPU | CPU | ANE |
 |---|---|---|---|---|---|
-| M2 Pro | ✓ | ✓ | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | 0 W when idle |
+| M2 Pro | ✓ | ✓ | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | 0 W when idle (no number shown) |
 | M1 MacBook Air | ✓ | No sensor, hidden (counted in "other, including display") | ✓ | Shows 0 W (counter doesn't update); readable with admin CPU sampling | No channel, hidden |
 
 How the sample windows are aligned and when "other" isn't shown: [docs/design/hardware-power-flow.md](docs/design/hardware-power-flow.md) (Chinese).

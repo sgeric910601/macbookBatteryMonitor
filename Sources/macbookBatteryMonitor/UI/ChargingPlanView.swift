@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 智慧充電頁：目前的排程、快速設定、每週排程、目標與保養上限、睡眠時的策略。
-/// 面板（點充電夥伴打開）與設定視窗的「充電」各一份，用同一份設定
+/// 點面板的充電夥伴會打開設定視窗的「充電」；面板內的版本只剩截圖與自我測試使用
 struct ChargingPlanView: View {
     let store: BatteryStore
     let settings: AppSettings

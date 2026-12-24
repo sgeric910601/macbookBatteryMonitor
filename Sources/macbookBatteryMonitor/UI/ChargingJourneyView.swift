@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// 主面板資訊卡最上方的「智慧充電」列：左邊是充電夥伴（貓咪）或電量條，右邊是排程狀態，點一下打開智慧充電頁
+/// 主面板資訊卡最上方的「智慧充電」列：左邊是充電夥伴（貓咪）或電量條，右邊是排程狀態，點一下打開設定的智慧充電
 struct ChargingJourneyPresentation: Equatable {
     enum Tint: Equatable { case neutral, blue, green, orange }
     /// 充電夥伴旁邊的小標示
@@ -109,15 +109,21 @@ struct ChargingJourneyPresentation: Equatable {
 }
 
 /// 充電上限滑桿加上智慧充電：左邊是充電夥伴（或電量條），右邊上方是滑桿、下方一兩行排程狀態，
-/// 點夥伴或狀態打開智慧充電頁。和滑桿放在同一列，主面板只比沒有智慧充電時高一點
+/// 點夥伴或狀態打開設定的智慧充電（不能調整充電上限的 Mac 打開充電夥伴的外觀）。和滑桿放在同一列，主面板只比沒有智慧充電時高一點
 struct ChargingJourneyView<Control: View>: View {
     let presentation: ChargingJourneyPresentation
     let appearance: ChargingAppearance
     /// 面板開著、沒有省電模式時才播放動畫
     let animated: Bool
     let open: () -> Void
+    /// 不能調整充電上限的 Mac：open 打開的是充電夥伴的外觀，不是智慧充電
+    var opensCompanion = false
     /// 充電上限滑桿
     @ViewBuilder var control: Control
+
+    private var hint: String {
+        opensCompanion ? String(localized: "更換充電夥伴的外觀") : String(localized: "設定智慧充電")
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -126,8 +132,8 @@ struct ChargingJourneyView<Control: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("設定智慧充電")
-            .accessibilityLabel("設定智慧充電")
+            .help(hint)
+            .accessibilityLabel(hint)
             VStack(alignment: .leading, spacing: 8) {
                 control
                 Button(action: open) {
@@ -146,8 +152,9 @@ struct ChargingJourneyView<Control: View>: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("設定智慧充電")
-                .accessibilityLabel("智慧充電，\(presentation.title)，\(presentation.detail)")
+                .help(hint)
+                .accessibilityLabel(opensCompanion ? presentation.title + Separator.dot + presentation.detail
+                    : String(localized: "智慧充電，\(presentation.title)，\(presentation.detail)"))
             }
         }
     }

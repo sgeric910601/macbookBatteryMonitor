@@ -57,7 +57,8 @@ struct PanelView: View {
                          journey: store.companionPresentation(s, e),
                          appearance: settings.chargingAppearance,
                          animated: ui.isVisible && !settings.powerSavingActive,
-                         openPlan: { ui.page = .chargingPlan })
+                         // 不能調整充電上限的 Mac 沒有智慧充電，點夥伴是為了換外觀
+                         openPlan: { ui.openSettings(store.chargeLimit.supported ? .charging : .companion) })
                 PowerFlowView(s: s, e: e, breakdown: store.breakdown, ui: ui, powerSaving: settings.powerSavingActive)
                 Picker("", selection: ui.binding(\.tab)) {
                     ForEach(BottomTab.allCases, id: \.self) { Text($0.localizedTitle()).tag($0) }
@@ -275,7 +276,7 @@ private struct TimeCard: View {
                     Divider()
                 } else if let journey {
                     // 不能調整充電上限的 Mac：一樣有充電夥伴，只是沒有滑桿
-                    ChargingJourneyView(presentation: journey, appearance: appearance, animated: animated, open: openPlan) {
+                    ChargingJourneyView(presentation: journey, appearance: appearance, animated: animated, open: openPlan, opensCompanion: true) {
                         EmptyView()
                     }
                     Divider()

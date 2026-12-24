@@ -361,6 +361,7 @@
 "可能無法準時" = "May be late";
 "繼續充電中，原定 %@ 前到 %@" = "Still charging; the plan was %2$@ by %1$@";
 "充電夥伴" = "Charging companion";
+"更換充電夥伴的外觀" = "Change the charging companion's appearance";
 "這台 Mac 不支援智慧充電，點一下可換外觀" = "This Mac doesn't support smart charging; click to change the look";
 "明天 %@" = "tomorrow %@";
 "設定智慧充電" = "Set up smart charging";

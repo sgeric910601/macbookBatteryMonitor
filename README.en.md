@@ -91,7 +91,7 @@ The app is named "電池與系統監控" (Battery & System Monitor on English sy
 - **Tabs**:
   - charge history (1 hour / 24 hours / 7 days; the first launch backfills the past few days from `pmset`; point at the chart to see the charge and power at that time, or only the power on a desktop Mac);
   - recap (today, yesterday or "7 Days", meaning 6 whole days plus today so far): charge used and regained, net change (not shown for 7 days), plug-ins, total and longest time on battery, and how much energy the whole Mac used (Wh; the power in the charge history multiplied by the time to the next sample, at most 3 minutes each, so time asleep is not counted at awake power; samples without a power reading are skipped). 7 days also shows one whole-machine energy bar per day and the total; a day without any power data shows "—". The kWh after the total is the power the system reports, without the adapter's losses, so it reads lower than a meter at the wall;
-  - top energy users: the top 5 apps, with child processes merged into their app;
+  - top energy users: the top 7 apps, with child processes merged into their app;
   - peripherals.
 - Every power flow item, every details field and the charger specifications can be hidden in Settings → Power Display; "Show All" turns on every hidden item, including the fields that repeat other parts of the panel (hidden by default on a fresh install)
 - When the panel is taller than the screen (small screens or zoomed display), it scrolls instead of being cut off

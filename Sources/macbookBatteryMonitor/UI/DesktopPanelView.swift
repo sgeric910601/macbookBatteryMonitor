@@ -104,14 +104,23 @@ private struct DesktopDetailsView: View {
 
     var body: some View {
         Card(expand: true) {
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 9) {
+            // 名稱、數值各佔一欄，和筆電的詳細資訊一樣上下對齊
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 9) {
                 ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { index in
                     GridRow {
-                        cell(rows[index])
-                        if index + 1 < rows.count { cell(rows[index + 1]) }
+                        if index + 1 < rows.count {
+                            cell(rows[index])
+                            cell(rows[index + 1])
+                        } else {
+                            cell(rows[index], columns: 3)
+                        }
                     }
                 }
+                // 型號長短差很多（Apple M4、Intel Xeon E5-2697 v2），各佔一整列
+                GridRow { cell((String(localized: "處理器"), desktop.processor), columns: 3) }
+                GridRow { cell((String(localized: "機型"), desktop.model), columns: 3) }
             }
+            .lineLimit(1)
             .font(.callout)
         }
     }
@@ -129,8 +138,6 @@ private struct DesktopDetailsView: View {
             (String(localized: "其他"), Format.watts(breakdown.otherWatts)),
             (String(localized: "低耗電模式"), desktop.lowPowerMode ? String(localized: "開啟") : String(localized: "關閉")),
             (String(localized: "已開機"), uptimeText),
-            (String(localized: "處理器"), desktop.processor),
-            (String(localized: "機型"), desktop.model),
         ]
         return rows
     }
@@ -141,11 +148,12 @@ private struct DesktopDetailsView: View {
         return String(localized: "\(minutes / (24 * 60)) 天 \(minutes % (24 * 60) / 60) 小時")
     }
 
-    private func cell(_ row: (String, String)) -> some View {
-        HStack(spacing: 10) {
-            Text(row.0).foregroundStyle(.secondary).lineLimit(1)
-            Text(row.1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .gridCellColumns(1)
+    @ViewBuilder private func cell(_ row: (String, String), columns: Int = 1) -> some View {
+        // 名稱不截斷（英文較長），放不下時縮小數值
+        Text(row.0).foregroundStyle(.secondary).fixedSize()
+        Text(row.1).monospacedDigit().minimumScaleFactor(0.7)
+            // 不用 maxWidth: .infinity：Grid 會算得比卡片寬，英文介面整張卡片被撐開
+            .frame(minWidth: 56, alignment: .leading)
+            .gridCellColumns(columns)
     }
 }

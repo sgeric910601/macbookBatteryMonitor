@@ -18,8 +18,9 @@
 | `com.apple.WindowManager` 的 `EnableTilingByEdgeDrag` | `Services/WindowSnapController.swift`：系統內建的拖曳吸附開著時，我們的吸附不動作 | 依 macOS 版本判斷：15 以上視為開著，14 視為沒有內建吸附 |
 | `com.apple.dock` 的 `orientation` | `Services/DockClickController.swift`：只在 Dock 那一邊的螢幕邊緣判斷點擊 | 視為 `bottom` |
 | `com.apple.WindowManager` 的 `GloballyEnabled` | `Services/DockClickController.swift`：幕前調度開著時，點 Dock 圖示改成隱藏 App；每次點擊都重讀 | 視為關著（macOS 12 沒有幕前調度） |
+| 全域設定的 `com.apple.swipescrolldirection` | `UI/ScrollDirectionTiles.swift`：捲動方向示範動畫判斷「自然捲動」開著沒有；不影響實際的捲動 | 視為開著（系統預設） |
 
-三者都是 `defaults read` 看得到的設定值（macOS 27.0.1 本機讀得到）。只讀不寫。
+前三者都是 `defaults read` 看得到的設定值（macOS 27.0.1 本機讀得到），`com.apple.swipescrolldirection` 還沒在實機上實測。只讀不寫。
 
 `GloballyEnabled` 是控制中心「幕前調度」開關存的值（開 1、關 0，切換後馬上寫入）。macOS 27.0.1 本機對最前面的文字編輯視窗實測四種收法：
 

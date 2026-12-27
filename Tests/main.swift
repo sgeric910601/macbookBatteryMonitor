@@ -369,6 +369,12 @@ focusFollows.testOtherLayers()
 focusFollows.testShouldFocus()
 print("6 focus follows mouse tests passed")
 
+let scrollPreview = ScrollPreviewTests()
+scrollPreview.testReverseIsRelativeToSystem()
+scrollPreview.testDirections()
+scrollPreview.testLoopsSmoothly()
+print("3 scroll preview tests passed")
+
 let connected = ConnectedDevicesTests()
 connected.testUSBFiltering()
 connected.testThunderboltFiltering()

@@ -887,6 +887,8 @@
 "⌘Q 防誤觸" = "⌘Q guard";
 "⌘W 防誤觸" = "⌘W guard";
 "滑鼠滾輪反向" = "Reverse Mouse Wheel";
+"往上滾，內容往上移" = "Scroll up: content moves up";
+"往上滾，內容往下移" = "Scroll up: content moves down";
 "觸控板反向" = "Reverse Trackpad";
 "滑鼠滾輪平滑捲動" = "Smooth mouse wheel scrolling";
 "指定 App 執行時防止休眠（%lld 個 App）" = "Keep awake while selected apps run (%lld)";

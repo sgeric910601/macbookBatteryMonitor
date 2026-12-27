@@ -82,10 +82,7 @@ struct SettingsV2MousePage: View {
         V2AccessibilityBanner(trusted: ui.scrollTrusted || !page.features.contains(where: settings.isInstalled))
         V2FeatureCard(feature: .scrollDirection, subtitle: String(localized: "滑鼠和觸控板分開設定捲動方向"), settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    V2ToggleTile(title: String(localized: "滑鼠滾輪反向"), symbol: "computermouse", isOn: binding(\.scrollReverseMouse))
-                    V2ToggleTile(title: String(localized: "觸控板反向"), symbol: "rectangle.and.hand.point.up.left", isOn: binding(\.scrollReverseTrackpad))
-                }
+                ScrollDirectionTiles(reverseMouse: binding(\.scrollReverseMouse), reverseTrackpad: binding(\.scrollReverseTrackpad))
                 if scrollActive {
                     if ui.scrollRunning || !ui.scrollTrusted {
                         V2FeatureStatus(running: ui.scrollRunning, trusted: ui.scrollTrusted)

@@ -573,6 +573,16 @@ final class WindowSwitchingTests {
         XCTAssertEqual(huge.thumbnailHeight, SwitcherLayout.TileSize.large.thumbnailHeight * SwitcherLayout.minimumScale)
     }
 
+    func testLateRaiseSkipsFocusedWindow() {
+        // 已經在最前面而且焦點就是它：不再拉（會打斷正在組的注音）
+        XCTAssertTrue(!LateRaise.isNeeded(target: 7, appIsFrontmost: true, focusedWindow: 7))
+        // 同一個 App 的另一個視窗、App 還沒到前面、問不到：照樣拉
+        XCTAssertTrue(LateRaise.isNeeded(target: 7, appIsFrontmost: true, focusedWindow: 8))
+        XCTAssertTrue(LateRaise.isNeeded(target: 7, appIsFrontmost: false, focusedWindow: 7))
+        XCTAssertTrue(LateRaise.isNeeded(target: 7, appIsFrontmost: nil, focusedWindow: 7))
+        XCTAssertTrue(LateRaise.isNeeded(target: 7, appIsFrontmost: true, focusedWindow: nil))
+    }
+
     func testGridMovement() {
         // 7 個視窗：
         //  0 1 2

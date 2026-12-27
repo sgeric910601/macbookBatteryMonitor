@@ -153,7 +153,7 @@ Click the gear at the bottom right of the panel, or "Settings…" in the menu ba
 | | Devices | Each device's low-battery notification, the "Show iPhone" switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
 | Extension Features | Keyboard | Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning |
 | | Mouse & Trackpad | Scrolling direction, mouse side buttons |
-| | Windows & Dock | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, Finder shortcuts |
+| | Windows & Dock | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, focus follows mouse, Finder shortcuts |
 | | Cat Quick Menu | The cat quick menu and which items its panel shows, audio switcher, clipboard history |
 | | Network & Display | Ports and quitting processes, network speed test, XDR brightness |
 | | Manage Features | Turn groups of extension features on or off, which shows or hides their pages (see "[Extension features](#extension-features)") |
@@ -235,7 +235,7 @@ Battery, charging, system monitors, the charging companion and peripherals are b
 - **Updating from an older version**: scroll direction and login items, which older versions had, and any feature whose own switch was already on (for example the window switcher, the Chinese input method options or the speed test) stay on, and the groups that contain them are turned on automatically
 - **Not extension features, always there**: the keep-awake button in the panel, the connection status (VPN, Low Data Mode) in the network panel, the connected-devices list on the peripherals page, and the permissions page and settings backup in Settings. None needs a permission, and each reads only while its panel or page is open
 - **Fast user switching**: all keyboard and mouse taps stop while you switch to another user and start again when you come back, so a background tap never slows down the foreground user's input
-- Available: scroll direction, window switching, Chinese input methods, hold ⌘Q / ⌘W, quit when the last window closes, click a Dock icon to minimize, keyboard cleaning mode, mouse side buttons, audio switcher, green button maximizes, window snapping, Finder shortcuts, cat quick menu, ports and quitting processes, clipboard history, XDR brightness boost (experimental), network speed test, login item management
+- Available: scroll direction, window switching, Chinese input methods, hold ⌘Q / ⌘W, quit when the last window closes, click a Dock icon to minimize, keyboard cleaning mode, mouse side buttons, audio switcher, green button maximizes, window snapping, focus follows mouse, Finder shortcuts, cat quick menu, ports and quitting processes, clipboard history, XDR brightness boost (experimental), network speed test, login item management
 
 ## XDR brightness boost (experimental)
 
@@ -374,6 +374,16 @@ Turn on "Window Snapping" in Settings → Windows & Dock and dragging a window t
 - **Only window drags**: it checks whether the frontmost window moves with the drag, so selecting text, dragging files or resizing never snaps
 - **No fight with the system**: when "Drag windows to screen edges to tile" in System Settings → Desktop & Dock is on, the system handles it and this does nothing
 - **Nothing is intercepted**: it only listens to the mouse; needs Accessibility, and nothing is observed while the feature is off
+
+## Focus follows mouse
+
+macOS has one active window at a time, and the first click on another window often only switches to it, so you have to click again to press a button. Turn on "Focus Follows Mouse" in Settings → Windows & Dock, move the pointer to another window and pause briefly (about 0.15 s), and that window becomes active, ready for clicks or typing:
+
+- **Only windows that are not covered**: such as the two halves of a split screen or a window on an external display, so no window jumps in front of another. A window covered by another one (by more than 40 points in both width and height) still needs a click
+- **When nothing switches**: while you keep typing as the mouse moves (so half-typed input method text is not committed), while dragging, while ⌘, ⌥, ⌃ or Shift is held, while a menu is open, while the same app shows a dialog, or while focus is in a floating field such as Spotlight. Moving the pointer less than 24 points does not count either
+- **A still pointer never switches**: after Cmd+Tab to another window, focus follows only once you move the mouse again
+- **Shortcuts follow too**: ⌘Q, ⌘W and the like go to the window under the pointer, so check where it is first
+- **Nothing is intercepted**: it only listens to mouse movement, not to keys, and only asks the system how long ago the last key was pressed; needs Accessibility, and nothing is observed while the feature is off
 
 ## Green button maximizes
 

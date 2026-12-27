@@ -320,7 +320,7 @@ final class WindowTracker {
         withAXWindow(window) { [weak self] ax in
             guard let self, request == self.focusRequest else { return }
             guard let ax else { return retry() }
-            let state = Self.focusState(of: app.processIdentifier)
+            let state = AX.focusState(of: app.processIdentifier)
             guard LateRaise.isNeeded(target: window.id, appIsFrontmost: state.frontmost, focusedWindow: state.window) else {
                 Self.log.notice("別的 Space 的視窗已經是作用中，不再拉一次")
                 return
@@ -328,17 +328,6 @@ final class WindowTracker {
             Self.log.notice("別的 Space 的視窗還不是作用中，拉到最前面")
             Self.raise(ax.element, of: app)
         }
-    }
-
-    /// 直接問 App：它是不是最前面、焦點在哪個視窗；沒回應時最多各等 0.2 秒，問不到為 nil
-    private static func focusState(of pid: pid_t) -> (frontmost: Bool?, window: UInt32?) {
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.2)
-        var frontmost: AnyObject?, focused: AnyObject?
-        guard AXUIElementCopyAttributeValue(app, kAXFrontmostAttribute as CFString, &frontmost) == .success,
-              AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &focused) == .success,
-              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return (frontmost as? Bool, nil) }
-        return (frontmost as? Bool, AX.windowID(of: focused as! AXUIElement))
     }
 
     /// 這個 App 自己的視窗：不經過「輔助使用」，直接用 AppKit

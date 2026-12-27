@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// 所以切到背景時停掉所有按鍵與滑鼠攔截，切回來再依設定開始
     private var sessionActive = true
     /// 會擋住輸入的按鍵與滑鼠功能能不能運作：工作階段在前景，而且 EventTapAccess 沒有進入停用狀態。
-    /// 只監聽的功能（Dock 點擊、視窗吸附、關閉最後視窗）不受停用影響，只看 sessionActive
+    /// 只監聽的功能（Dock 點擊、視窗吸附、焦點跟著滑鼠、關閉最後視窗）不受停用影響，只看 sessionActive
     private var inputAllowed: Bool { sessionActive && !EventTapAccess.shared.isLost }
     private var mouseButtonsTrustTimer: Timer?
     private var lastWindowTrustTimer: Timer?
@@ -330,7 +330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         case .windowSwitcher: applyWindowSwitcher(prompt: true)
         case .inputMethod: applyInputSourceFix(prompt: true)
         case .quitGuard: applyQuitGuard(prompt: true)
-        case .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys: applyLastWindowQuit(prompt: true)
+        case .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .focusFollowsMouse, .finderKeys: applyLastWindowQuit(prompt: true)
         case .mouseButtons: applyMouseButtons(prompt: true)
         // 只在面板上多一個按鈕，加入或移除時面板自己會更新；移除時把調到 0 的輸入音量還原（按鈕不見了就沒辦法自己取消）
         case .audioSwitch:
@@ -358,14 +358,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let lastWindow = sessionActive && settings.isInstalled(.lastWindowQuit), dock = sessionActive && settings.isInstalled(.dockClick)
         let green = inputAllowed && settings.isInstalled(.greenButton)
         let snap = sessionActive && settings.isInstalled(.windowSnap)
+        let focus = sessionActive && settings.isInstalled(.focusFollowsMouse)
         let finder = inputAllowed && settings.isInstalled(.finderKeys)
-        let wanted = lastWindow || dock || green || snap || finder
+        let wanted = lastWindow || dock || green || snap || focus || finder
         LastWindowQuitController.shared.excluded = settings.lastWindowQuitExcluded
         DockClickController.shared.mode = settings.dockClickMode
         // 每一個都要呼叫到（不能用 && 短路）：前面一個沒權限失敗時，後面該停的也要停
         let results = [LastWindowQuitController.shared.apply(enabled: lastWindow), DockClickController.shared.apply(enabled: dock),
                        WindowMaximizeController.shared.apply(enabled: green), WindowSnapController.shared.apply(enabled: snap),
-                       FinderKeysController.shared.apply(enabled: finder)]
+                       FocusFollowsMouseController.shared.apply(enabled: focus), FinderKeysController.shared.apply(enabled: finder)]
+        ui.focusFollowsMouseRunning = focus && FocusFollowsMouseController.shared.isRunning
         ui.finderKeysRunning = finder && FinderKeysController.shared.isRunning
         let running = results.allSatisfy { $0 }
         ui.windowSnapRunning = snap && WindowSnapController.shared.isRunning
@@ -466,7 +468,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// 「輔助使用」被收回又給回、或攔截重建失敗時，各功能自己的看門狗救不回來：每 5 秒重新套用一次（比照 InputController.check），
     /// 沒權限就停、有權限而且沒在運作就重新開始，設定頁的「運作中」也跟著更新。這些功能都沒開時連計時器都不建立
     private func updateAccessCheck() {
-        let features: [ExtensionFeature] = [.quitGuard, .mouseButtons, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys]
+        let features: [ExtensionFeature] = [.quitGuard, .mouseButtons, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .focusFollowsMouse, .finderKeys]
         let shiftWanted = settings.shiftHalfWidth && settings.isInstalled(.inputMethod)
         guard features.contains(where: settings.isInstalled) || shiftWanted else {
             accessCheckTimer?.invalidate()

@@ -16,6 +16,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
     case audioSwitch
     case greenButton
     case windowSnap
+    case focusFollowsMouse
     case finderKeys
     case quickMenu
     case portManager
@@ -41,6 +42,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         case .audioSwitch: return String(localized: "音訊切換")
         case .greenButton: return String(localized: "綠色按鈕放大")
         case .windowSnap: return String(localized: "視窗吸附")
+        case .focusFollowsMouse: return String(localized: "焦點跟著滑鼠")
         case .finderKeys: return String(localized: "Finder 加強")
         case .quickMenu: return String(localized: "貓咪快捷選單")
         case .portManager: return String(localized: "Port 管理與結束程式")
@@ -64,6 +66,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         case .audioSwitch: return "speaker.wave.2"
         case .greenButton: return "arrow.up.left.and.arrow.down.right"
         case .windowSnap: return "rectangle.split.2x1"
+        case .focusFollowsMouse: return "cursorarrow.motionlines"
         case .finderKeys: return "folder"
         case .quickMenu: return "cat"
         case .portManager: return "point.3.connected.trianglepath.dotted"
@@ -79,7 +82,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         switch self {
         case .inputMethod, .quitGuard, .keyboardCleaning: return .keyboard
         case .scrollDirection, .mouseButtons: return .mouse
-        case .windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys: return .windows
+        case .windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .focusFollowsMouse, .finderKeys: return .windows
         case .quickMenu, .audioSwitch, .clipboardHistory: return .quickMenu
         case .portManager, .speedTest, .xdrBrightness: return .network
         case .startupItems: return .system
@@ -109,6 +112,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         case .audioSwitch: return String(localized: "不需要權限")
         case .greenButton: return String(localized: "監聽滑鼠點擊")
         case .windowSnap: return String(localized: "監聽滑鼠拖曳")
+        case .focusFollowsMouse: return String(localized: "監聽滑鼠移動")
         case .finderKeys: return String(localized: "監聽鍵盤")
         case .quickMenu: return String(localized: "不需要權限")
         case .portManager: return String(localized: "不需要權限")
@@ -132,6 +136,7 @@ enum ExtensionFeature: String, CaseIterable, Identifiable {
         case .audioSwitch: return String(localized: "面板上切換音訊輸出裝置、一鍵把麥克風靜音")
         case .greenButton: return String(localized: "點視窗的綠色按鈕改成填滿螢幕（不進全螢幕），再按一次還原")
         case .windowSnap: return String(localized: "把視窗拖到螢幕邊緣或角落，放開後排成半邊、填滿或四分之一")
+        case .focusFollowsMouse: return String(localized: "指標移到分割畫面的另一半或另一個螢幕就能直接操作，不用先點一下")
         case .finderKeys: return String(localized: "在 Finder 用 ⌘X、⌘V 剪下搬移檔案，按 F2 重新命名")
         case .quickMenu: return String(localized: "選單列多一個貓咪圖示，點開直接操作防止休眠、麥克風、鍵盤清潔、音訊輸出、剪貼簿歷史與功能開關")
         case .portManager: return String(localized: "網路面板列出監聽中的連接埠，可以結束對應的程式；CPU、記憶體清單可以右鍵結束 App")

@@ -94,7 +94,7 @@ enum SettingsV2Page: String, CaseIterable, Identifiable {
         switch self {
         case .keyboard: return [.inputMethod, .quitGuard, .keyboardCleaning]
         case .mouse: return [.scrollDirection, .mouseButtons]
-        case .windows: return [.windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .finderKeys]
+        case .windows: return [.windowSwitcher, .lastWindowQuit, .dockClick, .greenButton, .windowSnap, .focusFollowsMouse, .finderKeys]
         case .quickMenu: return [.quickMenu, .audioSwitch, .clipboardHistory]
         case .network: return [.portManager, .speedTest, .xdrBrightness]
         default: return []

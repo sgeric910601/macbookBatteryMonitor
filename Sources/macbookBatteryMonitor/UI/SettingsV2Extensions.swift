@@ -182,6 +182,14 @@ struct SettingsV2WindowsPage: View {
                 }
             }
         }
+        V2FeatureCard(feature: .focusFollowsMouse, subtitle: String(localized: "分割畫面、外接螢幕不用先點一下"), settings: settings) {
+            VStack(alignment: .leading, spacing: 10) {
+                V2FeatureStatus(running: ui.focusFollowsMouseRunning, trusted: ui.scrollTrusted)
+                V2Disclosure(title: String(localized: "說明"), id: "windows.focus.help", state: state) {
+                    V2Note(String(localized: "指標移到另一個視窗並停一下（約 0.15 秒），那個視窗就成為作用中，可以直接點按鈕或打字。只切到沒被別的視窗蓋住的視窗，例如左右分割的兩半、外接螢幕上的視窗；被蓋住的視窗還是要點一下。正在打字、拖曳、按著修飾鍵或有選單開著時不切。"))
+                }
+            }
+        }
         V2FeatureCard(feature: .finderKeys, subtitle: String(localized: "⌘X 剪下檔案、fn+F2 改名"), settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
                 V2FeatureStatus(running: ui.finderKeysRunning, trusted: ui.scrollTrusted)

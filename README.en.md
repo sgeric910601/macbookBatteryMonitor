@@ -153,7 +153,7 @@ Click the gear at the bottom right of the panel, or "Settings…" in the menu ba
 | | Devices | Each device's low-battery notification, the "Show iPhone" switch, and the external displays, USB and Thunderbolt devices connected right now (built-in parts and USB hubs are left out; read only when the page opens) |
 | Extension Features | Keyboard | Chinese input methods, hold ⌘Q / ⌘W, keyboard cleaning |
 | | Mouse & Trackpad | Scrolling direction, mouse side buttons |
-| | Windows & Dock | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, Finder shortcuts |
+| | Windows & Dock | Window switching (replaces Cmd+Tab: shortcuts, appearance, which windows to list, exceptions), quit when the last window closes, click a Dock icon to minimize, green button maximizes, window snapping, focus follows mouse, Finder shortcuts |
 | | Cat Quick Menu | The cat quick menu and which items its panel shows, audio switcher, clipboard history |
 | | Network & Display | Ports and quitting processes, network speed test, XDR brightness |
 | | Manage Features | Turn groups of extension features on or off, which shows or hides their pages (see "[Extension features](#extension-features)") |
@@ -235,7 +235,7 @@ Battery, charging, system monitors, the charging companion and peripherals are b
 - **Updating from an older version**: scroll direction and login items, which older versions had, and any feature whose own switch was already on (for example the window switcher, the Chinese input method options or the speed test) stay on, and the groups that contain them are turned on automatically
 - **Not extension features, always there**: the keep-awake button in the panel, the connection status (VPN, Low Data Mode) in the network panel, the connected-devices list on the peripherals page, and the permissions page and settings backup in Settings. None needs a permission, and each reads only while its panel or page is open
 - **Fast user switching**: all keyboard and mouse taps stop while you switch to another user and start again when you come back, so a background tap never slows down the foreground user's input
-- Available: scroll direction, window switching, Chinese input methods, hold ⌘Q / ⌘W, quit when the last window closes, click a Dock icon to minimize, keyboard cleaning mode, mouse side buttons, audio switcher, green button maximizes, window snapping, Finder shortcuts, cat quick menu, ports and quitting processes, clipboard history, XDR brightness boost (experimental), network speed test, login item management
+- Available: scroll direction, window switching, Chinese input methods, hold ⌘Q / ⌘W, quit when the last window closes, click a Dock icon to minimize, keyboard cleaning mode, mouse side buttons, audio switcher, green button maximizes, window snapping, focus follows mouse, Finder shortcuts, cat quick menu, ports and quitting processes, clipboard history, XDR brightness boost (experimental), network speed test, login item management
 
 ## XDR brightness boost (experimental)
 
@@ -266,6 +266,7 @@ macOS's "natural scrolling" is one setting for both mouse and trackpad: if you l
 
 - **"Reverse Mouse Wheel"**: reverses regular mouse wheels and Magic Mouse
 - **"Reverse Trackpad"**: reverses only the trackpad
+- **Animated preview**: each option has a small animation: as the wheel or fingers on the left move up and down, the page on the right scrolls the way it really will. "Reverse" flips the system's natural scrolling, so the animation follows the current system setting. It pauses while the settings window is not in front, and shows a still picture with Reduce Motion on
 - **"Mouse Wheel Per Notch"**: "System acceleration" by default; "Fixed at 1/3/5 lines" makes every notch of a regular mouse wheel scroll exactly that many lines, however fast you spin it (a slow scroll that carries only fractional lines or pixels counts as one notch). The trackpad and Magic Mouse are not affected, and it works together with reversing
 - **"Smooth mouse wheel scrolling"**: off by default; when on, each notch of a regular mouse wheel glides over about 0.15 s, fast then slow, instead of jumping, like a trackpad. Turning the other way mid-glide switches direction at once, and the frame timer only runs while gliding. The trackpad and Magic Mouse are not affected, and it works with the options above. Scrolls with lines but no pixel amount (from remote desktop or virtual machine apps) are passed on unchanged
 - **"Wheel Scrolls Horizontally"**: off by default; choose "Hold Shift", "Hold Option" or "Hold Control" and a regular mouse wheel scrolls horizontally while that key is held, even in apps without that built in. The key is removed from the event afterwards so apps that turn Shift+wheel sideways themselves do not turn it back. The trackpad is not affected
@@ -293,7 +294,7 @@ Turn on "Window switcher" in Settings → Windows & Dock, and Cmd+Tab lists the 
 
 - **Using it**: hold the modifier and press Tab for the next window, Shift to go back, release to switch; a quick tap goes straight back to the previous window. Arrow keys move, Esc cancels; on the selected window press W to close, M to minimize, F for full screen, H to hide the app, Q to quit it
 - **Settings**: up to 9 shortcuts, each with its own appearance (thumbnails, app icons, titles), size and which windows to list (Space, screen, minimized, hidden, full screen, apps without windows); optionally keep the switcher open after releasing the modifier and confirm with Return; apps on the exception list are never listed
-- **Windows on another Space**: picking one brings its app forward so macOS moves to a Space with the app's windows, then raises the window once it is on screen. This relies on "When switching to an application, switch to a Space with open windows for the application" in System Settings → Desktop & Dock (on by default); with it off, picking a window on another Space does not move there
+- **Windows on another Space**: picking one brings its app forward so macOS moves to a Space with the app's windows, then raises the window once it is on screen, unless it already has focus (activating it again could make an input method commit half-typed text). This relies on "When switching to an application, switch to a Space with open windows for the application" in System Settings → Desktop & Dock (on by default); with it off, picking a window on another Space does not move there
 - **Accessibility (required)**: needed to intercept the shortcut, read window titles and perform window actions. Without it the settings page shows an orange note and "Open Accessibility Settings"; it starts working within seconds after you allow it. If the permission is revoked the interception stops and the status no longer shows "Running"
 - **Screen Recording (optional)**: only used for window thumbnails and the preview. Without it you get app icons and titles only, everything else works; while capturing, macOS shows its screen capture indicator in the menu bar. Turning off "Refresh window thumbnails when switching" or picking the app icon or title appearance avoids capturing
 - **Privacy**: window titles are never logged or uploaded; with the switch off no keys are intercepted
@@ -374,6 +375,16 @@ Turn on "Window Snapping" in Settings → Windows & Dock and dragging a window t
 - **Only window drags**: it checks whether the frontmost window moves with the drag, so selecting text, dragging files or resizing never snaps
 - **No fight with the system**: when "Drag windows to screen edges to tile" in System Settings → Desktop & Dock is on, the system handles it and this does nothing
 - **Nothing is intercepted**: it only listens to the mouse; needs Accessibility, and nothing is observed while the feature is off
+
+## Focus follows mouse
+
+macOS has one active window at a time, and the first click on another window often only switches to it, so you have to click again to press a button. Turn on "Focus Follows Mouse" in Settings → Windows & Dock, move the pointer to another window and pause briefly (about 0.15 s), and that window becomes active, ready for clicks or typing:
+
+- **Only windows that are not covered**: such as the two halves of a split screen or a window on an external display, so no window jumps in front of another. A window covered by another one (by more than 40 points in both width and height) still needs a click
+- **When nothing switches**: while you keep typing as the mouse moves (so half-typed input method text is not committed), while dragging, while ⌘, ⌥, ⌃ or Shift is held, while a menu is open, while the same app shows a dialog, or while focus is in a floating field such as Spotlight. Moving the pointer less than 24 points does not count either
+- **A still pointer never switches**: after Cmd+Tab to another window, focus follows only once you move the mouse again
+- **Shortcuts follow too**: ⌘Q, ⌘W and the like go to the window under the pointer, so check where it is first
+- **Nothing is intercepted**: it only listens to mouse movement, not to keys, and only asks the system how long ago the last key was pressed; needs Accessibility, and nothing is observed while the feature is off
 
 ## Green button maximizes
 

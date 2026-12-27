@@ -825,6 +825,7 @@
 "滑鼠側鍵" = "Mouse Side Buttons";
 "綠色按鈕放大" = "Green Button Zoom";
 "視窗吸附" = "Window Snapping";
+"焦點跟著滑鼠" = "Focus Follows Mouse";
 "Finder 加強" = "Finder Boost";
 "貓咪快捷選單" = "Cat Quick Menu";
 "Port 管理與結束程式" = "Port Manager and App Quitter";
@@ -840,6 +841,7 @@
 "監聽滑鼠側鍵" = "Watches mouse side buttons";
 "不需要權限" = "No permission needed";
 "監聽滑鼠拖曳" = "Watches mouse drags";
+"監聽滑鼠移動" = "Watches mouse movement";
 "每 0.75 秒看剪貼簿" = "Checks the clipboard every 0.75 s";
 "監聽亮度鍵" = "Watches brightness keys";
 "按下才連網" = "Goes online only when you press it";
@@ -855,6 +857,7 @@
 "面板上切換音訊輸出裝置、一鍵把麥克風靜音" = "Switch the audio output device and mute the microphone in one click from the panel";
 "點視窗的綠色按鈕改成填滿螢幕（不進全螢幕），再按一次還原" = "Make a window's green button fill the screen without entering full screen, and click again to restore";
 "把視窗拖到螢幕邊緣或角落，放開後排成半邊、填滿或四分之一" = "Drag a window to a screen edge or corner to tile it as a half, full screen, or quarter";
+"指標移到分割畫面的另一半或另一個螢幕就能直接操作，不用先點一下" = "Move the pointer to the other half of a split screen or to another display and use it right away, without clicking first";
 "在 Finder 用 ⌘X、⌘V 剪下搬移檔案，按 F2 重新命名" = "Move files in Finder with ⌘X and ⌘V, and rename with F2";
 "選單列多一個貓咪圖示，點開直接操作防止休眠、麥克風、鍵盤清潔、音訊輸出、剪貼簿歷史與功能開關" = "Adds a cat icon to the menu bar with quick controls for keep awake, microphone, keyboard cleaning, audio output, clipboard history, and feature switches";
 "網路面板列出監聽中的連接埠，可以結束對應的程式；CPU、記憶體清單可以右鍵結束 App" = "The network panel lists listening ports and lets you quit the matching program; in the CPU and memory lists, right-click to quit an app";
@@ -884,6 +887,8 @@
 "⌘Q 防誤觸" = "⌘Q guard";
 "⌘W 防誤觸" = "⌘W guard";
 "滑鼠滾輪反向" = "Reverse Mouse Wheel";
+"往上滾，內容往上移" = "Scroll up: content moves up";
+"往上滾，內容往下移" = "Scroll up: content moves down";
 "觸控板反向" = "Reverse Trackpad";
 "滑鼠滾輪平滑捲動" = "Smooth mouse wheel scrolling";
 "指定 App 執行時防止休眠（%lld 個 App）" = "Keep awake while selected apps run (%lld)";
@@ -961,6 +966,8 @@
 "點視窗左上角的綠色按鈕，改成填滿視窗所在螢幕的可用範圍（選單列與 Dock 還在，不進全螢幕）；再按一次還原成原本的位置大小。按著 Option 點照系統原本的行為。" = "Clicking the green button at the top left of a window fills the available area of the screen it's on (the menu bar and Dock stay, and it doesn't enter full screen); click again to restore its previous position and size. Option-click keeps the normal system behavior.";
 "拖到邊緣排成半邊或四分之一" = "Drag to an edge to tile as a half or quarter";
 "拖到左右邊緣排成半邊、拖到上緣填滿、拖到四個角排成四分之一；先顯示預覽框，放開才排版。系統設定 → 桌面與 Dock 的「拖移視窗到螢幕邊緣以並排」開著時，交給系統處理。" = "Drag to the left or right edge to tile as a half, to the top edge to fill the screen, or to a corner to tile as a quarter; a preview frame appears first and the window is arranged when you release. When \"Tile by dragging windows to screen edges\" is on in System Settings → Desktop & Dock, the system handles it.";
+"分割畫面、外接螢幕不用先點一下" = "No extra click on split screens or external displays";
+"指標移到另一個視窗並停一下（約 0.15 秒），那個視窗就成為作用中，可以直接點按鈕或打字。只切到沒被別的視窗蓋住的視窗，例如左右分割的兩半、外接螢幕上的視窗；被蓋住的視窗還是要點一下。正在打字、拖曳、按著修飾鍵或有選單開著時不切。" = "Move the pointer to another window and pause briefly (about 0.15 s): that window becomes active, so you can click its buttons or type right away. Only windows that no other window covers are switched to, such as the two halves of a split screen or a window on an external display; covered windows still need a click. Nothing switches while you type, drag, hold a modifier key, or have a menu open.";
 "⌘X 剪下檔案、fn+F2 改名" = "⌘X to cut files, fn+F2 to rename";
 "在 Finder 按 ⌘X 剪下檔案，到別的資料夾按 ⌘V 就是搬移；剪下後如果又複製了別的東西，⌘V 照常拷貝。按 F2 重新命名（功能列是亮度鍵時要按 fn+F2）。只在 Finder 是最前面的 App、而且不是在改檔名或搜尋框打字時才轉換。" = "Press ⌘X on files in Finder, then ⌘V in another folder to move them; if you copy something else after cutting, ⌘V copies as usual. Press F2 to rename (fn+F2 when the function row shows brightness keys). This only applies when Finder is the frontmost app and you aren't editing a file name or typing in a search field.";
 "最後一個視窗關掉時結束 App" = "Quit an app when its last window closes";

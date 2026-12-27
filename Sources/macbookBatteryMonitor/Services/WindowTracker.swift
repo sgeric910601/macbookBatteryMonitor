@@ -307,7 +307,7 @@ final class WindowTracker {
         }
     }
 
-    /// 切到目標的 Space 之後才讀得到它的視窗物件：每 0.1 秒看一次，出現在畫面上而且讀得到物件，就拉到最前面成為作用中。
+    /// 切到目標的 Space 之後才讀得到它的視窗物件：每 0.1 秒看一次，出現在畫面上而且讀得到物件，還不是作用中就拉到最前面。
     /// 剛切過去時物件常常還讀不到，所以讀不到也繼續等，最多 1.5 秒
     private func raiseWhenOnScreen(_ window: SwitcherWindow, of app: NSRunningApplication, request: Int, deadline: CFTimeInterval) {
         guard request == focusRequest, CACurrentMediaTime() < deadline else { return }
@@ -320,6 +320,12 @@ final class WindowTracker {
         withAXWindow(window) { [weak self] ax in
             guard let self, request == self.focusRequest else { return }
             guard let ax else { return retry() }
+            let state = AX.focusState(of: app.processIdentifier)
+            guard LateRaise.isNeeded(target: window.id, appIsFrontmost: state.frontmost, focusedWindow: state.window) else {
+                Self.log.notice("別的 Space 的視窗已經是作用中，不再拉一次")
+                return
+            }
+            Self.log.notice("別的 Space 的視窗還不是作用中，拉到最前面")
             Self.raise(ax.element, of: app)
         }
     }

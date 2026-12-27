@@ -90,6 +90,15 @@ struct WindowRecency: Equatable {
     }
 }
 
+/// 切到別的 Space 的視窗：App 先被帶到前面，視窗出現在畫面上之後要不要再把它拉到最前面
+enum LateRaise {
+    /// 它已經是最前面 App 的焦點視窗時不用：這時使用者可能已經在打字，再啟用一次會讓輸入法把打到一半的注音直接送出。
+    /// 問不到（nil）時照樣拉，免得停在同一個 App 的另一個視窗
+    static func isNeeded(target: UInt32, appIsFrontmost: Bool?, focusedWindow: UInt32?) -> Bool {
+        !(appIsFrontmost == true && focusedWindow == target)
+    }
+}
+
 /// 一個視窗在 WindowServer 那邊的樣子；SkyLight.swift 已經把原始資料解讀成下面這些事實。
 /// 每個欄位的來源與驗證方式見 docs/design/window-server-provenance.md
 struct ServerWindowRecord: Equatable {

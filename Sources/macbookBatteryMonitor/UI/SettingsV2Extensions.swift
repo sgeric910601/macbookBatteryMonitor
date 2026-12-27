@@ -82,10 +82,7 @@ struct SettingsV2MousePage: View {
         V2AccessibilityBanner(trusted: ui.scrollTrusted || !page.features.contains(where: settings.isInstalled))
         V2FeatureCard(feature: .scrollDirection, subtitle: String(localized: "滑鼠和觸控板分開設定捲動方向"), settings: settings) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    V2ToggleTile(title: String(localized: "滑鼠滾輪反向"), symbol: "computermouse", isOn: binding(\.scrollReverseMouse))
-                    V2ToggleTile(title: String(localized: "觸控板反向"), symbol: "rectangle.and.hand.point.up.left", isOn: binding(\.scrollReverseTrackpad))
-                }
+                ScrollDirectionTiles(reverseMouse: binding(\.scrollReverseMouse), reverseTrackpad: binding(\.scrollReverseTrackpad))
                 if scrollActive {
                     if ui.scrollRunning || !ui.scrollTrusted {
                         V2FeatureStatus(running: ui.scrollRunning, trusted: ui.scrollTrusted)
@@ -179,6 +176,14 @@ struct SettingsV2WindowsPage: View {
                 V2FeatureStatus(running: ui.windowSnapRunning, trusted: ui.scrollTrusted)
                 V2Disclosure(title: String(localized: "說明"), id: "windows.snap.help", state: state) {
                     V2Note(String(localized: "拖到左右邊緣排成半邊、拖到上緣填滿、拖到四個角排成四分之一；先顯示預覽框，放開才排版。系統設定 → 桌面與 Dock 的「拖移視窗到螢幕邊緣以並排」開著時，交給系統處理。"))
+                }
+            }
+        }
+        V2FeatureCard(feature: .focusFollowsMouse, subtitle: String(localized: "分割畫面、外接螢幕不用先點一下"), settings: settings) {
+            VStack(alignment: .leading, spacing: 10) {
+                V2FeatureStatus(running: ui.focusFollowsMouseRunning, trusted: ui.scrollTrusted)
+                V2Disclosure(title: String(localized: "說明"), id: "windows.focus.help", state: state) {
+                    V2Note(String(localized: "指標移到另一個視窗並停一下（約 0.15 秒），那個視窗就成為作用中，可以直接點按鈕或打字。只切到沒被別的視窗蓋住的視窗，例如左右分割的兩半、外接螢幕上的視窗；被蓋住的視窗還是要點一下。正在打字、拖曳、按著修飾鍵或有選單開著時不切。"))
                 }
             }
         }

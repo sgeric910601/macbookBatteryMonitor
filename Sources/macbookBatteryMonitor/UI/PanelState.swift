@@ -76,6 +76,8 @@ final class PanelState {
     var greenButtonRunning = false
     /// 視窗吸附在運作
     var windowSnapRunning = false
+    /// 焦點跟著滑鼠在運作
+    var focusFollowsMouseRunning = false
     /// Finder 加強在運作
     var finderKeysRunning = false
     /// 無法確認「輔助使用」權限，會擋住輸入的按鍵與滑鼠功能已暫停（EventTapAccess 停用中）
